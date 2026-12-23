@@ -30,6 +30,13 @@ export function formatNumber(value: number | string, language: Language): string
     .replace(/\s/g, NBSP);
 }
 
+/** An exchange rate: "41,90" to the kopiyka, up to four digits when there are more: "1,1408". */
+export function formatRate(rate: number, language: Language): string {
+  return new Intl.NumberFormat(LOCALES[language], { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+    .format(rate)
+    .replace(/\s/g, NBSP);
+}
+
 interface MoneyOptions {
   /** "500 ₴" instead of "500,00 ₴": for limits and caps, not for balances. */
   wholeIfRound?: boolean;

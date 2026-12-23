@@ -1,3 +1,4 @@
+import { Iban } from '@/shared/ui/Iban/Iban';
 import type { TransferSource } from './SourcePicker';
 import styles from './SourceName.module.css';
 
@@ -5,7 +6,10 @@ import styles from './SourceName.module.css';
 export function SourceName({ source }: { source: TransferSource }) {
   return (
     <>
-      {source.name} <span className={styles.number}>{source.number}</span>
+      {source.name}{' '}
+      <span className={styles.number}>
+        <Iban>{source.number}</Iban>
+      </span>
     </>
   );
 }

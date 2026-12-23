@@ -39,7 +39,7 @@
 
 .title {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--color-text-secondary);
 }
@@ -55,7 +55,7 @@
 .note {
   margin: 0;
   max-width: 440px;
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--color-text-muted);
 }
 
@@ -75,7 +75,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 10px 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fact + .fact {

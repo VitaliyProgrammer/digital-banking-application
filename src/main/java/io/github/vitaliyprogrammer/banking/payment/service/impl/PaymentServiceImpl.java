@@ -21,7 +21,6 @@ import io.github.vitaliyprogrammer.banking.outbox.event.OutboxEventType;
 import io.github.vitaliyprogrammer.banking.outbox.service.OutboxService;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
-import io.github.vitaliyprogrammer.banking.payment.dto.request.CreditRepaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.ExchangeRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.FeeRequest;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.SavingsTransferRequestDto;
@@ -42,8 +41,6 @@ import io.github.vitaliyprogrammer.banking.payment.exception.IdempotencyKeyReuse
 import io.github.vitaliyprogrammer.banking.payment.exception.PaymentNotFoundException;
 import io.github.vitaliyprogrammer.banking.payment.exception.ProviderNotFoundException;
 import io.github.vitaliyprogrammer.banking.payment.exception.RecipientNotFoundException;
-import io.github.vitaliyprogrammer.banking.payment.exception.RepaymentExceedsDebtException;
-import io.github.vitaliyprogrammer.banking.payment.exception.RepaymentNotNeededException;
 import io.github.vitaliyprogrammer.banking.payment.exception.SameAccountTransferException;
 import io.github.vitaliyprogrammer.banking.payment.repository.PaymentRepository;
 import io.github.vitaliyprogrammer.banking.payment.repository.SpendingRow;
@@ -151,7 +148,7 @@ public class PaymentServiceImpl implements PaymentService {
     public FeeQuoteResponseDto quoteCardTransferFee(UUID userId, UUID fromCardId, BigDecimal amount) {
 
         CardReferenceDto fromCard = usableOwnCard(userId, fromCardId);
-        AccountReferenceDto from = accountService.getOwnedSpendingAccountReference(userId, fromCard.accountId());
+        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, fromCard.accountId());
 
         return FeeQuoteResponseDto.of(from.currency(), amount, cardTransferFee(fromCard, from, amount));
     }
@@ -221,15 +218,6 @@ public class PaymentServiceImpl implements PaymentService {
 
         return executeOnce(userId, idempotencyKey, requestHash,
                 () -> createTaxPayment(userId, idempotencyKey, requestHash, fromAccountId, amount, description));
-    }
-
-    @Override
-    public PaymentResponseDto repayCredit(UUID userId, String idempotencyKey, CreditRepaymentRequestDto request) {
-
-        String requestHash = hash(PaymentType.CREDIT_REPAYMENT, request.fromAccountId(), request.amount());
-
-        return executeOnce(userId, idempotencyKey, requestHash,
-                () -> createCreditRepayment(userId, idempotencyKey, requestHash, request));
     }
 
     @Override
@@ -381,7 +369,7 @@ public class PaymentServiceImpl implements PaymentService {
             throw CardNotUsableException.recipientCard();
         }
 
-        AccountReferenceDto from = accountService.getOwnedSpendingAccountReference(userId, fromCard.accountId());
+        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, fromCard.accountId());
         AccountReferenceDto to = accountService.getAccountReference(toCard.accountId());
 
         requireTransferable(from, to);
@@ -411,7 +399,7 @@ public class PaymentServiceImpl implements PaymentService {
                                       BillPaymentRequestDto request) {
 
         Provider provider = payableProvider(request.providerId());
-        AccountReferenceDto from = accountService.getOwnedSpendingAccountReference(userId, request.fromAccountId());
+        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, request.fromAccountId());
 
         if (from.currency() != provider.getCurrency()) {
             throw new CurrencyMismatchException();
@@ -502,31 +490,6 @@ public class PaymentServiceImpl implements PaymentService {
                 from.id(), to.id(), from.currency(), amount, fee, description, clock.instant()));
 
         return moveMoney(payment, from, to);
-    }
-
-    /**
-     * The debt is read without a lock, so two parallel repayments could together pay a little more than it.
-     * That is harmless: the extra is the client's own money on the credit line, spent first next time.
-     * The check exists to catch a typo (10 000 instead of 1 000), not to guard money.
-     */
-    private Payment createCreditRepayment(UUID userId,
-                                          String idempotencyKey,
-                                          String requestHash,
-                                          CreditRepaymentRequestDto request) {
-
-        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, request.fromAccountId());
-        AccountReferenceDto creditLine = accountService.getCreditAccountReference(userId);
-        if (from.id().equals(creditLine.id())) {
-            throw new RepaymentNotNeededException();
-        }
-        BigDecimal debt = accountService.getCreditAccount(userId).balance().negate().max(BigDecimal.ZERO);
-
-        if (request.amount().compareTo(debt) > 0) {
-            throw new RepaymentExceedsDebtException(debt);
-        }
-
-        return createOwnTransfer(userId, idempotencyKey, requestHash, PaymentType.CREDIT_REPAYMENT,
-                from, creditLine, request.amount(), "Погашення кредиту");
     }
 
     /** The money leaves the bank: the account is debited and the settlement account (the outside world) credited. */

@@ -27,9 +27,8 @@ Every movement has two sides, so the bank needs accounts for "the outside world"
 
 | Type | Owner | Balance | Role |
 |---|---|---|---|
-| `CLIENT` | client | ≥ 0 | a current account in UAH, USD or EUR |
+| `CLIENT` | client | ≥ 0, or ≥ −limit with an approved credit limit | a current account in UAH, USD or EUR; below zero is the debt |
 | `SAVINGS` | client | ≥ 0 | a savings jar; money leaves it only back to the client |
-| `CREDIT` | client | ≥ −limit | a credit line; a negative balance is the debt |
 | `SETTLEMENT` | bank | any | the mirror of the outside world: money entering the bank is debited here |
 | `FEE_INCOME` | bank | any | fees charged to clients |
 | `HOLD` | bank | any | money reserved for a bill payment until the provider answers |

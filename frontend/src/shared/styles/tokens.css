@@ -190,15 +190,6 @@
   --color-on-card-accent: #fde68a;
 }
 
-/* The credit one: crimson. */
-[data-card-type='CREDIT'] {
-  --card-front: linear-gradient(135deg, #5c0a1e 0%, #b4123a 48%, #ee5a6f 100%);
-  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(254, 205, 211, 0.28), transparent 65%);
-  --card-front-shadow: 0 24px 40px -18px rgba(159, 18, 57, 0.6);
-  --card-back: linear-gradient(135deg, #881337, #be123c);
-  --color-on-card-accent: #fecdd3;
-}
-
 /*
  * The dark theme: a deep green-grey instead of black, softer than white text, the same brand green, lighter.
  * The northern lights start from it too and repaint what is theirs below.

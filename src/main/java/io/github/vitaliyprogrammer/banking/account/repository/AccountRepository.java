@@ -23,7 +23,6 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
 
     Optional<Account> findByIdAndOwnerId(UUID id, UUID ownerId);
 
-    /** For CREDIT: at most one per owner (partial unique index). */
     Optional<Account> findByOwnerIdAndTypeAndCurrency(UUID ownerId, AccountType type, Currency currency);
 
     /** The client's credit line: at most one account per client has a limit (a partial unique index). */

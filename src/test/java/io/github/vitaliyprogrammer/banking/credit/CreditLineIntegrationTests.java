@@ -22,11 +22,9 @@ import io.github.vitaliyprogrammer.banking.credit.service.CreditApplicationServi
 import io.github.vitaliyprogrammer.banking.credit.service.CreditLineService;
 import io.github.vitaliyprogrammer.banking.credit.service.impl.GracePeriod;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
-import io.github.vitaliyprogrammer.banking.payment.dto.request.CreditRepaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.SavingsTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
-import io.github.vitaliyprogrammer.banking.payment.exception.RepaymentNotNeededException;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
 import io.github.vitaliyprogrammer.banking.savings.service.SavingsService;
 import java.math.BigDecimal;
@@ -175,9 +173,6 @@ class CreditLineIntegrationTests extends IntegrationTest {
         spend("63000.00");
         // 63 000 + 315 fee = 63 315: own 60 000, 3 315 owed.
 
-        assertThatThrownBy(() -> paymentService.repayCredit(clientId, newKey(),
-                new CreditRepaymentRequestDto(currentAccount, new BigDecimal("1000.00"))))
-                .isInstanceOf(RepaymentNotNeededException.class);
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(currentAccount, new BigDecimal("1315.00")));
 
         LocalDate today = LocalDate.now(GracePeriod.KYIV);

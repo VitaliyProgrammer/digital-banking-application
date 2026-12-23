@@ -48,7 +48,6 @@ import io.github.vitaliyprogrammer.banking.payment.service.impl.PaymentMetrics;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.PaymentServiceImpl;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.BillPaymentFeePolicy;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.CardTransferFeePolicy;
-import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.CreditRepaymentFeePolicy;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.ExchangeFeePolicy;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.FeeCalculator;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.SavingsDepositFeePolicy;
@@ -130,7 +129,7 @@ class TransferServiceTests {
     void setUp() {
         FeeCalculator feeCalculator = new FeeCalculator(List.of(new TopUpFeePolicy(), new TransferFeePolicy(),
                 new CardTransferFeePolicy(), new BillPaymentFeePolicy(), new ExchangeFeePolicy(),
-                new SavingsDepositFeePolicy(), new SavingsWithdrawalFeePolicy(), new CreditRepaymentFeePolicy(),
+                new SavingsDepositFeePolicy(), new SavingsWithdrawalFeePolicy(),
                 new TaxPaymentFeePolicy()));
         paymentService = new PaymentServiceImpl(paymentRepository, providerRepository, userService, accountService,
                 cardService, exchangeQuoteService, ledgerService, businessService, feeCalculator, outboxService, paymentMetrics,
@@ -246,7 +245,7 @@ class TransferServiceTests {
         CardReferenceDto toCard = card(to.ownerId(), to.id(), CardType.UNIVERSAL, true);
         when(cardService.getOwnedCardReference(userId, fromCard.id())).thenReturn(fromCard);
         when(cardService.findCardByNumber("4999991234567893")).thenReturn(Optional.of(toCard));
-        when(accountService.getOwnedSpendingAccountReference(userId, from.id())).thenReturn(from);
+        when(accountService.getOwnedAccountReference(userId, from.id())).thenReturn(from);
         when(accountService.getAccountReference(to.id())).thenReturn(to);
 
         paymentService.cardTransfer(userId, "key-1", new CardTransferRequestDto(fromCard.id(), "4999-9912-3456-7893",
@@ -304,7 +303,7 @@ class TransferServiceTests {
     void cardTransferFeeQuoteFollowsTheSenderCardType() {
         CardReferenceDto virtual = card(userId, from.id(), CardType.VIRTUAL, true);
         when(cardService.getOwnedCardReference(userId, virtual.id())).thenReturn(virtual);
-        when(accountService.getOwnedSpendingAccountReference(userId, from.id())).thenReturn(from);
+        when(accountService.getOwnedAccountReference(userId, from.id())).thenReturn(from);
 
         FeeQuoteResponseDto quote = paymentService.quoteCardTransferFee(userId, virtual.id(), new BigDecimal("1000.00"));
 

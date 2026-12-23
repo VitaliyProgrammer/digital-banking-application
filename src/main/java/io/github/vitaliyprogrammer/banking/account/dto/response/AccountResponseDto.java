@@ -13,7 +13,7 @@ public record AccountResponseDto(
         UUID id,
         String number,
         Currency currency,
-        /* CLIENT for a current account, SAVINGS for a savings jar, CREDIT for a credit line. */
+        /* CLIENT for a current account, SAVINGS for a savings jar, BUSINESS and TAX_RESERVE for a sole proprietor. */
         AccountType type,
         AccountStatus status,
         /* Below zero on a credit line: that is the debt. */

@@ -75,8 +75,7 @@ flowchart LR
 | 💳 May use the limit | card payments (card-to-card) and bills: `TransactionType.mayUseCredit()` |
 | 🚫 Own money only | transfers by IBAN, jars, exchange: otherwise interest-free credit could be parked in a jar at 12% or simply taken out of the bank |
 | 🔒 Limit | checked in `Account.apply()` under the row lock, so the check and the write cannot be separated: 10 parallel payments of 7 035 ₴ against 60 000 own + 8 000 limit → exactly 9 go through |
-| 💵 Repay | nothing to press: **any money that arrives on the account repays the debt**. `POST /credit-line/repayments` stays only for credit lines of the earlier model (a separate `CREDIT` account) and answers 422 for a limit on the card |
-| 🗄️ Earlier model | separate `CREDIT` accounts and cards opened before V25 keep working: a credit line is simply "the account that has a limit", whichever type it is |
+| 💵 Repay | nothing to press: **any money that arrives on the account repays the debt** |
 
 ## 📅 Up to 62 days without interest
 

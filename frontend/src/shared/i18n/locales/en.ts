@@ -215,7 +215,6 @@ export const en: Messages = {
       PAYROLL: 'Payroll card',
       STUDENT: 'Student card',
       VIRTUAL: 'Virtual card',
-      CREDIT: 'Credit card',
     },
     statuses: {
       ACTIVE: 'Active',

@@ -16,7 +16,6 @@ import io.github.vitaliyprogrammer.banking.account.entity.status.AccountType;
 import io.github.vitaliyprogrammer.banking.card.exception.CardAlreadyExistsException;
 import io.github.vitaliyprogrammer.banking.card.exception.CardNotFoundException;
 import io.github.vitaliyprogrammer.banking.card.exception.CardPinLockedException;
-import io.github.vitaliyprogrammer.banking.card.exception.CardTypeNotIssuableException;
 import io.github.vitaliyprogrammer.banking.card.exception.CurrentPinRequiredException;
 import io.github.vitaliyprogrammer.banking.card.exception.InvalidCardStateException;
 import io.github.vitaliyprogrammer.banking.card.exception.PinNotSetException;
@@ -66,10 +65,6 @@ public class CardServiceImpl implements CardService {
     @Override
     @Transactional
     public CardResponseDto issue(UUID ownerId, IssueCardRequestDto request) {
-
-        if (!request.type().isIssuedOnRequest()) {
-            throw new CardTypeNotIssuableException(request.type());
-        }
 
         AccountReferenceDto account = accountService.getOwnedAccountReference(ownerId, request.accountId());
         // A BUSINESS card belongs on a sole proprietor's account, every other card on a personal one.

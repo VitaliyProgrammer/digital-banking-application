@@ -2,14 +2,12 @@ package io.github.vitaliyprogrammer.banking.account.entity.status;
 
 public enum AccountType {
 
-    /** Belongs to a client. Balance can never be negative. */
+    /** A client's current account. Goes below zero only down to its credit limit, if the bank approved one. */
     CLIENT,
 
     /** A client's savings jar: earns interest, and money leaves it only back to the client's own account. */
     SAVINGS,
 
-    /** A client's credit line, UAH only: may go below zero down to its credit limit. A negative balance is debt. */
-    CREDIT,
     /** A sole proprietor's (ФОП) business account in UAH: kept apart from the person's own money, like the law asks. */
     BUSINESS,
     /** A sole proprietor's tax jar: the tax of every group 3 income lands here; it cannot be spent or transferred. */

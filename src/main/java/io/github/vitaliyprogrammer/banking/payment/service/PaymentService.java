@@ -2,7 +2,6 @@ package io.github.vitaliyprogrammer.banking.payment.service;
 
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
-import io.github.vitaliyprogrammer.banking.payment.dto.request.CreditRepaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.ExchangeRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.SavingsTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
@@ -53,9 +52,6 @@ public interface PaymentService {
      */
     PaymentResponseDto payTax(UUID userId, String idempotencyKey, UUID fromAccountId, BigDecimal amount,
                               String description);
-
-    /** Current UAH account → the same client's credit line. Never more than the debt. */
-    PaymentResponseDto repayCredit(UUID userId, String idempotencyKey, CreditRepaymentRequestDto request);
 
     List<ProviderResponseDto> getProviders();
 

@@ -2,7 +2,7 @@ import { request } from '@/shared/api/http';
 import type { Page } from '@/shared/api/page';
 import type { Currency } from '@/shared/lib/money';
 
-export type AccountType = 'CLIENT' | 'SAVINGS' | 'CREDIT' | 'BUSINESS' | 'TAX_RESERVE';
+export type AccountType = 'CLIENT' | 'SAVINGS' | 'BUSINESS' | 'TAX_RESERVE';
 
 export interface Account {
   id: string;

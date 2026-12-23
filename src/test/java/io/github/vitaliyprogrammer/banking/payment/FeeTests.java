@@ -11,7 +11,6 @@ import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategor
 import io.github.vitaliyprogrammer.banking.payment.service.FeePolicy;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.BillPaymentFeePolicy;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.CardTransferFeePolicy;
-import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.CreditRepaymentFeePolicy;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.ExchangeFeePolicy;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.FeeCalculator;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.SavingsDepositFeePolicy;
@@ -55,8 +54,7 @@ class FeeTests {
             "PAYROLL,   2000.00, 10.00",
             "STUDENT,   2000.00, 0.00",
             "STUDENT,   1.00,    0.00",    // a free tariff has no minimum
-            "VIRTUAL,   2000.00, 20.00",
-            "CREDIT,    2000.00, 40.00"})
+            "VIRTUAL,   2000.00, 20.00"})
     void cardToCardDependsOnTheSendersCard(CardType cardType, BigDecimal amount, BigDecimal fee) {
         assertThat(calculator.calculate(PaymentType.CARD_TRANSFER, FeeRequest.fromCard(amount, Currency.UAH, cardType)))
                 .isEqualByComparingTo(fee);
@@ -76,8 +74,8 @@ class FeeTests {
 
     @ParameterizedTest
     @EnumSource(value = PaymentType.class,
-            names = {"TOP_UP", "EXCHANGE", "SAVINGS_DEPOSIT", "SAVINGS_WITHDRAWAL", "CREDIT_REPAYMENT", "TAX_PAYMENT"})
-    void movingOwnMoneyAndPayingDebtsOrTaxesIsFree(PaymentType type) {
+            names = {"TOP_UP", "EXCHANGE", "SAVINGS_DEPOSIT", "SAVINGS_WITHDRAWAL", "TAX_PAYMENT"})
+    void movingOwnMoneyAndPayingTaxesIsFree(PaymentType type) {
         BigDecimal fee = calculator.calculate(type, FeeRequest.withoutCard(new BigDecimal("12345.67"), Currency.UAH));
 
         assertThat(fee).isEqualByComparingTo("0.00");
@@ -109,6 +107,6 @@ class FeeTests {
     private static List<FeePolicy> allPolicies() {
         return List.of(new TopUpFeePolicy(), new TransferFeePolicy(), new CardTransferFeePolicy(),
                 new BillPaymentFeePolicy(), new ExchangeFeePolicy(), new SavingsDepositFeePolicy(),
-                new SavingsWithdrawalFeePolicy(), new CreditRepaymentFeePolicy(), new TaxPaymentFeePolicy());
+                new SavingsWithdrawalFeePolicy(), new TaxPaymentFeePolicy());
     }
 }

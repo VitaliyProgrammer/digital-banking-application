@@ -95,7 +95,7 @@ public class LedgerServiceImpl implements LedgerService {
     @Override
     public UUID getBankAccountId(AccountType type, Currency currency) {
 
-        if (type == AccountType.CLIENT || type == AccountType.SAVINGS || type == AccountType.CREDIT) {
+        if (type == AccountType.CLIENT || type == AccountType.SAVINGS) {
             throw new IllegalArgumentException(type + " is not a bank account type");
         }
 

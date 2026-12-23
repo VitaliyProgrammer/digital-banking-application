@@ -56,8 +56,7 @@ public class Account {
 
     /**
      * How far below zero the balance may go: an approved credit limit. It lives on the client's own UAH account
-     * (like monobank), so the same balance shows own money above zero and the debt below it. Accounts of the
-     * earlier model (a separate CREDIT account) carry it too and work the same way.
+     * (like monobank), so the same balance shows own money above zero and the debt below it.
      */
     @Column(precision = 19, scale = 4)
     private BigDecimal creditLimit;
@@ -106,15 +105,15 @@ public class Account {
         creditLimit = limit;
     }
 
-    /** Accounts that belong to a client: current, savings, credit, and a sole proprietor's business account and tax jar. */
+    /** Accounts that belong to a client: current, savings, and a sole proprietor's business account and tax jar. */
     public boolean isClientOwned() {
-        return type == AccountType.CLIENT || type == AccountType.SAVINGS || type == AccountType.CREDIT
+        return type == AccountType.CLIENT || type == AccountType.SAVINGS
                 || type == AccountType.BUSINESS || type == AccountType.TAX_RESERVE;
     }
 
     /**
      * The only way to change the balance. Called by the ledger, never directly by other code, and always under the
-     * row lock: two parallel payments from one credit card cannot both slip under the limit.
+     * row lock: two parallel payments from one card cannot both slip under the limit.
      * The transaction type matters only on a credit line: card payments and bills may use the limit, other money
      * movements only the client's own money, and the bank's charges may even go past the limit.
      */

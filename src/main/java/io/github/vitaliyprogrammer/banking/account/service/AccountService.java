@@ -40,12 +40,6 @@ public interface AccountService {
      */
     AccountReferenceDto getOwnedAccountReference(UUID ownerId, UUID accountId);
 
-    /**
-     * For card payments and bills: a current OR credit account of the given owner, or 404. Kept apart from
-     * {@link #getOwnedAccountReference}, so borrowed money can be spent, but never moved into savings or exchanged.
-     */
-    AccountReferenceDto getOwnedSpendingAccountReference(UUID ownerId, UUID accountId);
-
     /** For other modules: a savings account of the given owner, or 404. */
     AccountReferenceDto getOwnedSavingsReference(UUID ownerId, UUID accountId);
 

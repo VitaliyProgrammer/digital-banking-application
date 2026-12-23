@@ -76,7 +76,7 @@ public class PaymentController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Transfer from card to card",
             description = "Sends money from your card to a 16-digit card number in the same currency. "
-                    + "Fee depends on your card: PAYROLL 0.5%, STUDENT free, VIRTUAL 1%, CREDIT 2%; "
+                    + "Fee depends on your card: UNIVERSAL, PAYROLL and BUSINESS 0.5%, STUDENT free, VIRTUAL 1%; "
                     + "paid tariffs have a minimum of 5.00 UAH / 0.20 USD / 0.20 EUR")
     public PaymentResponseDto cardTransfer(@CurrentUserId UUID userId,
                                            @Parameter(description = IDEMPOTENCY_KEY_DESCRIPTION)

@@ -14,16 +14,5 @@ public enum CardType {
     STUDENT,
 
     /** Card without plastic, for online payments. */
-    VIRTUAL,
-
-    /**
-     * The earlier model: a separate card on a separate credit account. No longer issued (the limit lives on the
-     * UNIVERSAL card now); kept because cards issued before still exist and the database stores the name.
-     */
-    CREDIT;
-
-    public boolean isIssuedOnRequest() {
-
-        return this != CREDIT;
-    }
+    VIRTUAL
 }

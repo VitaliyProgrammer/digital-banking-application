@@ -22,8 +22,7 @@ public class CardTransferFeePolicy implements FeePolicy {
             CardType.BUSINESS, new BigDecimal("0.005"),
             CardType.PAYROLL, new BigDecimal("0.005"),
             CardType.STUDENT, BigDecimal.ZERO,
-            CardType.VIRTUAL, new BigDecimal("0.010"),
-            CardType.CREDIT, new BigDecimal("0.020")));
+            CardType.VIRTUAL, new BigDecimal("0.010")));
 
     /** Fails on startup if a new card type was added without a tariff, instead of failing on the first payment. */
     public CardTransferFeePolicy() {

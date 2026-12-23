@@ -5,7 +5,7 @@ public enum TransactionType {
     /** Money enters the bank from outside: settlement account → client account. */
     DEPOSIT,
 
-    /** Money moves between two accounts inside the bank: by IBAN, into or out of a jar, a credit repayment. */
+    /** Money moves between two accounts inside the bank: by IBAN, into or out of a jar. */
     TRANSFER,
 
     /** Card-to-card: like TRANSFER, but a card payment, so it may be paid with the card's credit limit. */
@@ -29,7 +29,7 @@ public enum TransactionType {
     /** Cashback expense → client account: the monthly cashback payout. */
     CASHBACK,
 
-    /** Credit account → interest income (+ fee income for a late fee): charges for an unpaid statement. */
+    /** Account with a credit limit → interest income (+ fee income for a late fee): charges for an unpaid statement. */
     CREDIT_CHARGES;
 
     /**

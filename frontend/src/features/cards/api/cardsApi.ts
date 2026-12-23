@@ -1,6 +1,6 @@
 import { request } from '@/shared/api/http';
 
-export type CardType = 'UNIVERSAL' | 'BUSINESS' | 'PAYROLL' | 'STUDENT' | 'VIRTUAL' | 'CREDIT';
+export type CardType = 'UNIVERSAL' | 'BUSINESS' | 'PAYROLL' | 'STUDENT' | 'VIRTUAL';
 
 export type CardStatus = 'ACTIVE' | 'BLOCKED' | 'PIN_LOCKED' | 'CLOSED';
 

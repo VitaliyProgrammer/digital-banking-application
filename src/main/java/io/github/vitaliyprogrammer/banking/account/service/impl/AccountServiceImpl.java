@@ -32,10 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
 
-    /** Where a card payment or a bill may take money from: the client's own money, or the bank's credit. */
-    private static final List<AccountType> SPENDING_TYPES =
-            List.of(AccountType.CLIENT, AccountType.CREDIT, AccountType.BUSINESS);
-
     /** Current accounts: money is paid from them and to them, personal or a sole proprietor's. */
     private static final List<AccountType> CURRENT_TYPES = List.of(AccountType.CLIENT, AccountType.BUSINESS);
 
@@ -125,15 +121,6 @@ public class AccountServiceImpl implements AccountService {
     public AccountReferenceDto getOwnedAccountReference(UUID ownerId, UUID accountId) {
 
         return accountRepository.findByIdAndOwnerIdAndTypeIn(accountId, ownerId, CURRENT_TYPES)
-                .map(AccountReferenceDto::from)
-                .orElseThrow(AccountNotFoundException::new);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public AccountReferenceDto getOwnedSpendingAccountReference(UUID ownerId, UUID accountId) {
-
-        return accountRepository.findByIdAndOwnerIdAndTypeIn(accountId, ownerId, SPENDING_TYPES)
                 .map(AccountReferenceDto::from)
                 .orElseThrow(AccountNotFoundException::new);
     }

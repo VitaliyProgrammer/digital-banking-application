@@ -213,7 +213,6 @@ export const uk = {
       PAYROLL: 'Зарплатна картка',
       STUDENT: 'Студентська картка',
       VIRTUAL: 'Віртуальна картка',
-      CREDIT: 'Кредитна картка',
     },
     statuses: {
       ACTIVE: 'Активна',

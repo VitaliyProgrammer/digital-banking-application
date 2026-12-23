@@ -120,7 +120,6 @@ public final class NotificationComposer {
             case EXCHANGE -> "Обмін валют";
             case SAVINGS_DEPOSIT -> "Поповнення скарбнички";
             case SAVINGS_WITHDRAWAL -> "Зняття зі скарбнички";
-            case CREDIT_REPAYMENT -> "Погашення кредиту";
             case TAX_PAYMENT -> "Сплата єдиного податку";
         };
     }

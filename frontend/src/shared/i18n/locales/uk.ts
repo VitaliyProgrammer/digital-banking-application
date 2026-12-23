@@ -121,7 +121,7 @@ export const uk = {
   account: {
     menu: 'Меню профілю',
     emailConfirmed: 'Пошту підтверджено',
-    clientSince: 'Клієнт банку з {{date}}',
+    clientSince: 'Клієнт банку з {{date}}р.',
     theme: 'Тема',
     themes: { light: 'Світла', dark: 'Темна', aurora: 'Сяйво' },
     changePassword: 'Змінити пароль',

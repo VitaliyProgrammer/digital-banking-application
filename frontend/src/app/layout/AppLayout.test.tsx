@@ -64,6 +64,7 @@ describe('AppLayout', () => {
     renderApp('/', { loggedIn: true });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Меню профілю' }));
+    expect(screen.getByText(/^Клієнт банку з \d{1,2}\s\S+ \d{4}р\.$/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: 'Темна' }));
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');

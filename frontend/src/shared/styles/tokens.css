@@ -123,6 +123,20 @@
   --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.16);
   --logo-text-shadow: 0 1px 2px rgba(15, 42, 68, 0.22);
 
+  /* The side menu: white like the panels, unless a theme gives it a colour of its own */
+  --sidebar-background: var(--color-surface);
+  --sidebar-border: var(--color-border);
+  --sidebar-text: var(--color-text-secondary);
+  --sidebar-text-strong: var(--color-text);
+  --sidebar-hover: var(--color-nav-hover);
+  --sidebar-active: var(--color-mint);
+  --sidebar-active-text: var(--color-brand-dark);
+  --sidebar-active-border: var(--color-border-accent);
+  --sidebar-tag: var(--color-segment);
+  --sidebar-tag-text: var(--color-text-soft);
+  --sidebar-logo-name: var(--logo-name);
+  --sidebar-logo-bar-high: var(--logo-bar-high);
+
   /* Typography */
   --font-sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
@@ -357,98 +371,246 @@
   --color-overlay: rgba(70, 45, 130, 0.32);
 }
 
-/* Sky: the clear blue of a cloudless day. */
-:root[data-theme='sky'] {
-  --color-text: #10264a;
-  --color-text-secondary: #3a4f72;
-  --color-text-muted: #4c6184;
-  --color-text-soft: #44597c;
-  --color-text-on-tint: #23395e;
+/* Sunflower: a cobalt sky over a yellow field. */
+:root[data-theme='sunflower'] {
+  --color-text: #1b2550;
+  --color-text-secondary: #434d78;
+  --color-text-muted: #565f86;
+  --color-text-soft: #4d5780;
+  --color-text-on-tint: #2c376a;
 
-  --color-page: #d9e9fc;
-  --color-surface-hover: #f3f8ff;
-  --color-surface-soft: #ecf4ff;
-  --color-segment: #e0ecfa;
-  --color-tint: #e8f2ff;
-  --color-nav-hover: #e6f0fd;
+  --color-page: #fff3c4;
+  --color-surface-hover: #fffbea;
+  --color-surface-soft: #fff7da;
+  --color-segment: #f8efcd;
+  --color-tint: #fff6d3;
+  --color-nav-hover: #fff4cc;
 
-  --color-border: #d3e2f4;
-  --color-border-panel: #cbddf3;
-  --color-border-control: #c5d8ee;
-  --color-border-accent: #93c1fa;
+  --color-border: #efe5c0;
+  --color-border-panel: #eee2b4;
+  --color-border-control: #e6d9aa;
+  --color-border-accent: #f5c63a;
 
-  --color-brand: #1a56c4;
-  --color-brand-hover: #12409a;
-  --color-brand-dark: #123c8c;
-  --color-mint: #d3e6ff;
-  --color-lime-soft: #e0f4ff;
-  --color-indicator: #2f74e6;
-  --color-ghost-text: #3a4f72;
-  --color-ghost-hover: #e6f0fd;
-  --color-operation-outgoing: #e0ecfa;
+  --color-brand: #2546a8;
+  --color-brand-hover: #1b3583;
+  --color-brand-dark: #1f3a8a;
+  --color-mint: #ffe796;
+  --color-lime-soft: #fff3bf;
+  --color-indicator: #2f56c8;
+  --color-ghost-text: #434d78;
+  --color-ghost-hover: #fff4cc;
+  --color-operation-outgoing: #f8efcd;
 
-  --avatar-background: #2f6fe0;
-  --button-primary-text: #0b2350;
-  --button-primary-background: #8fc2fd;
-  --button-primary-shadow: 0 8px 20px -8px rgba(59, 130, 246, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(59, 130, 246, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(18, 58, 120, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #3b82f6, 0 0 0 4px rgba(59, 130, 246, 0.18);
+  --avatar-background: #2546a8;
+  --button-primary-text: #1b2550;
+  --button-primary-background: #ffcb3d;
+  --button-primary-shadow: 0 8px 20px -8px rgba(217, 160, 20, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(217, 160, 20, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(40, 50, 110, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #2f56c8, 0 0 0 4px rgba(47, 86, 200, 0.18);
 
-  --spending-empty: #d3e2f4;
-  --progress-fill: #3f86f0;
-  --scrollbar-thumb: #a9c8ee;
-  --scrollbar-thumb-hover: #2f74e6;
+  --spending-empty: #efe5c0;
+  --progress-fill: #ffbf1f;
+  --scrollbar-thumb: #e3cd7c;
+  --scrollbar-thumb-hover: #2546a8;
 
-  --shadow-panel: 0 20px 40px -28px rgba(18, 58, 120, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(18, 58, 120, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(18, 58, 120, 0.32);
+  --sidebar-background: #23419c;
+  --sidebar-border: #23419c;
+  --sidebar-text: #dbe3ff;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #ffcb3d;
+  --sidebar-active-text: #1b2550;
+  --sidebar-active-border: #ffcb3d;
+  --sidebar-tag: rgba(255, 255, 255, 0.16);
+  --sidebar-tag-text: #ffffff;
+  --sidebar-logo-name: #ffe08a;
+  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
+
+  --shadow-panel: 0 20px 40px -28px rgba(40, 50, 110, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(40, 50, 110, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(40, 50, 110, 0.32);
 }
 
-/* Pearl: a calm light grey with graphite accents. */
-:root[data-theme='pearl'] {
-  --color-text: #1f2630;
-  --color-text-secondary: #465060;
-  --color-text-muted: #586273;
-  --color-text-soft: #505a6a;
-  --color-text-on-tint: #333d4b;
+/* Sakura: pale petals and a dark cherry branch. */
+:root[data-theme='sakura'] {
+  --color-text: #3d1428;
+  --color-text-secondary: #6b4054;
+  --color-text-muted: #7d5266;
+  --color-text-soft: #754a5e;
+  --color-text-on-tint: #58263f;
 
-  --color-page: #e7e9ed;
-  --color-surface-hover: #f7f8fa;
-  --color-surface-soft: #f2f4f6;
-  --color-segment: #e9ebef;
-  --color-tint: #f0f2f5;
-  --color-nav-hover: #eff1f4;
+  --color-page: #fde6ec;
+  --color-surface-hover: #fff6f8;
+  --color-surface-soft: #fff0f4;
+  --color-segment: #f8e3e9;
+  --color-tint: #ffeef3;
+  --color-nav-hover: #ffeaf0;
 
-  --color-border: #dfe2e7;
-  --color-border-panel: #d8dce2;
-  --color-border-control: #d0d5dc;
-  --color-border-accent: #a9b2c0;
+  --color-border: #f2d9e1;
+  --color-border-panel: #f3d3dd;
+  --color-border-control: #ebc6d2;
+  --color-border-accent: #f4a3bb;
 
-  --color-brand: #3a4759;
-  --color-brand-hover: #232d3a;
-  --color-brand-dark: #28323f;
-  --color-mint: #dde2e9;
-  --color-lime-soft: #e6ebf2;
-  --color-indicator: #566579;
-  --color-ghost-text: #465060;
-  --color-ghost-hover: #eff1f4;
-  --color-operation-outgoing: #e9ebef;
+  --color-brand: #a3245a;
+  --color-brand-hover: #7d1a44;
+  --color-brand-dark: #7a1c44;
+  --color-mint: #fdd3df;
+  --color-lime-soft: #ffe9ee;
+  --color-indicator: #cf3f78;
+  --color-ghost-text: #6b4054;
+  --color-ghost-hover: #ffeaf0;
+  --color-operation-outgoing: #f8e3e9;
 
-  --avatar-background: #4a586c;
-  --button-primary-text: #ffffff;
-  --button-primary-background: #364254;
-  --button-primary-shadow: 0 8px 20px -8px rgba(54, 66, 84, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(54, 66, 84, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(40, 48, 62, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #64748b, 0 0 0 4px rgba(100, 116, 139, 0.18);
+  --avatar-background: #a3245a;
+  --button-primary-text: #470f29;
+  --button-primary-background: #f7a1ba;
+  --button-primary-shadow: 0 8px 20px -8px rgba(207, 63, 120, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(207, 63, 120, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(100, 25, 60, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #d9467f, 0 0 0 4px rgba(217, 70, 127, 0.18);
 
-  --spending-empty: #dfe2e7;
-  --progress-fill: #566579;
-  --scrollbar-thumb: #b9c0cb;
-  --scrollbar-thumb-hover: #566579;
+  --spending-empty: #f2d9e1;
+  --progress-fill: #e0608f;
+  --scrollbar-thumb: #ecb4c5;
+  --scrollbar-thumb-hover: #cf3f78;
 
-  --shadow-panel: 0 20px 40px -28px rgba(40, 48, 62, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(40, 48, 62, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(40, 48, 62, 0.32);
+  --sidebar-background: #6e1d40;
+  --sidebar-border: #6e1d40;
+  --sidebar-text: #fbdde6;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #f7a1ba;
+  --sidebar-active-text: #470f29;
+  --sidebar-active-border: #f7a1ba;
+  --sidebar-tag: rgba(255, 255, 255, 0.16);
+  --sidebar-tag-text: #ffffff;
+  --sidebar-logo-name: #ffc9d7;
+  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
+
+  --shadow-panel: 0 20px 40px -28px rgba(100, 25, 60, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(100, 25, 60, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(100, 25, 60, 0.32);
+}
+
+/* Matcha: whisked green tea and dark chocolate. */
+:root[data-theme='matcha'] {
+  --color-text: #33261b;
+  --color-text-secondary: #5a4a3a;
+  --color-text-muted: #695848;
+  --color-text-soft: #615040;
+  --color-text-on-tint: #453526;
+
+  --color-page: #e9edd0;
+  --color-surface-hover: #f9faf0;
+  --color-surface-soft: #f4f6e4;
+  --color-segment: #e9ecd6;
+  --color-tint: #f1f4dd;
+  --color-nav-hover: #eef1da;
+
+  --color-border: #e0e4c8;
+  --color-border-panel: #d9dfbd;
+  --color-border-control: #cfd6b0;
+  --color-border-accent: #adc168;
+
+  --color-brand: #5a6a1c;
+  --color-brand-hover: #434f13;
+  --color-brand-dark: #434f13;
+  --color-mint: #dbe6ae;
+  --color-lime-soft: #f0f0c4;
+  --color-indicator: #7a8f2a;
+  --color-ghost-text: #5a4a3a;
+  --color-ghost-hover: #eef1da;
+  --color-operation-outgoing: #e9ecd6;
+
+  --avatar-background: #6b4a34;
+  --button-primary-text: #2a3108;
+  --button-primary-background: #b4cb62;
+  --button-primary-shadow: 0 8px 20px -8px rgba(122, 143, 42, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(122, 143, 42, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(62, 48, 28, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #8ba334, 0 0 0 4px rgba(139, 163, 52, 0.18);
+
+  --spending-empty: #e0e4c8;
+  --progress-fill: #96ae3f;
+  --scrollbar-thumb: #c2cc97;
+  --scrollbar-thumb-hover: #7a8f2a;
+
+  --sidebar-background: #4b3426;
+  --sidebar-border: #4b3426;
+  --sidebar-text: #efe4d6;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #b4cb62;
+  --sidebar-active-text: #2a3108;
+  --sidebar-active-border: #b4cb62;
+  --sidebar-tag: rgba(255, 255, 255, 0.16);
+  --sidebar-tag-text: #ffffff;
+  --sidebar-logo-name: #d8e79c;
+  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
+
+  --shadow-panel: 0 20px 40px -28px rgba(62, 48, 28, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(62, 48, 28, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(62, 48, 28, 0.32);
+}
+
+/* Reef: living coral in deep turquoise water. */
+:root[data-theme='reef'] {
+  --color-text: #0e3338;
+  --color-text-secondary: #37585d;
+  --color-text-muted: #476a6f;
+  --color-text-soft: #3f6166;
+  --color-text-on-tint: #1f474d;
+
+  --color-page: #d6f0ec;
+  --color-surface-hover: #f3fbfa;
+  --color-surface-soft: #ebf8f6;
+  --color-segment: #dceeeb;
+  --color-tint: #e6f7f4;
+  --color-nav-hover: #e2f4f1;
+
+  --color-border: #cfe6e2;
+  --color-border-panel: #c5e2dd;
+  --color-border-control: #b9d8d3;
+  --color-border-accent: #ffb39c;
+
+  --color-brand: #0b6670;
+  --color-brand-hover: #084c54;
+  --color-brand-dark: #8a2f14;
+  --color-mint: #ffdccf;
+  --color-lime-soft: #e5f6e4;
+  --color-indicator: #ef6b47;
+  --color-ghost-text: #37585d;
+  --color-ghost-hover: #e2f4f1;
+  --color-operation-outgoing: #dceeeb;
+
+  --avatar-background: #0f6f79;
+  --button-primary-text: #46140a;
+  --button-primary-background: #ff9d80;
+  --button-primary-shadow: 0 8px 20px -8px rgba(239, 107, 71, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(239, 107, 71, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(10, 66, 74, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #149aa6, 0 0 0 4px rgba(20, 154, 166, 0.18);
+
+  --spending-empty: #cfe6e2;
+  --progress-fill: #ff8a68;
+  --scrollbar-thumb: #9fd0ca;
+  --scrollbar-thumb-hover: #0f7f8a;
+
+  --sidebar-background: #0c525b;
+  --sidebar-border: #0c525b;
+  --sidebar-text: #d3efec;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #ff9d80;
+  --sidebar-active-text: #46140a;
+  --sidebar-active-border: #ff9d80;
+  --sidebar-tag: rgba(255, 255, 255, 0.16);
+  --sidebar-tag-text: #ffffff;
+  --sidebar-logo-name: #a8efe2;
+  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
+
+  --shadow-panel: 0 20px 40px -28px rgba(10, 66, 74, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(10, 66, 74, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(10, 66, 74, 0.32);
 }

@@ -51,7 +51,7 @@
   white-space: pre;
 }
 
-/* In the sidebar, on white. */
+/* In the sidebar, on whatever colour the theme gives it. */
 .sidebar {
   gap: 12px;
 }
@@ -66,18 +66,22 @@
   border-radius: 4px;
 }
 
+.sidebar .barHigh {
+  background: var(--sidebar-logo-bar-high);
+}
+
 .sidebar .name {
   font-size: 27px;
   letter-spacing: -0.8px;
-  color: var(--logo-name);
+  color: var(--sidebar-logo-name);
   text-shadow: var(--logo-text-shadow);
 }
 
 .sidebar .subtitle {
   font-size: 16.5px;
   font-weight: 800;
-  color: var(--color-text);
-  -webkit-text-stroke: 0.25px var(--color-text);
+  color: var(--sidebar-text-strong);
+  -webkit-text-stroke: 0.25px var(--sidebar-text-strong);
   text-shadow: var(--logo-text-shadow);
 }
 

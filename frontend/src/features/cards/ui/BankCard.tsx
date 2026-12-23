@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import type { Currency } from '@/shared/lib/money';
-import { Logo } from '@/shared/ui/Logo/Logo';
 import type { Card } from '../api/cardsApi';
 import { CARD_DETAILS_VISIBLE_MS, useCardDetails } from '../model/queries';
 import styles from './BankCard.module.css';
+import { CardFront } from './CardFront';
 
 interface BankCardProps {
   card: Card;
@@ -51,23 +51,12 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
     >
       <span className={cn(styles.inner, flipped && styles.flipped)}>
         <span className={cn(styles.face, styles.front)} aria-hidden={flipped}>
-          <span className={styles.glow} aria-hidden="true" />
-
-          <span className={styles.topRow}>
-            <Logo variant="card" />
-            <span className={cn(styles.product, 'text-trim')}>
-              {card.type} · {currency}
-            </span>
-          </span>
-
-          <span className={styles.chip} aria-hidden="true" />
-
-          <span className={styles.number}>{maskedNumber(card.maskedNumber)}</span>
-
-          <span className={styles.bottomRow}>
-            <span className={styles.holder}>{holderName}</span>
-            <span className={styles.network}>VISA</span>
-          </span>
+          <CardFront
+            type={card.type}
+            currency={currency}
+            number={maskedNumber(card.maskedNumber)}
+            holderName={holderName}
+          />
         </span>
 
         <span className={cn(styles.face, styles.back)} aria-hidden={!flipped}>

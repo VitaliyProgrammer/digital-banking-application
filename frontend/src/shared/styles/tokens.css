@@ -145,39 +145,90 @@
 }
 
 /*
- * Every type of card has its own colours, built like the universal one: from deep to light at 135 degrees,
- * dark enough on the left for the white number. On the card itself and on its miniatures.
+ * Every type of card has its own picture, drawn with gradients: no image to load, sharp on any screen, and the
+ * same on the card and on its miniatures. The number and the name stand on the left and at the bottom, so the
+ * bright parts keep to the right. The universal card stays as it was approved in the mockup.
  */
+
+/* The salary: an ocean, waves spreading from the corner. */
 [data-card-type='PAYROLL'] {
-  --card-front: linear-gradient(135deg, #172554 0%, #1d4ed8 50%, #0891b2 100%);
+  --card-front: linear-gradient(135deg, #0b1f4d 0%, #1547c0 52%, #0e8fb8 100%);
+  --card-front-glow:
+    repeating-radial-gradient(
+      circle at 104% 112%,
+      transparent 0 26px,
+      rgba(186, 230, 253, 0.16) 27px 28px,
+      transparent 29px 40px
+    ),
+    radial-gradient(300px 220px at 100% 100%, rgba(103, 232, 249, 0.3), transparent 70%),
+    radial-gradient(420px 200px at 80% 0%, rgba(147, 197, 253, 0.3), transparent 65%);
   --card-front-shadow: 0 24px 40px -18px rgba(29, 78, 216, 0.65);
   --card-back: linear-gradient(135deg, #0f172a, #1e3a8a);
   --color-on-card-accent: #bae6fd;
 }
 
+/* The student: a night sky, the northern lights and the stars. */
 [data-card-type='STUDENT'] {
-  --card-front: linear-gradient(135deg, #3b0764 0%, #7e22ce 50%, #db2777 100%);
+  --card-front: linear-gradient(135deg, #1e0b4b 0%, #5b21b6 50%, #a21caf 100%);
+  --card-front-glow:
+    radial-gradient(circle at 52% 14%, rgba(255, 255, 255, 0.9) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 63% 36%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 71% 22%, rgba(255, 255, 255, 0.95) 0 1.8px, transparent 2.6px),
+    radial-gradient(circle at 80% 44%, rgba(255, 255, 255, 0.8) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 88% 30%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 94% 52%, rgba(255, 255, 255, 0.9) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 44% 34%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.8px),
+    radial-gradient(260px 90px at 78% 34%, rgba(45, 212, 191, 0.38), transparent 70%),
+    radial-gradient(320px 120px at 96% 62%, rgba(244, 114, 182, 0.5), transparent 70%),
+    radial-gradient(260px 160px at 60% 0%, rgba(129, 140, 248, 0.4), transparent 70%);
   --card-front-shadow: 0 24px 40px -18px rgba(126, 34, 206, 0.65);
   --card-back: linear-gradient(135deg, #1e1b4b, #581c87);
   --color-on-card-accent: #f5d0fe;
 }
 
+/* The virtual one: a digital grid lit by neon, for a card that exists only on the screen. */
 [data-card-type='VIRTUAL'] {
-  --card-front: linear-gradient(135deg, #0f172a 0%, #115e59 52%, #0d9488 100%);
+  --card-front: linear-gradient(135deg, #06121f 0%, #0b3b46 55%, #0f766e 100%);
+  --card-front-glow:
+    linear-gradient(100deg, #06121f 8%, transparent 62%),
+    repeating-linear-gradient(90deg, rgba(94, 234, 212, 0.2) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(0deg, rgba(94, 234, 212, 0.2) 0 1px, transparent 1px 22px),
+    radial-gradient(220px 160px at 88% 30%, rgba(45, 212, 191, 0.55), transparent 70%),
+    radial-gradient(240px 140px at 70% 100%, rgba(56, 189, 248, 0.35), transparent 70%);
   --card-front-shadow: 0 24px 40px -18px rgba(15, 118, 110, 0.65);
   --card-back: linear-gradient(135deg, #020617, #134e4a);
   --color-on-card-accent: #99f6e4;
 }
 
+/* The business: charcoal with a pinstripe, like a suit, and arcs of gold. */
 [data-card-type='BUSINESS'] {
-  --card-front: linear-gradient(135deg, #1c1917 0%, #44403c 50%, #a16207 100%);
+  --card-front: linear-gradient(135deg, #14110f 0%, #2f2a27 55%, #4a3a1c 100%);
+  --card-front-glow:
+    radial-gradient(
+      circle at 108% -14%,
+      transparent 0 150px,
+      rgba(253, 224, 71, 0.55) 151px 152px,
+      transparent 153px 176px,
+      rgba(253, 224, 71, 0.35) 177px 178px,
+      transparent 179px 206px,
+      rgba(253, 224, 71, 0.18) 207px 208px,
+      transparent 209px
+    ),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 7px),
+    radial-gradient(260px 180px at 100% 0%, rgba(234, 179, 8, 0.35), transparent 70%);
   --card-front-shadow: 0 24px 40px -18px rgba(68, 64, 60, 0.7);
   --card-back: linear-gradient(135deg, #0c0a09, #44403c);
   --color-on-card-accent: #fde68a;
 }
 
+/* The credit one: a sunset, the sun over a darker horizon. */
 [data-card-type='CREDIT'] {
-  --card-front: linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #c2410c 100%);
+  --card-front: linear-gradient(160deg, #4c0519 0%, #9f1239 48%, #c2410c 100%);
+  --card-front-glow:
+    linear-gradient(0deg, rgba(76, 5, 25, 0.8) 0 48%, transparent 48.4%),
+    radial-gradient(circle at 80% 52%, rgba(253, 186, 116, 0.8) 0 50px, transparent 51px),
+    radial-gradient(circle at 80% 52%, rgba(251, 146, 60, 0.45) 0, transparent 190px),
+    radial-gradient(420px 160px at 40% 0%, rgba(244, 63, 94, 0.25), transparent 70%);
   --card-front-shadow: 0 24px 40px -18px rgba(159, 18, 57, 0.65);
   --card-back: linear-gradient(135deg, #1c1917, #881337);
   --color-on-card-accent: #fed7aa;

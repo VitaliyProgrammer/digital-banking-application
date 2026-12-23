@@ -143,6 +143,18 @@ describe('CardsPage', () => {
     expect(bank.requests.some(({ url }) => url.endsWith('/pin'))).toBe(false);
   });
 
+  it('previews the new card in the look and the currency being chosen', async () => {
+    mockCardsBank([UNIVERSAL]);
+    renderApp('/cards', { loggedIn: true });
+
+    await userEvent.click(await screen.findByRole('radio', { name: /Студентська картка/ }));
+    await userEvent.click(screen.getByRole('radio', { name: 'USD' }));
+    expect(screen.getByText('STUDENT · USD')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: /Віртуальна картка/ }));
+    expect(screen.getByText('VIRTUAL · USD')).toBeInTheDocument();
+  });
+
   it('issues a new card on the chosen account and opens it', async () => {
     const bank = mockCardsBank([UNIVERSAL]);
     renderApp('/cards', { loggedIn: true });

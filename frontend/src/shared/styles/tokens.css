@@ -11,6 +11,7 @@
 
   /* Surfaces */
   --color-page: #f3f7f1;
+  --page-glow: none;
   --color-surface: #ffffff;
   --color-surface-hover: #f7faf5;
   --color-surface-soft: #f6faf3;
@@ -198,8 +199,12 @@
   --color-on-card-accent: #fecdd3;
 }
 
-/* The dark theme: a deep green-grey instead of black, softer than white text, the same brand green, lighter. */
-:root[data-theme='dark'] {
+/*
+ * The dark theme: a deep green-grey instead of black, softer than white text, the same brand green, lighter.
+ * The northern lights start from it too and repaint what is theirs below.
+ */
+:root[data-theme='dark'],
+:root[data-theme='aurora'] {
   color-scheme: dark;
 
   --color-text: #e8f0ea;
@@ -264,4 +269,58 @@
   --shadow-control-hover: 0 8px 18px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--color-border-accent);
   --shadow-popover: 0 24px 40px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--color-border-control);
   --color-overlay: rgba(0, 0, 0, 0.55);
+}
+
+/* The northern lights: a midnight blue sky, green and violet light over the page, mint instead of the brand green. */
+:root[data-theme='aurora'] {
+  --color-text: #ebeeff;
+  --color-text-secondary: #c9d0f0;
+  --color-text-muted: #a4aedb;
+  --color-text-soft: #b4bde4;
+  --color-text-on-tint: #d6ddfa;
+
+  --color-page: #0a0f2c;
+  --page-glow:
+    radial-gradient(900px 420px at 88% -6%, rgba(45, 212, 191, 0.34), transparent 70%),
+    radial-gradient(820px 460px at 48% -12%, rgba(139, 92, 246, 0.36), transparent 70%),
+    radial-gradient(760px 520px at 104% 96%, rgba(99, 102, 241, 0.3), transparent 70%);
+  --color-surface: #141a41;
+  --color-surface-hover: #1b2350;
+  --color-surface-soft: #1a214c;
+  --color-segment: #0d1233;
+  --color-segment-active: #323d80;
+  --color-tint: #1a2a5a;
+  --color-nav-hover: #1c2452;
+
+  --color-border: #28316a;
+  --color-border-panel: #262f66;
+  --color-border-control: #35407f;
+  --color-border-accent: #2f8f94;
+
+  --color-brand: #5eead4;
+  --color-brand-hover: #99f6e4;
+  --color-brand-dark: #ccfbf1;
+  --color-mint: #17486a;
+  --color-lime-soft: #2a3a78;
+  --color-positive: #5eead4;
+  --color-indicator: #14a394;
+  --color-ghost-text: #c9d0f0;
+  --color-ghost-hover: #25306a;
+  --color-operation-outgoing: #232c61;
+
+  --color-danger-tint: #44204a;
+
+  --avatar-background: linear-gradient(135deg, #2dd4bf, #8b5cf6);
+  --button-primary-text: #06263a;
+  --button-primary-background: linear-gradient(100deg, #6ee7b7, #5eead4 45%, #a5b4fc);
+  --button-primary-shadow: 0 8px 22px -8px rgba(94, 234, 212, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --button-primary-shadow-hover:
+    0 14px 28px -8px rgba(129, 140, 248, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --field-ring-focus: 0 0 0 1px #2dd4bf, 0 0 0 4px rgba(45, 212, 191, 0.2);
+
+  --spending-empty: #28316a;
+  --progress-fill: linear-gradient(90deg, #5eead4, #818cf8);
+
+  --scrollbar-thumb: #414d96;
+  --scrollbar-thumb-hover: #5eead4;
 }

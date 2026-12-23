@@ -125,7 +125,7 @@ export const en: Messages = {
     emailConfirmed: 'Email confirmed',
     clientSince: 'With the bank since {{date}}',
     theme: 'Theme',
-    themes: { light: 'Light', dark: 'Dark', system: 'System' },
+    themes: { light: 'Light', dark: 'Dark', aurora: 'Aurora' },
     changePassword: 'Change password',
     passwordLinkSent: 'The link to change the password is in your inbox',
   },

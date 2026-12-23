@@ -123,7 +123,7 @@ export const uk = {
     emailConfirmed: 'Пошту підтверджено',
     clientSince: 'Клієнт банку з {{date}}',
     theme: 'Тема',
-    themes: { light: 'Світла', dark: 'Темна', system: 'Як у системі' },
+    themes: { light: 'Світла', dark: 'Темна', aurora: 'Сяйво' },
     changePassword: 'Змінити пароль',
     passwordLinkSent: 'Посилання для зміни пароля вже у вашій пошті',
   },

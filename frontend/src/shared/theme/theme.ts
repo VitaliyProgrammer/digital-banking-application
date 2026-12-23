@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export const THEMES = ['light', 'dark', 'system'] as const;
+export const THEMES = ['light', 'dark', 'aurora'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** Also read by public/theme.js, before the first paint. */
@@ -19,16 +19,9 @@ function savedTheme(): Theme {
   }
 }
 
-function systemPrefersDark(): MediaQueryList | undefined {
-  return typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-color-scheme: dark)')
-    : undefined;
-}
-
-/** The palette itself is in tokens.css, under [data-theme='dark']. */
+/** The palettes themselves are in tokens.css, under [data-theme='…']. */
 function apply(theme: Theme) {
-  const dark = theme === 'dark' || (theme === 'system' && systemPrefersDark()?.matches === true);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
 }
 
 export function setTheme(theme: Theme) {
@@ -47,11 +40,8 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** What the client chose: "system" stays "system", whatever it looks like now. */
 export function useTheme(): Theme {
   return useSyncExternalStore(subscribe, () => current);
 }
 
 apply(current);
-// The computer turns dark in the evening: a bank that follows it does too, without a reload.
-systemPrefersDark()?.addEventListener('change', () => apply(current));

@@ -1,7 +1,7 @@
 .panel {
   min-width: 0;
   border-radius: var(--radius-panel);
-  background: var(--panel-background);
+  background: var(--color-surface);
   box-shadow: var(--shadow-panel);
 }
 

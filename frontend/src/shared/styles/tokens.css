@@ -11,9 +11,6 @@
 
   /* Surfaces */
   --color-page: #f3f7f1;
-  --page-glow: none;
-  --panel-background: var(--color-surface);
-  --sidebar-background: var(--color-surface);
   --color-surface: #ffffff;
   --color-surface-hover: #f7faf5;
   --color-surface-soft: #f6faf3;
@@ -264,7 +261,7 @@
   --color-overlay: rgba(0, 0, 0, 0.55);
 }
 
-/* Sunrise: warm apricot light that cools down to the morning sky. */
+/* Sunrise: warm apricot. */
 :root[data-theme='sunrise'] {
   --color-text: #3a2015;
   --color-text-secondary: #684636;
@@ -272,22 +269,15 @@
   --color-text-soft: #74523f;
   --color-text-on-tint: #59341f;
 
-  --color-page: #fff0e0;
-  --page-glow:
-    radial-gradient(1100px 620px at 96% -8%, rgba(255, 167, 89, 0.62), transparent 70%),
-    radial-gradient(900px 560px at 38% -10%, rgba(255, 214, 140, 0.7), transparent 70%),
-    radial-gradient(1100px 760px at 104% 104%, rgba(158, 206, 255, 0.72), transparent 70%),
-    radial-gradient(900px 620px at 24% 108%, rgba(255, 226, 205, 0.8), transparent 70%);
-  --panel-background: rgba(255, 255, 255, 0.8);
-  --sidebar-background: rgba(255, 255, 255, 0.62);
+  --color-page: #ffe8d1;
   --color-surface-hover: #fff7ee;
-  --color-surface-soft: #fff1e0;
-  --color-segment: #fbead9;
-  --color-tint: #fff1e0;
+  --color-surface-soft: #fff2e4;
+  --color-segment: #fbe8d5;
+  --color-tint: #fff0de;
   --color-nav-hover: #ffeedb;
 
   --color-border: #f3dfcd;
-  --color-border-panel: #f6e4d5;
+  --color-border-panel: #f3dcc6;
   --color-border-control: #efd6c0;
   --color-border-accent: #fdba74;
 
@@ -299,84 +289,27 @@
   --color-indicator: #ea6a0c;
   --color-ghost-text: #684636;
   --color-ghost-hover: #ffeedb;
-  --color-operation-outgoing: #fbead9;
+  --color-operation-outgoing: #fbe8d5;
 
-  --avatar-background: linear-gradient(135deg, #fbbf24, #ea580c);
+  --avatar-background: #d9570a;
   --button-primary-text: #46190a;
-  --button-primary-background: linear-gradient(100deg, #fcd34d, #fb923c);
-  --button-primary-shadow: 0 8px 20px -6px rgba(249, 115, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --button-primary-shadow-hover:
-    0 14px 26px -8px rgba(249, 115, 22, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-background: #fdb35a;
+  --button-primary-shadow: 0 8px 20px -8px rgba(249, 115, 22, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(249, 115, 22, 0.65);
   --button-soft-shadow-hover: 0 12px 22px -10px rgba(124, 60, 20, 0.4), 0 0 0 1px var(--color-border-accent);
   --field-ring-focus: 0 0 0 1px #f97316, 0 0 0 4px rgba(249, 115, 22, 0.18);
 
   --spending-empty: #f3dfcd;
-  --progress-fill: linear-gradient(90deg, #fcd34d, #f97316);
+  --progress-fill: #f98a2b;
   --scrollbar-thumb: #f0c39c;
   --scrollbar-thumb-hover: #ea6a0c;
 
-  --shadow-panel: 0 24px 44px -28px rgba(124, 60, 20, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.85);
+  --shadow-panel: 0 20px 40px -28px rgba(124, 60, 20, 0.4), 0 0 0 1px var(--color-border-panel);
   --shadow-popover: 0 24px 40px -16px rgba(124, 60, 20, 0.45), 0 0 0 1px var(--color-border-control);
   --color-overlay: rgba(124, 60, 20, 0.32);
 }
 
-/* Lagoon: clear shallow water under a high sun. */
-:root[data-theme='lagoon'] {
-  --color-text: #0b2f42;
-  --color-text-secondary: #33566a;
-  --color-text-muted: #48697b;
-  --color-text-soft: #416374;
-  --color-text-on-tint: #1f485c;
-
-  --color-page: #e6f8fb;
-  --page-glow:
-    radial-gradient(1100px 620px at 96% -8%, rgba(94, 214, 232, 0.62), transparent 70%),
-    radial-gradient(900px 560px at 36% -10%, rgba(178, 240, 226, 0.8), transparent 70%),
-    radial-gradient(1100px 760px at 104% 104%, rgba(129, 178, 255, 0.55), transparent 70%),
-    radial-gradient(900px 620px at 24% 108%, rgba(255, 246, 214, 0.85), transparent 70%);
-  --panel-background: rgba(255, 255, 255, 0.8);
-  --sidebar-background: rgba(255, 255, 255, 0.62);
-  --color-surface-hover: #f0fafc;
-  --color-surface-soft: #e4f7fa;
-  --color-segment: #dcf0f4;
-  --color-tint: #e4f7fa;
-  --color-nav-hover: #ddf4f8;
-
-  --color-border: #cfe7ed;
-  --color-border-panel: #d6ebf0;
-  --color-border-control: #c0dde5;
-  --color-border-accent: #67d3e6;
-
-  --color-brand: #0b6b85;
-  --color-brand-hover: #084f63;
-  --color-brand-dark: #0a4a5c;
-  --color-mint: #c5effa;
-  --color-lime-soft: #d9f7ec;
-  --color-indicator: #0891b2;
-  --color-ghost-text: #33566a;
-  --color-ghost-hover: #ddf4f8;
-  --color-operation-outgoing: #dcf0f4;
-
-  --avatar-background: linear-gradient(135deg, #22d3ee, #2563eb);
-  --button-primary-text: #06303d;
-  --button-primary-background: linear-gradient(100deg, #7ee8e0, #38bdf8);
-  --button-primary-shadow: 0 8px 20px -6px rgba(14, 165, 233, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --button-primary-shadow-hover:
-    0 14px 26px -8px rgba(14, 165, 233, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(8, 70, 100, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #06b6d4, 0 0 0 4px rgba(6, 182, 212, 0.18);
-
-  --spending-empty: #cfe7ed;
-  --progress-fill: linear-gradient(90deg, #7ee8e0, #0ea5e9);
-  --scrollbar-thumb: #9bd3e0;
-  --scrollbar-thumb-hover: #0891b2;
-
-  --shadow-panel: 0 24px 44px -28px rgba(8, 70, 100, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.85);
-  --shadow-popover: 0 24px 40px -16px rgba(8, 70, 100, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(8, 70, 100, 0.32);
-}
-
-/* Lavender: a field of it early in the evening, violet running into pale blue. */
+/* Lavender: soft violet. */
 :root[data-theme='lavender'] {
   --color-text: #291f4b;
   --color-text-secondary: #524a78;
@@ -384,22 +317,15 @@
   --color-text-soft: #5b5380;
   --color-text-on-tint: #40366a;
 
-  --color-page: #f1edff;
-  --page-glow:
-    radial-gradient(1100px 620px at 96% -8%, rgba(178, 156, 255, 0.62), transparent 70%),
-    radial-gradient(900px 560px at 36% -10%, rgba(214, 200, 255, 0.8), transparent 70%),
-    radial-gradient(1100px 760px at 104% 104%, rgba(150, 200, 255, 0.62), transparent 70%),
-    radial-gradient(900px 620px at 24% 108%, rgba(238, 246, 255, 0.9), transparent 70%);
-  --panel-background: rgba(255, 255, 255, 0.8);
-  --sidebar-background: rgba(255, 255, 255, 0.62);
+  --color-page: #e8e1fd;
   --color-surface-hover: #f8f6ff;
-  --color-surface-soft: #f2eeff;
-  --color-segment: #ebe6fb;
-  --color-tint: #f2eeff;
+  --color-surface-soft: #f3efff;
+  --color-segment: #e9e3fb;
+  --color-tint: #f1ecff;
   --color-nav-hover: #ede8ff;
 
   --color-border: #e0daf6;
-  --color-border-panel: #e5e0f8;
+  --color-border-panel: #dcd4f6;
   --color-border-control: #d6cef1;
   --color-border-accent: #c4b5fd;
 
@@ -411,79 +337,118 @@
   --color-indicator: #7c4ae0;
   --color-ghost-text: #524a78;
   --color-ghost-hover: #ede8ff;
-  --color-operation-outgoing: #ebe6fb;
+  --color-operation-outgoing: #e9e3fb;
 
-  --avatar-background: linear-gradient(135deg, #a78bfa, #4f6df5);
+  --avatar-background: #7c4ae0;
   --button-primary-text: #26124f;
-  --button-primary-background: linear-gradient(100deg, #d0c2ff, #a48bfa);
-  --button-primary-shadow: 0 8px 20px -6px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --button-primary-shadow-hover:
-    0 14px 26px -8px rgba(139, 92, 246, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-background: #bba8fb;
+  --button-primary-shadow: 0 8px 20px -8px rgba(139, 92, 246, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(139, 92, 246, 0.65);
   --button-soft-shadow-hover: 0 12px 22px -10px rgba(70, 45, 130, 0.4), 0 0 0 1px var(--color-border-accent);
   --field-ring-focus: 0 0 0 1px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, 0.18);
 
   --spending-empty: #e0daf6;
-  --progress-fill: linear-gradient(90deg, #c4b5fd, #7c4ae0);
+  --progress-fill: #8b62ea;
   --scrollbar-thumb: #c3b6ee;
   --scrollbar-thumb-hover: #7c4ae0;
 
-  --shadow-panel: 0 24px 44px -28px rgba(70, 45, 130, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.85);
+  --shadow-panel: 0 20px 40px -28px rgba(70, 45, 130, 0.4), 0 0 0 1px var(--color-border-panel);
   --shadow-popover: 0 24px 40px -16px rgba(70, 45, 130, 0.45), 0 0 0 1px var(--color-border-control);
   --color-overlay: rgba(70, 45, 130, 0.32);
 }
 
-/* Champagne: ivory and gold, the private banking hall. */
-:root[data-theme='champagne'] {
-  --color-text: #33291a;
-  --color-text-secondary: #5d4e36;
-  --color-text-muted: #706045;
-  --color-text-soft: #67583f;
-  --color-text-on-tint: #4b3d25;
+/* Sky: the clear blue of a cloudless day. */
+:root[data-theme='sky'] {
+  --color-text: #10264a;
+  --color-text-secondary: #3a4f72;
+  --color-text-muted: #4c6184;
+  --color-text-soft: #44597c;
+  --color-text-on-tint: #23395e;
 
-  --color-page: #faf4e8;
-  --page-glow:
-    radial-gradient(1100px 620px at 96% -8%, rgba(236, 201, 128, 0.6), transparent 70%),
-    radial-gradient(900px 560px at 36% -10%, rgba(255, 246, 222, 0.95), transparent 70%),
-    radial-gradient(1100px 760px at 104% 104%, rgba(221, 190, 143, 0.5), transparent 70%),
-    radial-gradient(900px 620px at 24% 108%, rgba(255, 255, 255, 0.9), transparent 70%);
-  --panel-background: rgba(255, 255, 255, 0.8);
-  --sidebar-background: rgba(255, 255, 255, 0.62);
-  --color-surface-hover: #fdf9f0;
-  --color-surface-soft: #fbf3e0;
-  --color-segment: #f3ead7;
-  --color-tint: #fbf3e0;
-  --color-nav-hover: #f8efdb;
+  --color-page: #d9e9fc;
+  --color-surface-hover: #f3f8ff;
+  --color-surface-soft: #ecf4ff;
+  --color-segment: #e0ecfa;
+  --color-tint: #e8f2ff;
+  --color-nav-hover: #e6f0fd;
 
-  --color-border: #eadfc8;
-  --color-border-panel: #ede3cf;
-  --color-border-control: #e2d4b8;
-  --color-border-accent: #e0bd6c;
+  --color-border: #d3e2f4;
+  --color-border-panel: #cbddf3;
+  --color-border-control: #c5d8ee;
+  --color-border-accent: #93c1fa;
 
-  --color-brand: #865a0c;
-  --color-brand-hover: #654307;
-  --color-brand-dark: #5c3f0a;
-  --color-mint: #f6e4b8;
-  --color-lime-soft: #f3f0c8;
-  --color-indicator: #b57f1a;
-  --color-ghost-text: #5d4e36;
-  --color-ghost-hover: #f8efdb;
-  --color-operation-outgoing: #f3ead7;
+  --color-brand: #1a56c4;
+  --color-brand-hover: #12409a;
+  --color-brand-dark: #123c8c;
+  --color-mint: #d3e6ff;
+  --color-lime-soft: #e0f4ff;
+  --color-indicator: #2f74e6;
+  --color-ghost-text: #3a4f72;
+  --color-ghost-hover: #e6f0fd;
+  --color-operation-outgoing: #e0ecfa;
 
-  --avatar-background: linear-gradient(135deg, #e2b750, #8a6117);
-  --button-primary-text: #3a2806;
-  --button-primary-background: linear-gradient(100deg, #f8e3a6, #dcae4e);
-  --button-primary-shadow: 0 8px 20px -6px rgba(196, 146, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --button-primary-shadow-hover:
-    0 14px 26px -8px rgba(196, 146, 42, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(92, 66, 22, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #c9962f, 0 0 0 4px rgba(201, 150, 47, 0.18);
+  --avatar-background: #2f6fe0;
+  --button-primary-text: #0b2350;
+  --button-primary-background: #8fc2fd;
+  --button-primary-shadow: 0 8px 20px -8px rgba(59, 130, 246, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(59, 130, 246, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(18, 58, 120, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #3b82f6, 0 0 0 4px rgba(59, 130, 246, 0.18);
 
-  --spending-empty: #eadfc8;
-  --progress-fill: linear-gradient(90deg, #f3d583, #c08a22);
-  --scrollbar-thumb: #dcc491;
-  --scrollbar-thumb-hover: #b57f1a;
+  --spending-empty: #d3e2f4;
+  --progress-fill: #3f86f0;
+  --scrollbar-thumb: #a9c8ee;
+  --scrollbar-thumb-hover: #2f74e6;
 
-  --shadow-panel: 0 24px 44px -28px rgba(92, 66, 22, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.85);
-  --shadow-popover: 0 24px 40px -16px rgba(92, 66, 22, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(92, 66, 22, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(18, 58, 120, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(18, 58, 120, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(18, 58, 120, 0.32);
+}
+
+/* Pearl: a calm light grey with graphite accents. */
+:root[data-theme='pearl'] {
+  --color-text: #1f2630;
+  --color-text-secondary: #465060;
+  --color-text-muted: #586273;
+  --color-text-soft: #505a6a;
+  --color-text-on-tint: #333d4b;
+
+  --color-page: #e7e9ed;
+  --color-surface-hover: #f7f8fa;
+  --color-surface-soft: #f2f4f6;
+  --color-segment: #e9ebef;
+  --color-tint: #f0f2f5;
+  --color-nav-hover: #eff1f4;
+
+  --color-border: #dfe2e7;
+  --color-border-panel: #d8dce2;
+  --color-border-control: #d0d5dc;
+  --color-border-accent: #a9b2c0;
+
+  --color-brand: #3a4759;
+  --color-brand-hover: #232d3a;
+  --color-brand-dark: #28323f;
+  --color-mint: #dde2e9;
+  --color-lime-soft: #e6ebf2;
+  --color-indicator: #566579;
+  --color-ghost-text: #465060;
+  --color-ghost-hover: #eff1f4;
+  --color-operation-outgoing: #e9ebef;
+
+  --avatar-background: #4a586c;
+  --button-primary-text: #ffffff;
+  --button-primary-background: #364254;
+  --button-primary-shadow: 0 8px 20px -8px rgba(54, 66, 84, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(54, 66, 84, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(40, 48, 62, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #64748b, 0 0 0 4px rgba(100, 116, 139, 0.18);
+
+  --spending-empty: #dfe2e7;
+  --progress-fill: #566579;
+  --scrollbar-thumb: #b9c0cb;
+  --scrollbar-thumb-hover: #566579;
+
+  --shadow-panel: 0 20px 40px -28px rgba(40, 48, 62, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(40, 48, 62, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(40, 48, 62, 0.32);
 }

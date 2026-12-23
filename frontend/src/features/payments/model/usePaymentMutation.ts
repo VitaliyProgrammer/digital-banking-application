@@ -5,7 +5,13 @@ import { useIdempotencyKey } from '@/shared/lib/useIdempotencyKey';
 import type { Payment } from '../api/paymentsApi';
 
 /** Every money movement changes balances, statements and "where the money went"; a paid bill earns cashback. */
-const AFFECTED_BY_PAYMENTS = [accountKeys.all, ['spending'], ['cashback'], ['notifications']] as const;
+const AFFECTED_BY_PAYMENTS = [
+  accountKeys.all,
+  ['savings'],
+  ['spending'],
+  ['cashback'],
+  ['notifications'],
+] as const;
 
 export function refreshAfterPayment(queryClient: QueryClient) {
   return Promise.all(AFFECTED_BY_PAYMENTS.map((queryKey) => queryClient.invalidateQueries({ queryKey })));

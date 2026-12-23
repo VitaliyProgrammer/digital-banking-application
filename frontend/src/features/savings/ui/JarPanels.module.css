@@ -1,0 +1,75 @@
+/* The panels beside the statement of a jar: the transfer and the interest. */
+.panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.subtitle,
+.note {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.source,
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.source {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}
+
+.source strong {
+  font-size: 17px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.currency {
+  padding-right: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fact dt {
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fact .earned {
+  color: var(--color-positive);
+}

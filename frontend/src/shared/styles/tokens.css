@@ -11,7 +11,6 @@
 
   /* Surfaces */
   --color-page: #f3f7f1;
-  --page-glow: none;
   --color-surface: #ffffff;
   --color-surface-hover: #f7faf5;
   --color-surface-soft: #f6faf3;
@@ -120,6 +119,7 @@
   --logo-bar-mid: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
   --logo-bar-high: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
   --logo-bar-high-on-dark: linear-gradient(180deg, #bbf7d0 0%, #4ade80 100%);
+  --logo-name: #15803d;
   --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.16);
   --logo-text-shadow: 0 1px 2px rgba(15, 42, 68, 0.22);
 
@@ -192,10 +192,8 @@
 
 /*
  * The dark theme: a deep green-grey instead of black, softer than white text, the same brand green, lighter.
- * The northern lights start from it too and repaint what is theirs below.
  */
-:root[data-theme='dark'],
-:root[data-theme='aurora'] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 
   --color-text: #e8f0ea;
@@ -251,6 +249,7 @@
   --scrollbar-thumb: #35594a;
   --scrollbar-thumb-hover: #4ade80;
 
+  --logo-name: #4ade80;
   --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
   --logo-text-shadow: none;
 
@@ -262,56 +261,198 @@
   --color-overlay: rgba(0, 0, 0, 0.55);
 }
 
-/* The northern lights: a midnight blue sky, green and violet light over the page, mint instead of the brand green. */
-:root[data-theme='aurora'] {
-  --color-text: #ebeeff;
-  --color-text-secondary: #c9d0f0;
-  --color-text-muted: #a4aedb;
-  --color-text-soft: #b4bde4;
-  --color-text-on-tint: #d6ddfa;
+/* Sunrise: warm apricot. */
+:root[data-theme='sunrise'] {
+  --color-text: #3a2015;
+  --color-text-secondary: #684636;
+  --color-text-muted: #7c5a49;
+  --color-text-soft: #74523f;
+  --color-text-on-tint: #59341f;
 
-  --color-page: #0a0f2c;
-  --page-glow:
-    radial-gradient(900px 420px at 88% -6%, rgba(45, 212, 191, 0.34), transparent 70%),
-    radial-gradient(820px 460px at 48% -12%, rgba(139, 92, 246, 0.36), transparent 70%),
-    radial-gradient(760px 520px at 104% 96%, rgba(99, 102, 241, 0.3), transparent 70%);
-  --color-surface: #141a41;
-  --color-surface-hover: #1b2350;
-  --color-surface-soft: #1a214c;
-  --color-segment: #0d1233;
-  --color-segment-active: #323d80;
-  --color-tint: #1a2a5a;
-  --color-nav-hover: #1c2452;
+  --color-page: #ffe8d1;
+  --color-surface-hover: #fff7ee;
+  --color-surface-soft: #fff2e4;
+  --color-segment: #fbe8d5;
+  --color-tint: #fff0de;
+  --color-nav-hover: #ffeedb;
 
-  --color-border: #28316a;
-  --color-border-panel: #262f66;
-  --color-border-control: #35407f;
-  --color-border-accent: #2f8f94;
+  --color-border: #f3dfcd;
+  --color-border-panel: #f3dcc6;
+  --color-border-control: #efd6c0;
+  --color-border-accent: #fdba74;
 
-  --color-brand: #5eead4;
-  --color-brand-hover: #99f6e4;
-  --color-brand-dark: #ccfbf1;
-  --color-mint: #17486a;
-  --color-lime-soft: #2a3a78;
-  --color-positive: #5eead4;
-  --color-indicator: #14a394;
-  --color-ghost-text: #c9d0f0;
-  --color-ghost-hover: #25306a;
-  --color-operation-outgoing: #232c61;
+  --color-brand: #b1420b;
+  --color-brand-hover: #8a3209;
+  --color-brand-dark: #7c2d12;
+  --color-mint: #ffe8d1;
+  --color-lime-soft: #fff0c9;
+  --color-indicator: #ea6a0c;
+  --color-ghost-text: #684636;
+  --color-ghost-hover: #ffeedb;
+  --color-operation-outgoing: #fbe8d5;
 
-  --color-danger-tint: #44204a;
-
-  --avatar-background: linear-gradient(135deg, #2dd4bf, #8b5cf6);
-  --button-primary-text: #06263a;
-  --button-primary-background: linear-gradient(100deg, #6ee7b7, #5eead4 45%, #a5b4fc);
-  --button-primary-shadow: 0 8px 22px -8px rgba(94, 234, 212, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --avatar-background: linear-gradient(135deg, #fbab3f, #cf4a06);
+  --button-primary-text: #46190a;
+  --button-primary-background: linear-gradient(180deg, #ffd98a, #fb9f45);
+  --button-primary-shadow: 0 8px 20px -8px rgba(249, 115, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --button-primary-shadow-hover:
-    0 14px 28px -8px rgba(129, 140, 248, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  --field-ring-focus: 0 0 0 1px #2dd4bf, 0 0 0 4px rgba(45, 212, 191, 0.2);
+    0 14px 26px -10px rgba(249, 115, 22, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(124, 60, 20, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #f97316, 0 0 0 4px rgba(249, 115, 22, 0.18);
 
-  --spending-empty: #28316a;
-  --progress-fill: linear-gradient(90deg, #5eead4, #818cf8);
+  --spending-empty: #f3dfcd;
+  --progress-fill: #f98a2b;
+  --scrollbar-thumb: #f0c39c;
+  --scrollbar-thumb-hover: #ea6a0c;
 
-  --scrollbar-thumb: #414d96;
-  --scrollbar-thumb-hover: #5eead4;
+  --shadow-panel: 0 20px 40px -28px rgba(124, 60, 20, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(124, 60, 20, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(124, 60, 20, 0.32);
+}
+
+/* Lavender: soft violet. */
+:root[data-theme='lavender'] {
+  --color-text: #291f4b;
+  --color-text-secondary: #524a78;
+  --color-text-muted: #645c89;
+  --color-text-soft: #5b5380;
+  --color-text-on-tint: #40366a;
+
+  --color-page: #e8e1fd;
+  --color-surface-hover: #f8f6ff;
+  --color-surface-soft: #f3efff;
+  --color-segment: #e9e3fb;
+  --color-tint: #f1ecff;
+  --color-nav-hover: #ede8ff;
+
+  --color-border: #e0daf6;
+  --color-border-panel: #dcd4f6;
+  --color-border-control: #d6cef1;
+  --color-border-accent: #c4b5fd;
+
+  --color-brand: #6432c8;
+  --color-brand-hover: #4c1fa8;
+  --color-brand-dark: #46208f;
+  --color-mint: #e8e1fd;
+  --color-lime-soft: #e6eeff;
+  --color-indicator: #7c4ae0;
+  --color-ghost-text: #524a78;
+  --color-ghost-hover: #ede8ff;
+  --color-operation-outgoing: #e9e3fb;
+
+  --avatar-background: linear-gradient(135deg, #b79bff, #6331cf);
+  --button-primary-text: #26124f;
+  --button-primary-background: linear-gradient(180deg, #dccbff, #a68df8);
+  --button-primary-shadow: 0 8px 20px -8px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-shadow-hover:
+    0 14px 26px -10px rgba(139, 92, 246, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(70, 45, 130, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, 0.18);
+
+  --spending-empty: #e0daf6;
+  --progress-fill: #8b62ea;
+  --scrollbar-thumb: #c3b6ee;
+  --scrollbar-thumb-hover: #7c4ae0;
+
+  --shadow-panel: 0 20px 40px -28px rgba(70, 45, 130, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(70, 45, 130, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(70, 45, 130, 0.32);
+}
+
+/* Bronze: sand, coffee and old metal. */
+:root[data-theme='bronze'] {
+  --color-text: #2b2012;
+  --color-text-secondary: #51432f;
+  --color-text-muted: #5e4f3a;
+  --color-text-soft: #584a35;
+  --color-text-on-tint: #40321f;
+
+  --color-page: #e6dac4;
+  --color-surface-hover: #fbf8f3;
+  --color-surface-soft: #f6f1e8;
+  --color-segment: #eee6d8;
+  --color-tint: #f5efe4;
+  --color-nav-hover: #f1e9db;
+
+  --color-border: #e6dccb;
+  --color-border-panel: #dfd3be;
+  --color-border-control: #d3c5ab;
+  --color-border-accent: #bd9c66;
+
+  --color-brand: #76511c;
+  --color-brand-hover: #583b11;
+  --color-brand-dark: #573a12;
+  --color-mint: #e6dac4;
+  --color-lime-soft: #eef0d3;
+  --color-indicator: #94692b;
+  --color-ghost-text: #51432f;
+  --color-ghost-hover: #f1e9db;
+  --color-operation-outgoing: #eee6d8;
+
+  --avatar-background: linear-gradient(135deg, #cda466, #63420f);
+  --button-primary-text: #2a1b06;
+  --button-primary-background: linear-gradient(180deg, #e6cb98, #c19a5b);
+  --button-primary-shadow: 0 8px 20px -8px rgba(148, 105, 43, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-shadow-hover:
+    0 14px 26px -10px rgba(148, 105, 43, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(70, 50, 20, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #a87a35, 0 0 0 4px rgba(168, 122, 53, 0.18);
+
+  --spending-empty: #e6dccb;
+  --progress-fill: #b48642;
+  --scrollbar-thumb: #c6b38f;
+  --scrollbar-thumb-hover: #94692b;
+
+  --shadow-panel: 0 20px 40px -28px rgba(70, 50, 20, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(70, 50, 20, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(70, 50, 20, 0.32);
+}
+
+/* Olive: a sunlit grove, soft green with a touch of gold. */
+:root[data-theme='olive'] {
+  --color-text: #242b10;
+  --color-text-secondary: #495230;
+  --color-text-muted: #565f3c;
+  --color-text-soft: #505936;
+  --color-text-on-tint: #38411f;
+
+  --color-page: #e2e9c9;
+  --color-surface-hover: #f9fbf2;
+  --color-surface-soft: #f3f7e6;
+  --color-segment: #e9eed8;
+  --color-tint: #f1f5e2;
+  --color-nav-hover: #edf2dc;
+
+  --color-border: #dde4c8;
+  --color-border-panel: #d3dcb9;
+  --color-border-control: #c8d2ab;
+  --color-border-accent: #a9bc6a;
+
+  --color-brand: #53641a;
+  --color-brand-hover: #3e4c11;
+  --color-brand-dark: #3f4c12;
+  --color-mint: #e2e9c9;
+  --color-lime-soft: #f7f0c6;
+  --color-indicator: #74892a;
+  --color-ghost-text: #495230;
+  --color-ghost-hover: #edf2dc;
+  --color-operation-outgoing: #e9eed8;
+
+  --avatar-background: linear-gradient(135deg, #b3c653, #4f6114);
+  --button-primary-text: #252e0a;
+  --button-primary-background: linear-gradient(180deg, #d9e58c, #a0b94e);
+  --button-primary-shadow: 0 8px 20px -8px rgba(116, 137, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-shadow-hover:
+    0 14px 26px -10px rgba(116, 137, 42, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(58, 68, 24, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #869c34, 0 0 0 4px rgba(134, 156, 52, 0.18);
+
+  --spending-empty: #dde4c8;
+  --progress-fill: #8ea43a;
+  --scrollbar-thumb: #bcc894;
+  --scrollbar-thumb-hover: #74892a;
+
+  --shadow-panel: 0 20px 40px -28px rgba(58, 68, 24, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(58, 68, 24, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(58, 68, 24, 0.32);
 }

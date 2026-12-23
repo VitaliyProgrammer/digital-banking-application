@@ -13,8 +13,7 @@ body {
 }
 
 body {
-  background: var(--page-glow), var(--color-page);
-  background-attachment: fixed;
+  background: var(--color-page);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: 15px;

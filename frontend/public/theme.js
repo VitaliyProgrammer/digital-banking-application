@@ -9,6 +9,5 @@
   } catch {
     // Blocked storage: the light theme.
   }
-  var dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme === 'dark' || theme === 'aurora' ? theme : 'light';
 })();

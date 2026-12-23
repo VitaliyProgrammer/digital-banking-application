@@ -59,15 +59,20 @@ describe('AppLayout', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Добрий вечір, Іван!' })).toBeInTheDocument();
   });
 
-  it('turns the dark theme on from the profile and remembers it', async () => {
+  it('changes the theme from the profile and remembers it', async () => {
     mockBank(0);
     renderApp('/', { loggedIn: true });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Меню профілю' }));
+    expect(screen.getByText(/^Клієнт банку з \d{1,2}\s\S+ \d{4}р\.$/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: 'Темна' }));
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(localStorage.getItem('taborovets.theme')).toBe('dark');
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Сяйво' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'aurora');
+    expect(localStorage.getItem('taborovets.theme')).toBe('aurora');
 
     await userEvent.click(screen.getByRole('radio', { name: 'Світла' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');

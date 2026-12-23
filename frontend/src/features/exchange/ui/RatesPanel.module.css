@@ -1,0 +1,41 @@
+.panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rates {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rates th,
+.rates td {
+  padding: 6px 0 6px 10px;
+  text-align: right;
+}
+
+.rates th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.rates thead th {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.rates tbody th {
+  font-weight: 800;
+}
+
+.note {
+  margin: 0;
+  font-size: 15px;
+  text-wrap: balance;
+  color: var(--color-text-muted);
+}

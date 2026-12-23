@@ -1,0 +1,29 @@
+.form,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fields,
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.currency {
+  padding-right: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}

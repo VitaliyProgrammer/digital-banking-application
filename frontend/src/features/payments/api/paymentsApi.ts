@@ -88,6 +88,10 @@ export const paymentsApi = {
 
   providers: () => request<Provider[]>('/bill-payments/providers'),
 
+  /** Accepts a price given by exchangeApi.quote: the amounts are the ones in the quote. */
+  exchange: (quoteId: string, idempotencyKey: string) =>
+    request<Payment>('/exchange', { method: 'POST', body: { quoteId }, headers: withKey(idempotencyKey) }),
+
   /** The bank answers at once with PROCESSING; the result is asked for with `payment`. */
   payBill: (bill: BillPaymentRequest, idempotencyKey: string) =>
     request<Payment>('/bill-payments', { method: 'POST', body: bill, headers: withKey(idempotencyKey) }),

@@ -9,6 +9,7 @@ import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { GuestOnly } from '@/features/auth/routes/GuestOnly';
 import { RequireAuth } from '@/features/auth/routes/RequireAuth';
+import { ExchangePage } from '@/features/exchange/pages/ExchangePage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { PaymentsPage } from '@/features/payments/pages/PaymentsPage';
 import { TransfersPage } from '@/features/payments/pages/TransfersPage';
@@ -24,6 +25,7 @@ const SCREENS: Partial<Record<string, ReactNode>> = {
   '/cards': <CardsPage />,
   '/transfers': <TransfersPage />,
   '/payments': <PaymentsPage />,
+  '/exchange': <ExchangePage />,
 };
 
 const sections: RouteObject[] = NAVIGATION.map((item) => {

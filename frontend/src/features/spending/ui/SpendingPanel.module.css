@@ -15,7 +15,7 @@
 
 .subtitle {
   margin: 2px 0 0;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-text-muted);
 }
 
@@ -43,7 +43,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .swatch {

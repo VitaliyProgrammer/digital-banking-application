@@ -23,7 +23,7 @@
 .legend {
   margin-bottom: 8px;
   padding: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-text-secondary);
 }
@@ -78,11 +78,11 @@
 }
 
 .optionName {
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .optionNote {
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--color-text-muted);
 }

@@ -17,7 +17,7 @@
 }
 
 .label {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -35,12 +35,12 @@
 }
 
 .caption {
-  font-size: 15.5px;
+  font-size: 16.5px;
   color: var(--color-text-muted);
 }
 
 .available {
-  font-size: 18px;
+  font-size: 19px;
   color: var(--color-text);
   white-space: nowrap;
 }
@@ -54,9 +54,9 @@
 }
 
 .status {
-  height: 38px;
+  height: 40px;
   padding: 0 14px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .noCard {

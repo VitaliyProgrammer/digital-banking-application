@@ -7,7 +7,8 @@
 
 .subtitle {
   margin: 4px 0 0;
-  font-size: 14.5px;
+  font-size: 15.5px;
+  text-wrap: balance;
   color: var(--color-text-muted);
 }
 
@@ -19,7 +20,7 @@
 
 .currency {
   padding-right: 10px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -35,7 +36,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-page);
-  font: 700 15px var(--font-sans);
+  font: 700 16px var(--font-sans);
   color: var(--color-ghost-text);
   font-variant-numeric: tabular-nums;
   cursor: pointer;

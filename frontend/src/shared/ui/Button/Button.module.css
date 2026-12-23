@@ -7,7 +7,7 @@
   padding: 0 20px;
   border: 0;
   border-radius: var(--radius-lg);
-  font: 700 15px var(--font-sans);
+  font: 700 16px var(--font-sans);
   cursor: pointer;
   transition:
     transform 0.15s,
@@ -65,7 +65,7 @@
   gap: 7px;
   border-radius: var(--radius-sm);
   background: var(--color-page);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-ghost-text);
 }
 

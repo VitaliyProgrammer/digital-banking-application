@@ -25,7 +25,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-text-secondary);
 }
 
@@ -40,19 +40,19 @@
 .total {
   padding-top: 8px;
   border-top: 1px solid var(--color-border);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-text);
 }
 
 .total dd {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
 }
 
 .note {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-text-muted);
 }

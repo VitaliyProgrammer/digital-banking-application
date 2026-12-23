@@ -7,12 +7,12 @@
 
 .title {
   margin: 0;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
 }
 
 .message {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-text-muted);
 }

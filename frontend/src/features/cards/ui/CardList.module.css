@@ -68,14 +68,14 @@
 
 .name {
   overflow: hidden;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .meta {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }

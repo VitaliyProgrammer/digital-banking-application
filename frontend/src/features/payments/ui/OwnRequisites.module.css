@@ -7,7 +7,8 @@
 
 .subtitle {
   margin: 4px 0 0;
-  font-size: 14.5px;
+  font-size: 15.5px;
+  text-wrap: balance;
   color: var(--color-text-muted);
 }
 
@@ -45,14 +46,14 @@
   gap: 12px;
   /* One line of text high: the copy button sticks out instead of pushing the IBAN down. */
   height: 1lh;
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 600;
 }
 
 /* Two halves that never break inside: one line in a wide column, two even lines in a narrow one. */
 .iban {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--color-text-secondary);
 }

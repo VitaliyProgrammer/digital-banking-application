@@ -74,13 +74,13 @@
   place-items: center;
   border-radius: 12px;
   background: var(--color-mint);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
   color: var(--color-positive);
 }
 
 .name {
-  font-size: 16.5px;
+  font-size: 17.5px;
   font-weight: 700;
   color: var(--color-text-secondary);
 }
@@ -95,7 +95,7 @@
 }
 
 .credit {
-  font-size: 14.5px;
+  font-size: 15.5px;
   color: var(--color-text-muted);
 }
 
@@ -121,7 +121,7 @@
 
 .iban {
   font-family: var(--font-mono);
-  font-size: 14.5px;
+  font-size: 15.5px;
   color: var(--color-text-muted);
 }
 

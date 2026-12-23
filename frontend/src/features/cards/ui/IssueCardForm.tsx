@@ -9,6 +9,7 @@ import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
 import type { Card, IssuableCardType } from '../api/cardsApi';
 import { useIssueCard } from '../model/queries';
+import { CardPreview } from './CardPreview';
 import styles from './IssueCardForm.module.css';
 
 const ISSUABLE: readonly IssuableCardType[] = ['PAYROLL', 'STUDENT', 'VIRTUAL'];
@@ -30,9 +31,12 @@ export function IssueCardForm({ accounts, onIssued }: IssueCardFormProps) {
     return null;
   }
 
+  const currency = accounts.find((account) => account.id === accountId)?.currency ?? 'UAH';
+
   return (
     <Panel className={styles.panel}>
       <PanelTitle>{t('cards.issue.title')}</PanelTitle>
+      <CardPreview type={type} currency={currency} />
 
       <form
         className={styles.form}

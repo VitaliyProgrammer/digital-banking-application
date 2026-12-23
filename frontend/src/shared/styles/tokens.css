@@ -79,7 +79,7 @@
   --card-front: linear-gradient(135deg, #14532d 0%, #15803d 45%, #65a30d 100%);
   --card-front-glow: radial-gradient(440px 210px at 85% 0%, rgba(255, 255, 255, 0.18), transparent 60%);
   --card-front-shadow: 0 24px 40px -18px rgba(21, 128, 61, 0.7);
-  --card-back: linear-gradient(135deg, #0f2a44, #14532d);
+  --card-back: linear-gradient(135deg, #14532d, #178a43);
   --card-back-text: #f0fdf4;
   --card-stripe: #0b1b2b;
   --card-cvv-text: #0f2a44;
@@ -145,42 +145,57 @@
 }
 
 /*
- * Every type of card has its own colours, built like the universal one: from deep to light at 135 degrees,
- * dark enough on the left for the white number. On the card itself and on its miniatures.
+ * Every type of card has one colour of its own, going smoothly from dark on the left to light on the right, like
+ * the universal card approved in the mockup. The back starts lighter than its magnetic stripe, so the stripe
+ * is always seen.
  */
+
+/* The salary: blue. */
 [data-card-type='PAYROLL'] {
-  --card-front: linear-gradient(135deg, #172554 0%, #1d4ed8 50%, #0891b2 100%);
+  --card-front: linear-gradient(135deg, #0b1f4d 0%, #1547c0 52%, #0e8fb8 100%);
+  --card-front-glow:
+    radial-gradient(340px 240px at 100% 100%, rgba(103, 232, 249, 0.42), transparent 72%),
+    radial-gradient(300px 130px at 62% 46%, rgba(96, 165, 250, 0.3), transparent 72%),
+    radial-gradient(420px 200px at 84% 0%, rgba(147, 197, 253, 0.34), transparent 68%);
   --card-front-shadow: 0 24px 40px -18px rgba(29, 78, 216, 0.65);
-  --card-back: linear-gradient(135deg, #0f172a, #1e3a8a);
+  --card-back: linear-gradient(135deg, #1e3a8a, #2563eb);
   --color-on-card-accent: #bae6fd;
 }
 
+/* The student: violet. */
 [data-card-type='STUDENT'] {
-  --card-front: linear-gradient(135deg, #3b0764 0%, #7e22ce 50%, #db2777 100%);
-  --card-front-shadow: 0 24px 40px -18px rgba(126, 34, 206, 0.65);
-  --card-back: linear-gradient(135deg, #1e1b4b, #581c87);
-  --color-on-card-accent: #f5d0fe;
+  --card-front: linear-gradient(135deg, #2e1065 0%, #6d28d9 48%, #a78bfa 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(196, 181, 253, 0.34), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(109, 40, 217, 0.6);
+  --card-back: linear-gradient(135deg, #4c1d95, #7c3aed);
+  --color-on-card-accent: #ddd6fe;
 }
 
+/* The virtual one: amber, the brightest of all. */
 [data-card-type='VIRTUAL'] {
-  --card-front: linear-gradient(135deg, #0f172a 0%, #115e59 52%, #0d9488 100%);
-  --card-front-shadow: 0 24px 40px -18px rgba(15, 118, 110, 0.65);
-  --card-back: linear-gradient(135deg, #020617, #134e4a);
-  --color-on-card-accent: #99f6e4;
+  --card-front: linear-gradient(135deg, #b4410b 0%, #e0600a 48%, #f7a326 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(254, 215, 170, 0.38), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(234, 88, 12, 0.55);
+  --card-back: linear-gradient(135deg, #9a3412, #d4570a);
+  --color-on-card-accent: #ffedd5;
 }
 
+/* The business: graphite. */
 [data-card-type='BUSINESS'] {
-  --card-front: linear-gradient(135deg, #1c1917 0%, #44403c 50%, #a16207 100%);
-  --card-front-shadow: 0 24px 40px -18px rgba(68, 64, 60, 0.7);
-  --card-back: linear-gradient(135deg, #0c0a09, #44403c);
+  --card-front: linear-gradient(135deg, #1c1f26 0%, #434a57 48%, #8b95a5 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(226, 232, 240, 0.24), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(51, 65, 85, 0.6);
+  --card-back: linear-gradient(135deg, #3b4250, #5b6575);
   --color-on-card-accent: #fde68a;
 }
 
+/* The credit one: crimson. */
 [data-card-type='CREDIT'] {
-  --card-front: linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #c2410c 100%);
-  --card-front-shadow: 0 24px 40px -18px rgba(159, 18, 57, 0.65);
-  --card-back: linear-gradient(135deg, #1c1917, #881337);
-  --color-on-card-accent: #fed7aa;
+  --card-front: linear-gradient(135deg, #5c0a1e 0%, #b4123a 48%, #ee5a6f 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(254, 205, 211, 0.28), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(159, 18, 57, 0.6);
+  --card-back: linear-gradient(135deg, #881337, #be123c);
+  --color-on-card-accent: #fecdd3;
 }
 
 /* The dark theme: a deep green-grey instead of black, softer than white text, the same brand green, lighter. */

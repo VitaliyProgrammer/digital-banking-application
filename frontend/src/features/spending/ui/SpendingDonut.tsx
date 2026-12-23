@@ -1,3 +1,4 @@
+import { cn } from '@/shared/lib/cn';
 import type { SpendingCategory } from '../api/spendingApi';
 import { CATEGORY_COLORS } from '../model/categoryColors';
 import styles from './SpendingDonut.module.css';
@@ -47,8 +48,8 @@ export function SpendingDonut({ slices, total, totalLabel, totalText, descriptio
       aria-label={description}
     >
       <div className={styles.hole}>
-        <span className={styles.label}>{totalLabel}</span>
-        <span className={styles.total}>{totalText}</span>
+        <span className={cn(styles.label, 'text-trim')}>{totalLabel}</span>
+        <span className={cn(styles.total, 'text-trim')}>{totalText}</span>
       </div>
     </div>
   );

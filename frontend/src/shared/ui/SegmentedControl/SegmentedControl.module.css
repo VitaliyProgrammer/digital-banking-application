@@ -30,7 +30,7 @@
 }
 
 .chosen {
-  background: var(--color-surface);
+  background: var(--color-segment-active);
   color: var(--color-text);
   box-shadow: var(--shadow-segment-active);
 }

@@ -54,6 +54,7 @@ export function IssueCardForm({ accounts, onIssued }: IssueCardFormProps) {
                 checked={option === type}
                 onChange={() => setType(option)}
               />
+              <span className={styles.thumb} data-card-type={option} aria-hidden="true" />
               <span className={styles.optionText}>
                 <span className={styles.optionName}>{t(`cards.types.${option}`)}</span>
                 <span className={styles.optionNote}>{t(`cards.issue.descriptions.${option}`)}</span>

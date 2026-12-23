@@ -15,7 +15,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 14px;
   border-radius: 50%;
   background: var(--color-surface);
   box-shadow: var(--donut-hole-shadow);
@@ -23,7 +23,7 @@
 }
 
 .label {
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -31,7 +31,6 @@
 .total {
   font-size: 26px;
   font-weight: 800;
-  line-height: 1.2;
 }
 
 @media (max-width: 420px) {

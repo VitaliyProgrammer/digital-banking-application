@@ -36,14 +36,14 @@
 
 .name {
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .meta {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--color-text-muted);
 }
 
@@ -55,7 +55,7 @@
 }
 
 .amount {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -67,7 +67,7 @@
 
 .after {
   margin-top: 1px;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--color-text-muted);
   white-space: nowrap;
 }

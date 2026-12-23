@@ -43,6 +43,7 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
   return (
     <button
       type="button"
+      data-card-type={card.type}
       className={cn(styles.card, card.status !== 'ACTIVE' && styles.inactive)}
       aria-label={flipped ? t('cards.hideDetails') : t('cards.showDetails')}
       aria-pressed={flipped}

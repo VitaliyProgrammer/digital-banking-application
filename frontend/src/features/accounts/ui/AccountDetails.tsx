@@ -4,6 +4,7 @@ import { currentLanguage } from '@/shared/i18n/i18n';
 import { ibanHalves } from '@/shared/lib/iban';
 import { formatDayMonth, kyivDayOf } from '@/shared/lib/kyivTime';
 import { CopyButton } from '@/shared/ui/CopyButton/CopyButton';
+import { Iban } from '@/shared/ui/Iban/Iban';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
 import type { Account } from '../api/accountsApi';
 import styles from './AccountDetails.module.css';
@@ -22,7 +23,7 @@ export function AccountDetails({ account }: { account: Account }) {
   const allDetails = [
     `${t('accounts.details.recipient')}: ${recipient}`,
     `${t('accounts.details.iban')}: ${account.number}`,
-    `${t('accounts.details.currency')}: ${currency}`,
+    `${t('accounts.details.currency')}: ${currency}, ${account.currency}`,
   ].join('\n');
 
   return (
@@ -41,12 +42,17 @@ export function AccountDetails({ account }: { account: Account }) {
             <CopyButton text={account.number} label={t('accounts.details.copyIban')} />
           </dt>
           <dd className={styles.iban}>
-            <span className={styles.half}>{ibanStart}</span> <span className={styles.half}>{ibanEnd}</span>
+            <span className={styles.half}>
+              <Iban>{ibanStart}</Iban>
+            </span>{' '}
+            <span className={styles.half}>{ibanEnd}</span>
           </dd>
         </div>
         <div className={styles.row}>
           <dt>{t('accounts.details.currency')}</dt>
-          <dd>{currency}</dd>
+          <dd>
+            {currency}, <strong className={styles.code}>{account.currency}</strong>
+          </dd>
         </div>
         <div className={styles.row}>
           <dt>{t('accounts.details.openedAt')}</dt>

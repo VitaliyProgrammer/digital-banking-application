@@ -65,7 +65,7 @@
   gap: 7px;
   border-radius: var(--radius-sm);
   background: var(--color-page);
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--color-ghost-text);
 }
 

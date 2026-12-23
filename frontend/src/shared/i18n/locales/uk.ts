@@ -119,6 +119,12 @@ export const uk = {
   },
   account: {
     menu: 'Меню профілю',
+    emailConfirmed: 'Пошту підтверджено',
+    clientSince: 'Клієнт банку з {{date}}',
+    theme: 'Тема',
+    themes: { light: 'Світла', dark: 'Темна', system: 'Як у системі' },
+    changePassword: 'Змінити пароль',
+    passwordLinkSent: 'Посилання для зміни пароля вже у вашій пошті',
   },
   notifications: {
     title: 'Сповіщення',
@@ -174,9 +180,9 @@ export const uk = {
       currency: 'Валюта',
       openedAt: 'Відкрито',
       currencies: {
-        UAH: 'Гривня, UAH',
-        USD: 'Долар США, USD',
-        EUR: 'Євро, EUR',
+        UAH: 'Гривня',
+        USD: 'Долар США',
+        EUR: 'Євро',
       },
       copyIban: 'Скопіювати IBAN',
       copyAll: 'Скопіювати всі реквізити',

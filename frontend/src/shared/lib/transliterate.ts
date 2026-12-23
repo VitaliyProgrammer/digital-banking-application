@@ -1,6 +1,7 @@
 /*
  * The official Ukrainian transliteration (Cabinet of Ministers resolution No. 55, 2010), the one used in
- * passports and on bank cards: Іван Петренко → IVAN PETRENKO, Юлія → YULIIA, Згурський → ZGHURSKYI.
+ * passports: Іван Петренко → IVAN PETRENKO, Юлія → YULIIA, Згурський → ZGHURSKYI.
+ * One deliberate difference: a name ending in "ій" ends in IY, the way people write it: Віталій → VITALIY.
  */
 
 const LETTERS: Record<string, string> = {
@@ -46,7 +47,7 @@ const LETTERS: Record<string, string> = {
 const AT_WORD_START: Record<string, string> = { є: 'ye', ї: 'yi', й: 'y', ю: 'yu', я: 'ya' };
 
 function transliterateWord(word: string): string {
-  const lower = word.toLowerCase().replace(/зг/g, 'zgh');
+  const lower = word.toLowerCase().replace(/зг/g, 'zgh').replace(/ій$/, 'iy');
   let result = '';
   [...lower].forEach((letter, index) => {
     if (index === 0 && letter in AT_WORD_START) {

@@ -79,8 +79,6 @@
 }
 
 .panel {
-  /* The first form a client sees: its small texts are half a pixel larger than inside the bank. */
-  --field-label-size: 14.5px;
   padding: 36px;
   border-radius: var(--radius-panel);
   background: var(--color-surface);
@@ -105,7 +103,7 @@
 
 .subtitle {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
   color: var(--color-text-muted);
 }
 

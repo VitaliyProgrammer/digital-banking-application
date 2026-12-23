@@ -195,6 +195,10 @@
   opacity: 0.75;
 }
 
+.validThru {
+  margin-right: 5px;
+}
+
 .expiry {
   font-family: var(--font-mono);
   font-size: 18px;
@@ -237,6 +241,23 @@
 
   .expiry {
     font-size: 14px;
+  }
+}
+
+/* On the narrowest phones the line under the number takes two rows; a thinner stripe makes room for them. */
+@media (max-width: 385px) {
+  .stripe {
+    height: 34px;
+    margin-top: 14px;
+  }
+
+  .details {
+    gap: 8px;
+  }
+
+  .detailsFooter {
+    flex-wrap: wrap;
+    gap: 2px 8px;
   }
 }
 

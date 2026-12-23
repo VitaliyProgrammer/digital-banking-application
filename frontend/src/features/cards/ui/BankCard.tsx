@@ -71,7 +71,7 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
               <span className={styles.detailsFooter}>
                 <span className={styles.muted}>{t('cards.hideSoon')}</span>
                 <span>
-                  <span className={styles.muted}>{t('cards.validThru')}</span>{' '}
+                  <span className={cn(styles.muted, styles.validThru)}>{t('cards.validThru')}</span>{' '}
                   <strong className={styles.expiry}>{details.data.expiry}</strong>
                 </span>
               </span>

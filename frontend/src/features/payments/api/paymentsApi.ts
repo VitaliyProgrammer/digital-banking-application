@@ -1,9 +1,10 @@
+import type { ProviderCategory } from '@/features/cashback/api/cashbackApi';
 import { request } from '@/shared/api/http';
 import type { Currency } from '@/shared/lib/money';
 
 export type PaymentStatus = 'PENDING' | 'PROCESSING' | 'UNKNOWN' | 'COMPLETED' | 'FAILED';
 
-/** The part of the bank's payment the screens use so far; the rest arrives with the payments section. */
+/** The part of the bank's payment the screens use. */
 export interface Payment {
   id: string;
   status: PaymentStatus;
@@ -34,7 +35,23 @@ export interface CardTransferRequest {
   description?: string;
 }
 
-/** What a transfer will cost, priced by the same tariff the transfer itself is charged by. */
+/** A company the bank pays on the client's behalf. */
+export interface Provider {
+  id: string;
+  code: string;
+  name: string;
+  category: ProviderCategory;
+}
+
+export interface BillPaymentRequest {
+  providerId: string;
+  /** The personal account at the provider, or a phone number for a mobile operator. */
+  accountNumber: string;
+  fromAccountId: string;
+  amount: number;
+}
+
+/** What a payment will cost, priced by the same tariff the payment itself is charged by. */
 export interface FeeQuote {
   currency: Currency;
   amount: number;
@@ -68,6 +85,17 @@ export const paymentsApi = {
     request<FeeQuote>(
       `/payments/transfers/fee?${new URLSearchParams({ fromAccountId, amount: String(amount) })}`,
     ),
+
+  providers: () => request<Provider[]>('/bill-payments/providers'),
+
+  /** The bank answers at once with PROCESSING; the result is asked for with `payment`. */
+  payBill: (bill: BillPaymentRequest, idempotencyKey: string) =>
+    request<Payment>('/bill-payments', { method: 'POST', body: bill, headers: withKey(idempotencyKey) }),
+
+  billFee: (providerId: string, amount: number) =>
+    request<FeeQuote>(`/bill-payments/fee?${new URLSearchParams({ providerId, amount: String(amount) })}`),
+
+  payment: (paymentId: string) => request<Payment>(`/payments/${paymentId}`),
 
   cardTransferFee: (fromCardId: string, amount: number) =>
     request<FeeQuote>(

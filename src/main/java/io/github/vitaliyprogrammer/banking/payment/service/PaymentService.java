@@ -30,6 +30,9 @@ public interface PaymentService {
     /** The fee of a card-to-card transfer from one of the client's cards: it depends on the card's type. */
     FeeQuoteResponseDto quoteCardTransferFee(UUID userId, UUID fromCardId, BigDecimal amount);
 
+    /** The fee of a bill before it is paid: it depends on what the provider sells. Moves no money. */
+    FeeQuoteResponseDto quoteBillFee(UUID providerId, BigDecimal amount);
+
     /** Holds the money and returns at once with status PROCESSING; the provider is called in the background. */
     PaymentResponseDto payBill(UUID userId, String idempotencyKey, BillPaymentRequestDto request);
 

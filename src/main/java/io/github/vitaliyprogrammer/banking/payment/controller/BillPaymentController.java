@@ -3,6 +3,7 @@ package io.github.vitaliyprogrammer.banking.payment.controller;
 import io.github.vitaliyprogrammer.banking.common.configuration.OpenApiConfiguration;
 import io.github.vitaliyprogrammer.banking.common.security.CurrentUserId;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
@@ -11,8 +12,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -43,6 +49,18 @@ public class BillPaymentController {
     public List<ProviderResponseDto> getProviders() {
 
         return paymentService.getProviders();
+    }
+
+    @GetMapping("/fee")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Fee of a bill payment",
+            description = "What paying this provider will cost, before you pay. Moves no money")
+    public FeeQuoteResponseDto quoteBillFee(@RequestParam UUID providerId,
+                                            @RequestParam @DecimalMin("1.00") @DecimalMax("50000.00")
+                                            @Digits(integer = 13, fraction = 2)
+                                            BigDecimal amount) {
+
+        return paymentService.quoteBillFee(providerId, amount);
     }
 
     /** 202 Accepted: the request is taken, but the result comes later. Poll GET /payments/{id} for the status. */

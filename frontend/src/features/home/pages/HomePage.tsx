@@ -1,7 +1,8 @@
+import { CashbackPanel } from '@/features/cashback/ui/CashbackPanel';
 import { SpendingPanel } from '@/features/spending/ui/SpendingPanel';
 import { MainCardPanel } from '../ui/MainCardPanel';
 import { RecentOperations } from '../ui/RecentOperations';
-import { BankRatesPanel, CashbackPanel, CurrencyAccountsPanel, SavingsPanel } from '../ui/SidePanels';
+import { BankRatesPanel, CurrencyAccountsPanel, SavingsPanel } from '../ui/SidePanels';
 import styles from './HomePage.module.css';
 
 /** The home screen of the approved mockup: the card and the spending on top, operations and the rest below. */

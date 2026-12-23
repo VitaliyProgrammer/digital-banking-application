@@ -16,6 +16,7 @@ import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.payment.configuration.ProviderProperties;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
@@ -81,6 +82,17 @@ class BillPaymentIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void feeQuoteIsWhatThePaymentCharges() {
+        FeeQuoteResponseDto quote = paymentService.quoteBillFee(electricityProvider(), new BigDecimal("300.00"));
+        FeeQuoteResponseDto small = paymentService.quoteBillFee(electricityProvider(), new BigDecimal("50.00"));
+
+        assertThat(quote.fee()).as("0.5% utilities fee").isEqualByComparingTo("1.50");
+        assertThat(quote.total()).isEqualByComparingTo("301.50");
+        assertThat(small.fee()).as("0.25 is below the minimum").isEqualByComparingTo("1.00");
+        assertThat(payElectricity("300.00").fee()).isEqualByComparingTo(quote.fee());
+    }
+
+    @Test
     void rejectedPaymentReturnsTheMoney() {
         wireMock.stubFor(post(urlPathEqualTo("/" + PROVIDER + "/payments"))
                 .willReturn(okJson("{\"status\": \"REJECTED\", \"reason\": \"Unknown personal account\"}")));
@@ -139,10 +151,12 @@ class BillPaymentIntegrationTests extends IntegrationTest {
     }
 
     private PaymentResponseDto payElectricity(String amount) {
-        UUID providerId = jdbcTemplate.queryForObject(
-                "SELECT id FROM providers WHERE code = ?", UUID.class, PROVIDER);
-        return paymentService.payBill(clientId, newKey(),
-                new BillPaymentRequestDto(providerId, "4410012345", clientAccount, new BigDecimal(amount)));
+        return paymentService.payBill(clientId, newKey(), new BillPaymentRequestDto(
+                electricityProvider(), "4410012345", clientAccount, new BigDecimal(amount)));
+    }
+
+    private UUID electricityProvider() {
+        return jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = ?", UUID.class, PROVIDER);
     }
 
     private PaymentStatus statusOf(UUID paymentId) {

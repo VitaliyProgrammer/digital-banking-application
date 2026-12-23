@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { TopUpForm } from '@/features/payments/ui/TopUpForm';
 import type { Currency } from '@/shared/lib/money';
+import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
 import { ACCOUNT_CURRENCIES, clientAccountsByCurrency, isCurrency } from '../model/clientAccounts';
 import { useAccounts } from '../model/queries';
@@ -30,7 +31,7 @@ export function AccountsPage() {
   }
 
   if (!accounts.data) {
-    return null;
+    return <BrandLoader area="section" />;
   }
 
   const byCurrency = clientAccountsByCurrency(accounts.data);

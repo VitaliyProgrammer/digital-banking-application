@@ -1,0 +1,121 @@
+/*
+ * The bars of the logo growing one after another: low, middle, high, and again from the start.
+ * Plain class names, not a CSS module: index.html shows the same bars before the application starts.
+ */
+.brand-loader {
+  display: grid;
+  place-items: center;
+}
+
+.brand-loader--page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Inside a section the bars wait a moment, so a quick answer does not make them blink. */
+.brand-loader--section {
+  min-height: 75vh;
+  animation: brand-loader-appear 0.2s ease-out 0.15s backwards;
+}
+
+@media (max-width: 1024px) {
+  .brand-loader--section {
+    min-height: 60vh;
+  }
+}
+
+.brand-loader__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 80px;
+  filter: drop-shadow(var(--logo-shadow));
+}
+
+.brand-loader__bar {
+  width: 22px;
+  border-radius: 8px;
+  transform-origin: bottom;
+}
+
+.brand-loader__bar:nth-child(1) {
+  height: 50%;
+  background: var(--logo-bar-low);
+  animation: brand-loader-low 2s ease-in-out infinite;
+}
+
+.brand-loader__bar:nth-child(2) {
+  height: 75%;
+  background: var(--logo-bar-mid);
+  animation: brand-loader-mid 2s ease-in-out infinite;
+}
+
+.brand-loader__bar:nth-child(3) {
+  height: 100%;
+  background: var(--logo-bar-high);
+  animation: brand-loader-high 2s ease-in-out infinite;
+}
+
+/* One cycle for all three: each bar starts later, and all of them fade out together. */
+@keyframes brand-loader-low {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  22%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes brand-loader-mid {
+  0%,
+  20% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  42%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes brand-loader-high {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  62%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes brand-loader-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The client asked the system for less motion: the bars stand still. */
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader__bar {
+    animation: none !important;
+  }
+}

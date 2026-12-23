@@ -4,6 +4,7 @@ import { clientAccountsByCurrency } from '@/features/accounts/model/clientAccoun
 import { useAccounts } from '@/features/accounts/model/queries';
 import { CashbackPanel } from '@/features/cashback/ui/CashbackPanel';
 import { shortIban } from '@/shared/lib/iban';
+import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { useProviders } from '../model/billPayments';
 import { BillPaymentDone } from '../ui/BillPaymentDone';
@@ -29,7 +30,7 @@ export function PaymentsPage() {
   }
 
   if (!accounts.data || !providers.data) {
-    return null;
+    return <BrandLoader area="section" />;
   }
 
   const account = clientAccountsByCurrency(accounts.data).UAH;

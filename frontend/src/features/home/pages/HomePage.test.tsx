@@ -23,6 +23,15 @@ describe('HomePage', () => {
     vi.useRealTimers();
   });
 
+  it('shows the growing bars of the logo until the main card is loaded', async () => {
+    mockHomeBank();
+    renderApp('/', { loggedIn: true });
+
+    expect(screen.getByRole('status', { name: 'Завантаження…' })).toBeInTheDocument();
+    expect(await screen.findByText('Універсальна картка · гривня')).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Завантаження…' })).not.toBeInTheDocument();
+  });
+
   it('shows the own money and how much is available with the credit limit', async () => {
     mockHomeBank();
     renderApp('/', { loggedIn: true });

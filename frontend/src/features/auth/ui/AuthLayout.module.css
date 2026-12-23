@@ -17,32 +17,35 @@
   display: none;
 }
 
+/* The bank stands in the middle of the form's height, whatever the form is. */
 .layout {
-  flex: 1;
   width: 100%;
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-  align-items: center;
-  gap: 64px;
+  align-items: start;
+  gap: 56px;
 }
 
+/* A container: the logo and the title take their size from the room left of the form. */
 .brand {
+  container-type: inline-size;
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 28px;
+  gap: 30px;
 }
 
+/* As wide as the logo above it: the two read as one block. */
 .brandTitle {
   margin: 0;
-  max-width: 400px;
-  font-size: 30px;
+  font-size: min(27px, 6.6cqi);
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.5px;
-  text-wrap: balance;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
 }
 
 .features {
@@ -51,25 +54,26 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .feature {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 15px;
+  gap: 14px;
+  font-size: 17px;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--color-text-secondary);
 }
 
 .check {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--color-mint);
   color: var(--color-brand);
 }
@@ -115,6 +119,25 @@
   font-weight: 700;
 }
 
+/* With room at the sides the language switch leaves the flow, so the form starts on its line. */
+@media (min-width: 1180px) {
+  .topBar {
+    position: absolute;
+    top: 24px;
+    right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .layout {
+    width: calc(100% - 280px);
+  }
+}
+
+@media (max-width: 1179px) {
+  .layout {
+    padding-top: 16px;
+  }
+}
+
 @media (max-width: 860px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -140,5 +163,17 @@
 @media (max-width: 480px) {
   .panel {
     padding: 24px 20px;
+  }
+}
+
+/* A laptop with the browser's bars: the whole form stays on the screen. */
+@media (min-width: 861px) and (max-height: 760px) {
+  .page {
+    padding-bottom: 16px;
+  }
+
+  .panel {
+    padding: 26px 36px;
+    gap: 20px;
   }
 }

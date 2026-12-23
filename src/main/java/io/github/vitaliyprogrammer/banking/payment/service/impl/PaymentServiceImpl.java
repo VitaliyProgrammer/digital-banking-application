@@ -150,6 +150,15 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public FeeQuoteResponseDto quoteBillFee(UUID providerId, BigDecimal amount) {
+
+        Provider provider = payableProvider(providerId);
+
+        return FeeQuoteResponseDto.of(provider.getCurrency(), amount, billFee(provider, amount));
+    }
+
+    @Override
     public PaymentResponseDto payBill(UUID userId, String idempotencyKey, BillPaymentRequestDto request) {
 
         String accountNumber = request.accountNumber().strip();
@@ -392,18 +401,14 @@ public class PaymentServiceImpl implements PaymentService {
                                       String accountNumber,
                                       BillPaymentRequestDto request) {
 
-        Provider provider = providerRepository.findById(request.providerId())
-                .filter(Provider::isActive)
-                .orElseThrow(ProviderNotFoundException::new);
-
+        Provider provider = payableProvider(request.providerId());
         AccountReferenceDto from = accountService.getOwnedSpendingAccountReference(userId, request.fromAccountId());
 
         if (from.currency() != provider.getCurrency()) {
             throw new CurrencyMismatchException();
         }
 
-        BigDecimal fee = feeCalculator.calculate(PaymentType.BILL_PAYMENT,
-                FeeRequest.forBill(request.amount(), from.currency(), provider.getCategory()));
+        BigDecimal fee = billFee(provider, request.amount());
         String description = provider.getName() + ", " + accountNumber;
 
         Payment payment = paymentRepository.saveAndFlush(Payment.pendingBill(
@@ -565,6 +570,20 @@ public class PaymentServiceImpl implements PaymentService {
 
         return feeCalculator.calculate(PaymentType.CARD_TRANSFER,
                 FeeRequest.fromCard(amount, from.currency(), fromCard.type()));
+    }
+
+    /** The currency is the provider's: a bill is only ever paid from an account in that same currency. */
+    private BigDecimal billFee(Provider provider, BigDecimal amount) {
+
+        return feeCalculator.calculate(PaymentType.BILL_PAYMENT,
+                FeeRequest.forBill(amount, provider.getCurrency(), provider.getCategory()));
+    }
+
+    private Provider payableProvider(UUID providerId) {
+
+        return providerRepository.findById(providerId)
+                .filter(Provider::isActive)
+                .orElseThrow(ProviderNotFoundException::new);
     }
 
     private static void requireTransferable(AccountReferenceDto from, AccountReferenceDto to) {

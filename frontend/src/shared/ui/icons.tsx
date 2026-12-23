@@ -97,3 +97,55 @@ export const CheckIcon = ({ size = 16 }: IconProps) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Icon>
 );
+
+export const CrossIcon = ({ size = 16 }: IconProps) => (
+  <Icon size={size} strokeWidth={2.6}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+
+export const ClockIcon = ({ size = 16 }: IconProps) => (
+  <Icon size={size} strokeWidth={2.2}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+);
+
+/* What a bill pays for. */
+
+export const BoltIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M13 3L5 14h6l-1 7 8-11h-6z" />
+  </Icon>
+);
+
+export const DropIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M12 3c4 5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2-6 6-11z" />
+  </Icon>
+);
+
+export const FlameIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5 0 1.5 1 2.5 2 2.5 1.5-2 1-5 2-9z" />
+  </Icon>
+);
+
+export const HeatingIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M5 7v12M10 7v12M15 7v12M20 7v12M3 10h19M3 16h19" />
+  </Icon>
+);
+
+export const WifiIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M3 9.5a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M9.5 16.5a3.5 3.5 0 0 1 5 0M12 20h.01" />
+  </Icon>
+);
+
+export const PhoneIcon = () => (
+  <Icon strokeWidth={2}>
+    <rect x="7" y="3" width="10" height="18" rx="2.5" />
+    <path d="M11 17.5h2" />
+  </Icon>
+);

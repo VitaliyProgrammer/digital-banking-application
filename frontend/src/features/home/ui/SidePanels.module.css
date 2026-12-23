@@ -89,39 +89,6 @@
   gap: 12px;
 }
 
-.payout {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-.ofCap {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.progress {
-  height: 12px;
-  margin-top: 14px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-segment);
-}
-
-.progressFill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--progress-fill);
-}
-
-.pills {
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .rates {
   display: grid;
   grid-template-columns: 1fr auto auto;

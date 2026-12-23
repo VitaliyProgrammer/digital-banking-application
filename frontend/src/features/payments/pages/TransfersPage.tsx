@@ -15,7 +15,7 @@ import { OwnRequisites } from '../ui/OwnRequisites';
 import type { TransferSource } from '../ui/SourcePicker';
 import { TransferDone } from '../ui/TransferDone';
 import { TransferForm, type TransferResult } from '../ui/TransferForm';
-import styles from './TransfersPage.module.css';
+import styles from './PaymentPages.module.css';
 
 const KIND_PARAM = 'to';
 const CARD_PARAM = 'card';

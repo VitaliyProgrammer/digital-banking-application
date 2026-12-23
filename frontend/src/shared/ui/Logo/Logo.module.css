@@ -81,6 +81,40 @@
   text-shadow: var(--logo-text-shadow);
 }
 
+/*
+ * On the login pages: the sidebar logo twice as large. One unit is one pixel of the sidebar logo;
+ * in a narrower container it shrinks, so the proportions never change.
+ */
+.hero {
+  --unit: min(2px, 0.5cqi);
+  gap: calc(12 * var(--unit));
+}
+
+.hero .mark {
+  gap: calc(4 * var(--unit));
+  filter: drop-shadow(var(--logo-shadow));
+}
+
+.hero .bar {
+  width: calc(11 * var(--unit));
+  border-radius: calc(4 * var(--unit));
+}
+
+.hero .name {
+  font-size: calc(27 * var(--unit));
+  letter-spacing: calc(-0.8 * var(--unit));
+  color: var(--color-brand);
+  text-shadow: var(--logo-text-shadow);
+}
+
+.hero .subtitle {
+  margin-top: calc(6 * var(--unit));
+  font-size: calc(16.5 * var(--unit));
+  font-weight: 800;
+  color: var(--color-text);
+  text-shadow: var(--logo-text-shadow);
+}
+
 /* On the green bank card: lighter tallest bar and text, so they read on the dark background. */
 .card {
   gap: 9px;

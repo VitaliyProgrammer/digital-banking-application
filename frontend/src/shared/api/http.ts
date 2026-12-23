@@ -16,11 +16,29 @@ interface RequestOptions {
 
 let refreshInFlight: Promise<boolean> | null = null;
 
+export interface DownloadedFile {
+  content: Blob;
+  fileName: string;
+}
+
+/** Calls the bank's API and reads the JSON answer. */
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await call(path, options);
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+}
+
+/** Downloads a file, under the name the bank gave it. */
+export async function requestFile(path: string): Promise<DownloadedFile> {
+  const response = await call(path, {});
+  const fileName = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
+  return { content: await response.blob(), fileName: fileName ?? 'document.pdf' };
+}
+
 /**
- * Calls the bank's API. An expired access token is refreshed once and the call is repeated,
+ * An expired access token is refreshed once and the call is repeated,
  * so the 15-minute token lifetime never interrupts the client.
  */
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function call(path: string, options: RequestOptions): Promise<Response> {
   const { authenticated = true } = options;
 
   if (authenticated && !getAccessToken() && getRefreshToken()) {
@@ -43,7 +61,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     throw await ApiError.fromResponse(response);
   }
 
-  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+  return response;
 }
 
 async function send(

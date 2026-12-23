@@ -22,6 +22,9 @@ export const en: Messages = {
     cardNumber: 'A card number is 16 digits',
     cardNumberChecksum: 'This card number has a typo: check the digits',
     topUpRange: 'From 0.01 to 100,000 per top-up',
+    phone: 'A phone number, e.g. 067 123 45 67',
+    personalAccount: 'Only digits, Latin letters and hyphens',
+    billRange: 'From 1 to 50,000 per payment',
   },
   errors: {
     network: 'No connection to the bank. Check the internet and try again.',
@@ -31,7 +34,7 @@ export const en: Messages = {
     show: 'Show password',
     hide: 'Hide password',
     generate: 'Generate a strong password',
-    generated: 'Generated in your browser. Save it in your password manager.',
+    generated: 'Generated in your browser. When it offers to save the password, agree.',
     hint: '8 characters or more',
   },
   auth: {
@@ -61,7 +64,7 @@ export const en: Messages = {
     },
     register: {
       title: 'Open an account',
-      subtitle: 'A few fields, and a hryvnia account is yours',
+      subtitle: 'Your online banking',
       submit: 'Open an account',
       haveAccount: 'Already have an account?',
       toLogin: 'Log in',
@@ -303,6 +306,58 @@ export const en: Messages = {
       subtitle: 'Send your IBAN to whoever is transferring money to you',
     },
     loadFailed: 'Accounts and cards could not be loaded. Refresh the page.',
+  },
+  payments: {
+    title: 'Pay a bill',
+    provider: 'What to pay',
+    categories: {
+      ELECTRICITY: 'Electricity',
+      WATER: 'Water',
+      GAS: 'Gas',
+      HEATING: 'Heating',
+      INTERNET: 'Internet',
+      MOBILE: 'Mobile',
+    },
+    accountNumber: {
+      account: 'Personal account',
+      phone: 'Phone number',
+      placeholder: {
+        account: '4410012345',
+        phone: '067 123 45 67',
+      },
+      hint: {
+        account: 'Printed on the bill or in the contract',
+        phone: 'The number to top up',
+      },
+    },
+    amount: 'Amount',
+    submit: 'Pay',
+    done: {
+      titles: {
+        PENDING: 'The payment is being processed',
+        PROCESSING: 'The payment is being processed',
+        UNKNOWN: 'Checking the result',
+        COMPLETED: 'Payment completed',
+        FAILED: 'The payment did not go through',
+      },
+      notes: {
+        PENDING: 'Waiting for the provider’s answer. It usually takes a few seconds.',
+        PROCESSING: 'Waiting for the provider’s answer. It usually takes a few seconds.',
+        UNKNOWN:
+          'The provider did not answer in time. The bank will check the payment itself, so do not pay again. You can close this page.',
+        FAILED: 'The money and the fee are back on your account. Check the number and try again.',
+      },
+      provider: 'Provider',
+      another: 'New payment',
+    },
+    noAccount: 'There is no active hryvnia account to pay from.',
+    noProviders: 'There are no providers to pay right now.',
+    loadFailed: 'Providers could not be loaded. Refresh the page.',
+  },
+  receipts: {
+    download: 'Download the receipt',
+    email: 'Send to my email',
+    emailed: 'The receipt has been sent to your email',
   },
   months: {
     in: {

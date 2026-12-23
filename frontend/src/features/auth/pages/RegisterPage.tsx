@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { applyFieldErrors, useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
+import { savePassword } from '@/shared/lib/savePassword';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { PasswordField } from '@/shared/ui/PasswordField/PasswordField';
@@ -37,6 +38,7 @@ export function RegisterPage() {
     try {
       await authApi.register(form);
       await login({ email: form.email, password: form.password });
+      void savePassword(form.email, form.password, `${form.firstName} ${form.lastName}`);
     } catch (error) {
       if (!applyFieldErrors(error, setError)) {
         setRequestError(requestErrorText(error));
@@ -76,7 +78,8 @@ export function RegisterPage() {
         <TextField
           label={t('auth.fields.email')}
           type="email"
-          autoComplete="email"
+          // The login of the new account: password managers save the password under it.
+          autoComplete="username"
           error={fieldErrorText(errors.email)}
           {...register('email')}
         />

@@ -123,12 +123,6 @@
   --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.16);
   --logo-text-shadow: 0 1px 2px rgba(15, 42, 68, 0.22);
 
-  /* The side menu */
-  --sidebar-background: var(--color-surface);
-  --sidebar-hover: var(--color-nav-hover);
-  --sidebar-active: var(--color-mint);
-  --sidebar-tag: var(--color-segment);
-
   /* Typography */
   --font-sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
@@ -267,14 +261,6 @@
   --color-overlay: rgba(0, 0, 0, 0.55);
 }
 
-/* The coloured themes: the side menu is one with the page, the chosen section stands out in white. */
-:root:is([data-theme='sunrise'], [data-theme='lavender'], [data-theme='peony'], [data-theme='mint']) {
-  --sidebar-background: var(--color-page);
-  --sidebar-hover: rgba(255, 255, 255, 0.5);
-  --sidebar-active: var(--color-surface);
-  --sidebar-tag: rgba(255, 255, 255, 0.6);
-}
-
 /* Sunrise: warm apricot. */
 :root[data-theme='sunrise'] {
   --color-text: #3a2015;
@@ -298,7 +284,7 @@
   --color-brand: #b1420b;
   --color-brand-hover: #8a3209;
   --color-brand-dark: #7c2d12;
-  --color-mint: #ffdfc0;
+  --color-mint: #ffe8d1;
   --color-lime-soft: #fff0c9;
   --color-indicator: #ea6a0c;
   --color-ghost-text: #684636;
@@ -346,7 +332,7 @@
   --color-brand: #6432c8;
   --color-brand-hover: #4c1fa8;
   --color-brand-dark: #46208f;
-  --color-mint: #e3dafe;
+  --color-mint: #e8e1fd;
   --color-lime-soft: #e6eeff;
   --color-indicator: #7c4ae0;
   --color-ghost-text: #524a78;
@@ -371,98 +357,98 @@
   --color-overlay: rgba(70, 45, 130, 0.32);
 }
 
-/* Peony: soft pink with raspberry. */
-:root[data-theme='peony'] {
-  --color-text: #40162a;
-  --color-text-secondary: #6b4055;
-  --color-text-muted: #7a5064;
-  --color-text-soft: #724a5e;
-  --color-text-on-tint: #5a2840;
+/* Bordeaux: aged wine on warm stone. */
+:root[data-theme='bordeaux'] {
+  --color-text: #2f1a1d;
+  --color-text-secondary: #5b4346;
+  --color-text-muted: #695053;
+  --color-text-soft: #614a4d;
+  --color-text-on-tint: #4a3034;
 
-  --color-page: #fddfe8;
-  --color-surface-hover: #fff6f9;
-  --color-surface-soft: #ffeff4;
-  --color-segment: #f9e3ea;
-  --color-tint: #ffedf3;
-  --color-nav-hover: #ffeaf1;
+  --color-page: #eddfda;
+  --color-surface-hover: #faf6f4;
+  --color-surface-soft: #f6efec;
+  --color-segment: #f0e6e2;
+  --color-tint: #f7efec;
+  --color-nav-hover: #f5ebe7;
 
-  --color-border: #f3dae3;
-  --color-border-panel: #f3d2dd;
-  --color-border-control: #ecc8d5;
-  --color-border-accent: #f7a8c0;
+  --color-border: #e8dcd7;
+  --color-border-panel: #e3d5cf;
+  --color-border-control: #dac9c3;
+  --color-border-accent: #c9a29c;
 
-  --color-brand: #ae2560;
-  --color-brand-hover: #861b4a;
-  --color-brand-dark: #7f1d47;
-  --color-mint: #ffd3e0;
-  --color-lime-soft: #fff0e4;
-  --color-indicator: #d83f7d;
-  --color-ghost-text: #6b4055;
-  --color-ghost-hover: #ffeaf1;
-  --color-operation-outgoing: #f9e3ea;
+  --color-brand: #7d2036;
+  --color-brand-hover: #5f1527;
+  --color-brand-dark: #6b1a2d;
+  --color-mint: #eddfda;
+  --color-lime-soft: #f5ecd9;
+  --color-indicator: #98304a;
+  --color-ghost-text: #5b4346;
+  --color-ghost-hover: #f5ebe7;
+  --color-operation-outgoing: #f0e6e2;
 
-  --avatar-background: #c4306e;
-  --button-primary-text: #4a0f2a;
-  --button-primary-background: #f99dba;
-  --button-primary-shadow: 0 8px 20px -8px rgba(216, 63, 125, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(216, 63, 125, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(110, 28, 66, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #e0487f, 0 0 0 4px rgba(224, 72, 127, 0.18);
+  --avatar-background: #7d2036;
+  --button-primary-text: #ffffff;
+  --button-primary-background: #7d2036;
+  --button-primary-shadow: 0 8px 20px -8px rgba(125, 32, 54, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(125, 32, 54, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(74, 26, 34, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #98304a, 0 0 0 4px rgba(152, 48, 74, 0.18);
 
-  --spending-empty: #f3dae3;
-  --progress-fill: #e75f92;
-  --scrollbar-thumb: #eeb3c6;
-  --scrollbar-thumb-hover: #d83f7d;
+  --spending-empty: #e8dcd7;
+  --progress-fill: #98304a;
+  --scrollbar-thumb: #cfb2ab;
+  --scrollbar-thumb-hover: #7d2036;
 
-  --shadow-panel: 0 20px 40px -28px rgba(110, 28, 66, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(110, 28, 66, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(110, 28, 66, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(74, 26, 34, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(74, 26, 34, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(74, 26, 34, 0.32);
 }
 
-/* Mint: cool fresh turquoise green. */
-:root[data-theme='mint'] {
-  --color-text: #0d332f;
-  --color-text-secondary: #365853;
-  --color-text-muted: #456762;
-  --color-text-soft: #3f605b;
-  --color-text-on-tint: #1d4842;
+/* Atlantic: deep ocean blue-green, calm and cool. */
+:root[data-theme='atlantic'] {
+  --color-text: #0f2b34;
+  --color-text-secondary: #38535c;
+  --color-text-muted: #48626b;
+  --color-text-soft: #415b64;
+  --color-text-on-tint: #20424d;
 
-  --color-page: #c9f0e6;
-  --color-surface-hover: #f1fcf9;
-  --color-surface-soft: #e8f8f4;
-  --color-segment: #daefe9;
-  --color-tint: #e4f7f2;
-  --color-nav-hover: #e0f6f0;
+  --color-page: #d2e2e6;
+  --color-surface-hover: #f4f8f9;
+  --color-surface-soft: #ebf2f4;
+  --color-segment: #dfeaed;
+  --color-tint: #eaf2f4;
+  --color-nav-hover: #e5eff1;
 
-  --color-border: #cce7e0;
-  --color-border-panel: #bfe2d9;
-  --color-border-control: #b5d9d0;
-  --color-border-accent: #6fd6c0;
+  --color-border: #d3e0e4;
+  --color-border-panel: #c8d8dd;
+  --color-border-control: #bccfd5;
+  --color-border-accent: #86b0bc;
 
-  --color-brand: #0b6e62;
-  --color-brand-hover: #08534a;
-  --color-brand-dark: #0a5148;
-  --color-mint: #c2efe3;
-  --color-lime-soft: #e2f8d8;
-  --color-indicator: #10a08c;
-  --color-ghost-text: #365853;
-  --color-ghost-hover: #e0f6f0;
-  --color-operation-outgoing: #daefe9;
+  --color-brand: #0f5a6e;
+  --color-brand-hover: #0a4352;
+  --color-brand-dark: #0c4a5b;
+  --color-mint: #d2e2e6;
+  --color-lime-soft: #e3f0e4;
+  --color-indicator: #1b7a92;
+  --color-ghost-text: #38535c;
+  --color-ghost-hover: #e5eff1;
+  --color-operation-outgoing: #dfeaed;
 
-  --avatar-background: #0d8474;
-  --button-primary-text: #06302a;
-  --button-primary-background: #5fd9bf;
-  --button-primary-shadow: 0 8px 20px -8px rgba(16, 160, 140, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(16, 160, 140, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(8, 78, 70, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #14b8a0, 0 0 0 4px rgba(20, 184, 160, 0.18);
+  --avatar-background: #0f5a6e;
+  --button-primary-text: #ffffff;
+  --button-primary-background: #0f5a6e;
+  --button-primary-shadow: 0 8px 20px -8px rgba(15, 90, 110, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(15, 90, 110, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(10, 50, 64, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #1b7a92, 0 0 0 4px rgba(27, 122, 146, 0.18);
 
-  --spending-empty: #cce7e0;
-  --progress-fill: #22bfa6;
-  --scrollbar-thumb: #92d3c5;
-  --scrollbar-thumb-hover: #10a08c;
+  --spending-empty: #d3e0e4;
+  --progress-fill: #1b7a92;
+  --scrollbar-thumb: #9fbec7;
+  --scrollbar-thumb-hover: #0f5a6e;
 
-  --shadow-panel: 0 20px 40px -28px rgba(8, 78, 70, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(8, 78, 70, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(8, 78, 70, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(10, 50, 64, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(10, 50, 64, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(10, 50, 64, 0.32);
 }

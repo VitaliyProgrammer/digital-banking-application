@@ -145,12 +145,12 @@
 }
 
 /*
- * Every type of card has its own picture, drawn with gradients: no image to load, sharp on any screen, and the
- * same on the card and on its miniatures. The number and the name stand on the left and at the bottom, so the
- * bright parts keep to the right. The universal card stays as it was approved in the mockup.
+ * Every type of card has one colour of its own, going smoothly from dark on the left to light on the right, like
+ * the universal card approved in the mockup. The back starts lighter than its magnetic stripe, so the stripe
+ * is always seen.
  */
 
-/* The salary: an ocean, light coming through the water. */
+/* The salary: blue. */
 [data-card-type='PAYROLL'] {
   --card-front: linear-gradient(135deg, #0b1f4d 0%, #1547c0 52%, #0e8fb8 100%);
   --card-front-glow:
@@ -158,65 +158,44 @@
     radial-gradient(300px 130px at 62% 46%, rgba(96, 165, 250, 0.3), transparent 72%),
     radial-gradient(420px 200px at 84% 0%, rgba(147, 197, 253, 0.34), transparent 68%);
   --card-front-shadow: 0 24px 40px -18px rgba(29, 78, 216, 0.65);
-  --card-back: linear-gradient(135deg, #0f172a, #1e3a8a);
+  --card-back: linear-gradient(135deg, #1e40af, #2563eb);
   --color-on-card-accent: #bae6fd;
 }
 
-/* The student: a night sky, the northern lights and the stars. */
+/* The student: violet. */
 [data-card-type='STUDENT'] {
-  --card-front: linear-gradient(135deg, #1e0b4b 0%, #5b21b6 50%, #a21caf 100%);
-  --card-front-glow:
-    radial-gradient(circle at 52% 14%, rgba(255, 255, 255, 0.9) 0 1.4px, transparent 2.2px),
-    radial-gradient(circle at 63% 36%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.8px),
-    radial-gradient(circle at 71% 22%, rgba(255, 255, 255, 0.95) 0 1.8px, transparent 2.6px),
-    radial-gradient(circle at 80% 44%, rgba(255, 255, 255, 0.8) 0 1.2px, transparent 2px),
-    radial-gradient(circle at 88% 30%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
-    radial-gradient(circle at 94% 52%, rgba(255, 255, 255, 0.9) 0 1.6px, transparent 2.4px),
-    radial-gradient(circle at 44% 34%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.8px),
-    radial-gradient(260px 90px at 78% 34%, rgba(45, 212, 191, 0.38), transparent 70%),
-    radial-gradient(320px 120px at 96% 62%, rgba(244, 114, 182, 0.5), transparent 70%),
-    radial-gradient(260px 160px at 60% 0%, rgba(129, 140, 248, 0.4), transparent 70%);
-  --card-front-shadow: 0 24px 40px -18px rgba(126, 34, 206, 0.65);
-  --card-back: linear-gradient(135deg, #1e1b4b, #581c87);
-  --color-on-card-accent: #f5d0fe;
+  --card-front: linear-gradient(135deg, #2e1065 0%, #6d28d9 48%, #a78bfa 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(196, 181, 253, 0.34), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(109, 40, 217, 0.6);
+  --card-back: linear-gradient(135deg, #4c1d95, #7c3aed);
+  --color-on-card-accent: #ddd6fe;
 }
 
-/* The virtual one: a hologram, mother-of-pearl light over graphite. */
+/* The virtual one: amber, the brightest of all. */
 [data-card-type='VIRTUAL'] {
-  --card-front: linear-gradient(135deg, #171a2e 0%, #3a3f6b 52%, #8a5a9e 100%);
-  --card-front-glow:
-    radial-gradient(240px 150px at 96% 8%, rgba(244, 114, 182, 0.6), transparent 72%),
-    radial-gradient(260px 160px at 66% 34%, rgba(34, 211, 238, 0.42), transparent 72%),
-    radial-gradient(240px 170px at 100% 62%, rgba(139, 92, 246, 0.5), transparent 72%),
-    radial-gradient(300px 140px at 72% 104%, rgba(251, 146, 120, 0.5), transparent 72%);
-  --card-front-shadow: 0 24px 40px -18px rgba(71, 85, 105, 0.7);
-  --card-back: linear-gradient(135deg, #1b2130, #475569);
-  --color-on-card-accent: #e0e7ff;
+  --card-front: linear-gradient(135deg, #b4410b 0%, #e0600a 48%, #f7a326 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(254, 215, 170, 0.38), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(234, 88, 12, 0.55);
+  --card-back: linear-gradient(135deg, #9a3412, #d4570a);
+  --color-on-card-accent: #ffedd5;
 }
 
-/* The business: charcoal silk with a warm gold light. */
+/* The business: graphite. */
 [data-card-type='BUSINESS'] {
-  --card-front: linear-gradient(135deg, #14110f 0%, #2f2a27 55%, #4a3a1c 100%);
-  --card-front-glow:
-    radial-gradient(320px 220px at 100% 0%, rgba(234, 179, 8, 0.5), transparent 72%),
-    radial-gradient(300px 150px at 78% 104%, rgba(217, 160, 60, 0.3), transparent 72%),
-    radial-gradient(300px 110px at 36% 40%, rgba(255, 255, 255, 0.06), transparent 72%);
-  --card-front-shadow: 0 24px 40px -18px rgba(68, 64, 60, 0.7);
-  --card-back: linear-gradient(135deg, #0c0a09, #44403c);
+  --card-front: linear-gradient(135deg, #1c1f26 0%, #434a57 48%, #8b95a5 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(226, 232, 240, 0.24), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(51, 65, 85, 0.6);
+  --card-back: linear-gradient(135deg, #3b4250, #5b6575);
   --color-on-card-accent: #fde68a;
 }
 
-/* The credit one: a sunset, the glow of a sun that is almost down. */
+/* The credit one: crimson. */
 [data-card-type='CREDIT'] {
-  --card-front: linear-gradient(160deg, #4c0519 0%, #9f1239 48%, #7c1d12 100%);
-  --card-front-glow:
-    linear-gradient(0deg, rgba(76, 5, 25, 0.6) 0, transparent 62%),
-    radial-gradient(170px 120px at 84% 40%, rgba(253, 186, 116, 0.6), transparent 72%),
-    radial-gradient(360px 180px at 84% 46%, rgba(251, 146, 60, 0.5), transparent 72%),
-    radial-gradient(420px 160px at 40% 0%, rgba(244, 63, 94, 0.25), transparent 70%);
-  --card-front-shadow: 0 24px 40px -18px rgba(159, 18, 57, 0.65);
-  --card-back: linear-gradient(135deg, #1c1917, #881337);
-  --color-on-card-accent: #fed7aa;
+  --card-front: linear-gradient(135deg, #5c0a1e 0%, #b4123a 48%, #ee5a6f 100%);
+  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(254, 205, 211, 0.28), transparent 65%);
+  --card-front-shadow: 0 24px 40px -18px rgba(159, 18, 57, 0.6);
+  --card-back: linear-gradient(135deg, #881337, #be123c);
+  --color-on-card-accent: #fecdd3;
 }
 
 /* The dark theme: a deep green-grey instead of black, softer than white text, the same brand green, lighter. */

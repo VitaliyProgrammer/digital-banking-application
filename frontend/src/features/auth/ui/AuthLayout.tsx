@@ -28,7 +28,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
 
       <div className={styles.layout}>
         <aside className={styles.brand}>
-          <Logo />
+          <Logo variant="hero" />
           <p className={styles.brandTitle}>{t('auth.brand.title')}</p>
           <ul className={styles.features}>
             {FEATURES.map((feature) => (
@@ -57,8 +57,8 @@ function CheckIcon() {
   return (
     <span className={styles.check} aria-hidden="true">
       <svg
-        width="14"
-        height="14"
+        width="18"
+        height="18"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

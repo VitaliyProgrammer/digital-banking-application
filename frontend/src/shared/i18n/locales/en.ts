@@ -31,7 +31,7 @@ export const en: Messages = {
     show: 'Show password',
     hide: 'Hide password',
     generate: 'Generate a strong password',
-    generated: 'Generated in your browser. Save it in your password manager.',
+    generated: 'Generated in your browser. When it offers to save the password, agree.',
     hint: '8 characters or more',
   },
   auth: {
@@ -61,7 +61,7 @@ export const en: Messages = {
     },
     register: {
       title: 'Open an account',
-      subtitle: 'A few fields, and a hryvnia account is yours',
+      subtitle: 'Your online banking',
       submit: 'Open an account',
       haveAccount: 'Already have an account?',
       toLogin: 'Log in',

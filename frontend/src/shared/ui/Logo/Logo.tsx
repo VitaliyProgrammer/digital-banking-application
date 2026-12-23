@@ -1,7 +1,7 @@
 import { cn } from '@/shared/lib/cn';
 import styles from './Logo.module.css';
 
-export type LogoVariant = 'sidebar' | 'card';
+export type LogoVariant = 'sidebar' | 'hero' | 'card';
 
 interface LogoProps {
   variant?: LogoVariant;

@@ -1,9 +1,9 @@
-package io.github.vitaliyprogrammer.banking.receipt.configuration;
+package io.github.vitaliyprogrammer.banking.common.mail;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(ReceiptProperties.class)
-public class ReceiptConfiguration {
+@EnableConfigurationProperties(BankMailProperties.class)
+public class BankMailConfiguration {
 }

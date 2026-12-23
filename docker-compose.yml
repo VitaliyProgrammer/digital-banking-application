@@ -16,7 +16,14 @@ services:
       DB_HOST: postgres
       REDIS_HOST: redis
       RABBITMQ_HOST: rabbitmq
-      MAIL_HOST: mailpit
+      # Mailpit, unless .env names a real mail server.
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_STARTTLS_REQUIRED: ${MAIL_STARTTLS_REQUIRED:-false}
+      MAIL_FROM: ${MAIL_FROM:-Taborovets Universal Bank <no-reply@digital-bank.local>}
+      MAIL_SKIP_DOMAINS: ${MAIL_SKIP_DOMAINS:-}
       # Optional: the first admin, e.g. ADMIN_EMAIL=admin@bank.local ADMIN_PASSWORD=... in a local .env file.
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
@@ -101,7 +108,7 @@ services:
   mailpit:
     image: axllent/mailpit:v1.31.6
     ports:
-      - "${MAIL_PORT:-1025}:1025"
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
       - "8025:8025"
 
   # Load tests, on demand (the bank must be up with --profile app):

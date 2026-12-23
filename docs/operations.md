@@ -57,6 +57,8 @@ Everything that differs between environments is an environment variable with a l
 |---|---|---|
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | `localhost`, `5432`, `digital_bank`, `bank`, `bank` | PostgreSQL |
 | `REDIS_HOST`, `RABBITMQ_HOST`, `MAIL_HOST` | `localhost` | the other servers |
+| `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_STARTTLS_REQUIRED` | `1025`, empty, empty, `false` | the mail server; the defaults are Mailpit |
+| `MAIL_FROM`, `MAIL_SKIP_DOMAINS` | `no-reply@digital-bank.local`, empty | the sender of every email; domains never written to |
 | `JWT_SECRET` | a local-only value | **must** be set: 32+ characters |
 | `CARD_ENCRYPTION_KEY`, `CARD_LOOKUP_KEY`, `CARD_CVV_KEY`, `CARD_PIN_KEY` | local-only keys | **must** be set: four separate 256-bit keys |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | empty | the first admin; without them there is none |
@@ -65,6 +67,17 @@ Everything that differs between environments is an environment variable with a l
 | `OUTBOX_RELAY_ENABLED`, `NOTIFICATIONS_*_ENABLED`, `SAVINGS_JOBS_ENABLED`, `CASHBACK_JOBS_ENABLED`, `CREDIT_LINE_JOBS_ENABLED`, `EXCHANGE_RATES_SYNC_ENABLED` | `true` | background jobs; tests switch them off and run them by hand |
 
 Business numbers (fees, rates, credit rules, limits, retry delays) live in [`application.yml`](../src/main/resources/application.yml) under `banking.*`, are validated at startup, and are never hard-coded.
+
+### 📧 Real emails
+
+By default every email stops in Mailpit. To send them to real mailboxes (Gmail, ukr.net, any other), copy [`.env.example`](../.env.example) to `.env`, fill in the mailbox and restart the bank. The IDE and docker compose read the same file; git and the Docker image never see it, and the tests ignore it.
+
+| Decision | Why |
+|---|---|
+| 🔹 An app password, not the account's own | Google refuses the account password from programs; an app password opens only the mail and is revoked with one click |
+| 🔹 `MAIL_STARTTLS_REQUIRED=true` | the password never travels over an unencrypted connection |
+| 🔹 `MAIL_SKIP_DOMAINS` | letters to made-up test clients would bounce, and a mailbox with many bounces gets blocked |
+| 🔹 Gmail only for development | it has a daily limit; production needs a mail service and the bank's own domain (SPF, DKIM) |
 
 ### ⏰ Scheduled jobs (Kyiv time)
 

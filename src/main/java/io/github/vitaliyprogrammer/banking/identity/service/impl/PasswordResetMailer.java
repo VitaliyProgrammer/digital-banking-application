@@ -31,7 +31,7 @@ public class PasswordResetMailer {
         String link = properties.linkBase() + "?token=" + URLEncoder.encode(event.rawToken(), StandardCharsets.UTF_8);
         long minutes = properties.tokenTtl().toMinutes();
 
-        mailSender.send(properties.mailFrom(), event.email(), "Відновлення пароля",
+        mailSender.send(event.email(), "Відновлення пароля",
                 "Вітаємо, " + event.firstName() + "!\n\n"
                         + "Щоб задати новий пароль, відкрийте посилання (діє " + minutes + " хв і лише один раз):\n"
                         + link + "\n\n"
@@ -42,7 +42,7 @@ public class PasswordResetMailer {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void sendPasswordChanged(PasswordChangedEvent event) {
 
-        mailSender.send(properties.mailFrom(), event.email(), "Пароль змінено",
+        mailSender.send(event.email(), "Пароль змінено",
                 "Вітаємо, " + event.firstName() + "!\n\n"
                         + "Пароль до вашого акаунта щойно змінено, а всі сесії на інших пристроях завершено.\n\n"
                         + "Якщо це були не ви, негайно зверніться до служби підтримки банку.");

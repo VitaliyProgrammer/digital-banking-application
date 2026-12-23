@@ -1,13 +1,10 @@
 package io.github.vitaliyprogrammer.banking.identity.service.impl;
 
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
+import io.github.vitaliyprogrammer.banking.common.mail.BankMail;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,26 +22,13 @@ public class AccountMailSender {
     /** Grows with each try: 0.5 s, then 1 s. Short, because this runs on the shared async pool. */
     private static final Duration RETRY_PAUSE = Duration.ofMillis(500);
 
-    private final JavaMailSender mailSender;
+    private final BankMail bankMail;
 
-    public void send(String from, String to, String subject, String text) {
-
-        MimeMessage message;
-        try {
-            message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
-            helper.setFrom(from);
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(text);
-        } catch (MessagingException e) {
-            log.warn("Account email \"{}\" could not be built: {}", subject, e.getMessage());
-            return;
-        }
+    public void send(String to, String subject, String text) {
 
         for (int attempt = 1; ; attempt++) {
             try {
-                mailSender.send(message);
+                bankMail.send(to, subject, text);
                 log.info("Account email \"{}\" sent", subject);
                 return;
             } catch (MailException e) {

@@ -35,9 +35,6 @@ public record NotificationProperties(
         int maxEmailAttempts,
 
         @NotNull
-        Duration maxEmailBackoff,
-
-        @NotBlank
-        String mailFrom
+        Duration maxEmailBackoff
 ) {
 }

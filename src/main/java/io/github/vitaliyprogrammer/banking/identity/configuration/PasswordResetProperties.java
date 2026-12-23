@@ -19,9 +19,6 @@ public record PasswordResetProperties(
         @NotBlank
         String linkBase,
 
-        @NotBlank
-        String mailFrom,
-
         /* At most this many emails per address in the window: nobody can flood someone else's inbox. */
         @Min(1)
         int maxRequests,

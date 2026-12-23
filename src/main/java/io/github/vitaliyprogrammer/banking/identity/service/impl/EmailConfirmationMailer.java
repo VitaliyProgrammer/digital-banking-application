@@ -25,7 +25,7 @@ public class EmailConfirmationMailer {
 
         String link = properties.linkBase() + "?token=" + URLEncoder.encode(event.rawToken(), StandardCharsets.UTF_8);
 
-        mailSender.send(properties.mailFrom(), event.email(), "Підтвердіть пошту",
+        mailSender.send(event.email(), "Підтвердіть пошту",
                 "Вітаємо, " + event.firstName() + "!\n\n"
                         + "Щоб підтвердити цю адресу, відкрийте посилання (діє "
                         + properties.tokenTtl().toHours() + " год):\n"

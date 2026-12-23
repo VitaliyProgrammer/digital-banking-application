@@ -6,6 +6,7 @@ import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.response.CardReferenceDto;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
+import io.github.vitaliyprogrammer.banking.common.mail.BankMail;
 import io.github.vitaliyprogrammer.banking.identity.dto.response.UserResponseDto;
 import io.github.vitaliyprogrammer.banking.identity.service.UserService;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
@@ -14,7 +15,6 @@ import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategory;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
-import io.github.vitaliyprogrammer.banking.receipt.configuration.ReceiptProperties;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto.Row;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptFileDto;
@@ -22,8 +22,6 @@ import io.github.vitaliyprogrammer.banking.receipt.exception.ReceiptEmailFailedE
 import io.github.vitaliyprogrammer.banking.receipt.exception.ReceiptNotAvailableException;
 import io.github.vitaliyprogrammer.banking.receipt.repository.ReceiptRepository;
 import io.github.vitaliyprogrammer.banking.receipt.service.ReceiptService;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -37,11 +35,7 @@ import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.http.MediaType;
 import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -76,9 +70,7 @@ public class ReceiptServiceImpl implements ReceiptService {
 
     private final ReceiptPdfRenderer receiptPdfRenderer;
 
-    private final JavaMailSender mailSender;
-
-    private final ReceiptProperties properties;
+    private final BankMail bankMail;
 
     private final TransactionTemplate transactionTemplate;
 
@@ -107,17 +99,11 @@ public class ReceiptServiceImpl implements ReceiptService {
         String email = userService.getById(userId).email();
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(properties.mailFrom());
-            helper.setTo(email);
-            helper.setSubject("Квитанція " + receiptNumber);
-            helper.setText("Добрий день!\n\nУ вкладенні квитанція " + receiptNumber
-                    + " про вашу операцію в Taborovets Universal Bank.\n\nЦей лист надіслано автоматично, відповідати на нього не потрібно.");
-            helper.addAttachment(receipt.fileName(), new ByteArrayResource(receipt.content()),
-                    MediaType.APPLICATION_PDF_VALUE);
-            mailSender.send(message);
-        } catch (MessagingException | MailException e) {
+            bankMail.sendWithPdf(email, "Квитанція " + receiptNumber,
+                    "Добрий день!\n\nУ вкладенні квитанція " + receiptNumber
+                            + " про вашу операцію в Taborovets Universal Bank.\n\nЦей лист надіслано автоматично, відповідати на нього не потрібно.",
+                    receipt.fileName(), receipt.content());
+        } catch (MailException e) {
             log.warn("Receipt {} was not sent: {}", receiptNumber, e.getMessage());
             throw new ReceiptEmailFailedException();
         }

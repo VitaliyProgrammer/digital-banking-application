@@ -2,6 +2,11 @@ spring:
   application:
     name: digital-banking
 
+  # Local secrets (a real mailbox, the first admin) from the .env file in the project's folder, the same file docker
+  # compose reads. It is optional and never committed; .env.example shows what may be in it.
+  config:
+    import: "optional:file:${ENV_FILE:.env}[.properties]"
+
   # Started from the IDE, the application first runs "docker compose up" for the infrastructure (PostgreSQL, Redis,
   # RabbitMQ, Mailpit), waits until it is healthy and connects to it. Services with a profile (app, monitoring, k6)
   # are left alone. start-only: the containers keep running after the application stops, so a restart is quick;
@@ -32,6 +37,7 @@ spring:
     locale: en
 
   # Locally: Mailpit from docker-compose.yml catches every email; see them at http://localhost:8025.
+  # Real emails: set MAIL_* in .env (docs/operations.md).
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
@@ -39,9 +45,13 @@ spring:
     password: ${MAIL_PASSWORD:}
     properties:
       # Without timeouts a hanging mail server would hang the HTTP request forever.
-      mail.smtp.connectiontimeout: 3000
-      mail.smtp.timeout: 5000
-      mail.smtp.writetimeout: 5000
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+      # Encrypts the connection when the server can. "required" also refuses to go on without it: set it wherever
+      # there is a password to protect.
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: ${MAIL_STARTTLS_REQUIRED:false}
 
   jpa:
     # Do not keep a DB connection open for the whole HTTP request.
@@ -200,13 +210,11 @@ banking:
     mailer-batch-size: 20
     max-email-attempts: 6
     max-email-backoff: 10m
-    mail-from: ${NOTIFICATIONS_MAIL_FROM:Taborovets Universal Bank <no-reply@digital-bank.local>}
 
   password-reset:
     token-ttl: 30m
     # The page the emailed link opens; in production, the bank's real web address.
     link-base: ${PASSWORD_RESET_LINK_BASE:http://localhost:8080/app/reset-password}
-    mail-from: ${PASSWORD_RESET_MAIL_FROM:Taborovets Universal Bank <no-reply@digital-bank.local>}
     max-requests: 3
     request-window: 1h
 
@@ -214,12 +222,13 @@ banking:
     token-ttl: 24h
     # The page the emailed link opens; in production, the bank's real web address.
     link-base: ${EMAIL_CONFIRMATION_LINK_BASE:http://localhost:8080/app/confirm-email}
-    mail-from: ${EMAIL_CONFIRMATION_MAIL_FROM:Taborovets Universal Bank <no-reply@digital-bank.local>}
     max-requests: 3
     request-window: 1h
 
-  receipts:
-    mail-from: ${RECEIPTS_MAIL_FROM:Taborovets Universal Bank <no-reply@digital-bank.local>}
+  mail:
+    from: ${MAIL_FROM:Taborovets Universal Bank <no-reply@digital-bank.local>}
+    # Comma separated. With a real mail server: the domains of made-up test clients, whose letters would bounce.
+    skip-domains: ${MAIL_SKIP_DOMAINS:}
 
   # First admin, created on startup. No defaults on purpose: without these variables there is no admin.
   admin:

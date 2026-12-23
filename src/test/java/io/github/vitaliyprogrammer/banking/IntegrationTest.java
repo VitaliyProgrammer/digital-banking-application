@@ -39,6 +39,8 @@ import org.springframework.test.context.TestPropertySource;
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @TestPropertySource(properties = {
+        // Never the developer's own .env: it may hold a real mailbox, and tests must not write to real people.
+        "ENV_FILE=no-such-file",
         "banking.bill-payments.worker-enabled=false",
         "banking.providers.mock-enabled=false"
         // The provider read timeout stays as shipped (application.yml). A shorter one made every provider call in

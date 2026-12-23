@@ -1,6 +1,7 @@
 package io.github.vitaliyprogrammer.banking.notification.service.impl;
 
 import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
+import io.github.vitaliyprogrammer.banking.common.mail.BankMail;
 import io.github.vitaliyprogrammer.banking.common.retry.RetryBackoff;
 import io.github.vitaliyprogrammer.banking.credit.event.CreditDecisionMessage;
 import io.github.vitaliyprogrammer.banking.credit.event.CreditStatementMessage;
@@ -20,8 +21,6 @@ import io.github.vitaliyprogrammer.banking.tax.event.TaxNoticeMessage;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.MeterBinder;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
@@ -30,8 +29,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -47,7 +44,7 @@ public class NotificationServiceImpl implements NotificationService, MeterBinder
 
     private final UserService userService;
 
-    private final JavaMailSender mailSender;
+    private final BankMail bankMail;
 
     private final JsonMapper jsonMapper;
 
@@ -101,7 +98,7 @@ public class NotificationServiceImpl implements NotificationService, MeterBinder
                     sendEmail(notification);
                     notification.emailSent(clock.instant());
                     count++;
-                } catch (MailException | MessagingException e) {
+                } catch (MailException e) {
                     int attempt = notification.getEmailAttempts() + 1;
                     Instant retryAt = attempt >= properties.maxEmailAttempts()
                             ? null
@@ -155,15 +152,10 @@ public class NotificationServiceImpl implements NotificationService, MeterBinder
         return notificationRepository.markAllRead(userId, clock.instant());
     }
 
-    private void sendEmail(Notification notification) throws MessagingException {
+    private void sendEmail(Notification notification) {
 
-        MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
-        helper.setFrom(properties.mailFrom());
-        helper.setTo(userService.getById(notification.getUserId()).email());
-        helper.setSubject(notification.getTitle());
-        helper.setText(notification.getBody());
-        mailSender.send(message);
+        bankMail.send(userService.getById(notification.getUserId()).email(), notification.getTitle(),
+                notification.getBody());
     }
 
     /** Emails waiting for the mail server: a number that keeps growing means mail is down. */

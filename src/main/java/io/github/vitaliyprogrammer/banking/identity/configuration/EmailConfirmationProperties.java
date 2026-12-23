@@ -19,9 +19,6 @@ public record EmailConfirmationProperties(
         @NotBlank
         String linkBase,
 
-        @NotBlank
-        String mailFrom,
-
         /* How many times a client may ask for the email again in the window. */
         @Min(1)
         int maxRequests,

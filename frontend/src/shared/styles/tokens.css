@@ -357,98 +357,98 @@
   --color-overlay: rgba(70, 45, 130, 0.32);
 }
 
-/* Bordeaux: aged wine on warm stone. */
-:root[data-theme='bordeaux'] {
-  --color-text: #2f1a1d;
-  --color-text-secondary: #5b4346;
-  --color-text-muted: #695053;
-  --color-text-soft: #614a4d;
-  --color-text-on-tint: #4a3034;
+/* Amber: clear honey gold. */
+:root[data-theme='amber'] {
+  --color-text: #32270a;
+  --color-text-secondary: #5a4b24;
+  --color-text-muted: #675730;
+  --color-text-soft: #625229;
+  --color-text-on-tint: #493b15;
 
-  --color-page: #eddfda;
-  --color-surface-hover: #faf6f4;
-  --color-surface-soft: #f6efec;
-  --color-segment: #f0e6e2;
-  --color-tint: #f7efec;
-  --color-nav-hover: #f5ebe7;
+  --color-page: #fbecb8;
+  --color-surface-hover: #fffbee;
+  --color-surface-soft: #fff7dd;
+  --color-segment: #f8efd0;
+  --color-tint: #fff6d9;
+  --color-nav-hover: #fdf3cf;
 
-  --color-border: #e8dcd7;
-  --color-border-panel: #e3d5cf;
-  --color-border-control: #dac9c3;
-  --color-border-accent: #c9a29c;
+  --color-border: #efe5c4;
+  --color-border-panel: #ece0b6;
+  --color-border-control: #e4d6a6;
+  --color-border-accent: #eec74a;
 
-  --color-brand: #7d2036;
-  --color-brand-hover: #5f1527;
-  --color-brand-dark: #6b1a2d;
-  --color-mint: #eddfda;
-  --color-lime-soft: #f5ecd9;
-  --color-indicator: #98304a;
-  --color-ghost-text: #5b4346;
-  --color-ghost-hover: #f5ebe7;
-  --color-operation-outgoing: #f0e6e2;
+  --color-brand: #7d5a06;
+  --color-brand-hover: #5e4303;
+  --color-brand-dark: #5e4405;
+  --color-mint: #fbecb8;
+  --color-lime-soft: #eef4cd;
+  --color-indicator: #c08a0a;
+  --color-ghost-text: #5a4b24;
+  --color-ghost-hover: #fdf3cf;
+  --color-operation-outgoing: #f8efd0;
 
-  --avatar-background: #7d2036;
-  --button-primary-text: #ffffff;
-  --button-primary-background: #7d2036;
-  --button-primary-shadow: 0 8px 20px -8px rgba(125, 32, 54, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(125, 32, 54, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(74, 26, 34, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #98304a, 0 0 0 4px rgba(152, 48, 74, 0.18);
+  --avatar-background: #a87807;
+  --button-primary-text: #33270a;
+  --button-primary-background: #f5c93f;
+  --button-primary-shadow: 0 8px 20px -8px rgba(192, 138, 10, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(192, 138, 10, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(96, 70, 10, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #d29a12, 0 0 0 4px rgba(210, 154, 18, 0.18);
 
-  --spending-empty: #e8dcd7;
-  --progress-fill: #98304a;
-  --scrollbar-thumb: #cfb2ab;
-  --scrollbar-thumb-hover: #7d2036;
+  --spending-empty: #efe5c4;
+  --progress-fill: #e0aa1c;
+  --scrollbar-thumb: #dfcb8b;
+  --scrollbar-thumb-hover: #c08a0a;
 
-  --shadow-panel: 0 20px 40px -28px rgba(74, 26, 34, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(74, 26, 34, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(74, 26, 34, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(96, 70, 10, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(96, 70, 10, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(96, 70, 10, 0.32);
 }
 
-/* Atlantic: deep ocean blue-green, calm and cool. */
-:root[data-theme='atlantic'] {
-  --color-text: #0f2b34;
-  --color-text-secondary: #38535c;
-  --color-text-muted: #48626b;
-  --color-text-soft: #415b64;
-  --color-text-on-tint: #20424d;
+/* Olive: a sunlit grove, soft green with a touch of gold. */
+:root[data-theme='olive'] {
+  --color-text: #242b10;
+  --color-text-secondary: #495230;
+  --color-text-muted: #565f3c;
+  --color-text-soft: #505936;
+  --color-text-on-tint: #38411f;
 
-  --color-page: #d2e2e6;
-  --color-surface-hover: #f4f8f9;
-  --color-surface-soft: #ebf2f4;
-  --color-segment: #dfeaed;
-  --color-tint: #eaf2f4;
-  --color-nav-hover: #e5eff1;
+  --color-page: #e2e9c9;
+  --color-surface-hover: #f9fbf2;
+  --color-surface-soft: #f3f7e6;
+  --color-segment: #e9eed8;
+  --color-tint: #f1f5e2;
+  --color-nav-hover: #edf2dc;
 
-  --color-border: #d3e0e4;
-  --color-border-panel: #c8d8dd;
-  --color-border-control: #bccfd5;
-  --color-border-accent: #86b0bc;
+  --color-border: #dde4c8;
+  --color-border-panel: #d3dcb9;
+  --color-border-control: #c8d2ab;
+  --color-border-accent: #a9bc6a;
 
-  --color-brand: #0f5a6e;
-  --color-brand-hover: #0a4352;
-  --color-brand-dark: #0c4a5b;
-  --color-mint: #d2e2e6;
-  --color-lime-soft: #e3f0e4;
-  --color-indicator: #1b7a92;
-  --color-ghost-text: #38535c;
-  --color-ghost-hover: #e5eff1;
-  --color-operation-outgoing: #dfeaed;
+  --color-brand: #53641a;
+  --color-brand-hover: #3e4c11;
+  --color-brand-dark: #3f4c12;
+  --color-mint: #e2e9c9;
+  --color-lime-soft: #f7f0c6;
+  --color-indicator: #74892a;
+  --color-ghost-text: #495230;
+  --color-ghost-hover: #edf2dc;
+  --color-operation-outgoing: #e9eed8;
 
-  --avatar-background: #0f5a6e;
-  --button-primary-text: #ffffff;
-  --button-primary-background: #0f5a6e;
-  --button-primary-shadow: 0 8px 20px -8px rgba(15, 90, 110, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(15, 90, 110, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(10, 50, 64, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #1b7a92, 0 0 0 4px rgba(27, 122, 146, 0.18);
+  --avatar-background: #65781f;
+  --button-primary-text: #252e0a;
+  --button-primary-background: #b3c866;
+  --button-primary-shadow: 0 8px 20px -8px rgba(116, 137, 42, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(116, 137, 42, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(58, 68, 24, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #869c34, 0 0 0 4px rgba(134, 156, 52, 0.18);
 
-  --spending-empty: #d3e0e4;
-  --progress-fill: #1b7a92;
-  --scrollbar-thumb: #9fbec7;
-  --scrollbar-thumb-hover: #0f5a6e;
+  --spending-empty: #dde4c8;
+  --progress-fill: #8ea43a;
+  --scrollbar-thumb: #bcc894;
+  --scrollbar-thumb-hover: #74892a;
 
-  --shadow-panel: 0 20px 40px -28px rgba(10, 50, 64, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(10, 50, 64, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(10, 50, 64, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(58, 68, 24, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(58, 68, 24, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(58, 68, 24, 0.32);
 }

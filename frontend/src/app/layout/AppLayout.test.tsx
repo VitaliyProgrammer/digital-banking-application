@@ -70,9 +70,9 @@ describe('AppLayout', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(localStorage.getItem('taborovets.theme')).toBe('dark');
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Бордо' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'bordeaux');
-    expect(localStorage.getItem('taborovets.theme')).toBe('bordeaux');
+    await userEvent.click(screen.getByRole('radio', { name: 'Бурштин' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'amber');
+    expect(localStorage.getItem('taborovets.theme')).toBe('amber');
 
     await userEvent.click(screen.getByRole('radio', { name: 'Світла' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');

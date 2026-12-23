@@ -8,6 +8,7 @@ import { useAccounts } from '@/features/accounts/model/queries';
 import type { Card } from '@/features/cards/api/cardsApi';
 import { useCards } from '@/features/cards/model/queries';
 import { shortIban } from '@/shared/lib/iban';
+import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
 import type { TransferKind } from '../model/transfers';
@@ -72,7 +73,7 @@ export function TransfersPage() {
   }
 
   if (!accounts.data || !cards.data) {
-    return null;
+    return <BrandLoader area="section" />;
   }
 
   const kind: TransferKind = searchParams.get(KIND_PARAM) === 'card' ? 'card' : 'iban';

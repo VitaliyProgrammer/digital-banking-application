@@ -4,6 +4,10 @@
   gap: 28px;
 }
 
+.waiting {
+  display: none;
+}
+
 .top {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));

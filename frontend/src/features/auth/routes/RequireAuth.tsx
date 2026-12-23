@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { PageLoader } from '@/shared/ui/PageLoader/PageLoader';
+import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { useAuth } from '../model/AuthContext';
 
 export interface LoginRedirectState {
@@ -12,7 +12,7 @@ export function RequireAuth() {
   const location = useLocation();
 
   if (state.status === 'restoring') {
-    return <PageLoader />;
+    return <BrandLoader area="page" />;
   }
 
   if (state.status === 'anonymous') {

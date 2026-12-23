@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ACCOUNT_CURRENCIES, clientAccountsByCurrency } from '@/features/accounts/model/clientAccounts';
 import { useAccounts } from '@/features/accounts/model/queries';
+import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
 import type { Card } from '../api/cardsApi';
 import { primaryCard, useCards } from '../model/queries';
@@ -36,7 +37,7 @@ export function CardsPage() {
   }
 
   if (!cards.data || !accounts.data) {
-    return null;
+    return <BrandLoader area="section" />;
   }
 
   const list = byStatus(cards.data);

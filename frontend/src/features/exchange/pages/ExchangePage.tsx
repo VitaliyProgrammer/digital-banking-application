@@ -4,6 +4,7 @@ import { ACCOUNT_CURRENCIES, clientAccountsByCurrency } from '@/features/account
 import { useAccounts } from '@/features/accounts/model/queries';
 import type { TransferSource } from '@/features/payments/ui/SourcePicker';
 import { shortIban } from '@/shared/lib/iban';
+import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { ExchangeDone } from '../ui/ExchangeDone';
@@ -26,7 +27,7 @@ export function ExchangePage() {
   }
 
   if (!accounts.data) {
-    return null;
+    return <BrandLoader area="section" />;
   }
 
   const byCurrency = clientAccountsByCurrency(accounts.data);

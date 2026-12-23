@@ -8,6 +8,8 @@ export interface AuthContextValue {
   state: AuthState;
   login: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
+  /** Asks the bank for the profile again, e.g. after the email was confirmed. */
+  refreshUser: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

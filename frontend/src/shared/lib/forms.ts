@@ -37,6 +37,9 @@ export function useRequestErrorText() {
         if (error.status < 500 && error.message) {
           return error.message;
         }
+        if (error.status === 401) {
+          return t('errors.unauthorized');
+        }
       }
       return t('errors.unexpected');
     },

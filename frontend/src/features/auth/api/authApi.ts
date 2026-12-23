@@ -9,6 +9,8 @@ export interface User {
   firstName: string;
   lastName: string;
   role: Role;
+  /** Until the client opens the link from the email, the bank refuses transfers and bill payments. */
+  emailConfirmed: boolean;
   createdAt: string;
 }
 
@@ -49,6 +51,15 @@ export const authApi = {
       body: { token, newPassword },
       authenticated: false,
     }),
+
+  confirmEmail: (token: string) =>
+    request<undefined>('/authentication/email-confirmation/confirm', {
+      method: 'POST',
+      body: { token },
+      authenticated: false,
+    }),
+
+  resendEmailConfirmation: () => request<undefined>('/users/me/email-confirmation', { method: 'POST' }),
 
   currentUser: () => request<User>('/users/me'),
 };

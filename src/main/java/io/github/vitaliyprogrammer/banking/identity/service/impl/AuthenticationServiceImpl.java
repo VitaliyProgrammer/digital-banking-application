@@ -15,6 +15,7 @@ import io.github.vitaliyprogrammer.banking.identity.exception.UserBlockedExcepti
 import io.github.vitaliyprogrammer.banking.identity.repository.UserRepository;
 import io.github.vitaliyprogrammer.banking.identity.service.AccessTokenService;
 import io.github.vitaliyprogrammer.banking.identity.service.AuthenticationService;
+import io.github.vitaliyprogrammer.banking.identity.service.EmailConfirmationService;
 import io.github.vitaliyprogrammer.banking.identity.service.RefreshTokenService;
 import java.time.Clock;
 import java.time.Duration;
@@ -43,6 +44,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final RefreshTokenService refreshTokenService;
 
+    private final EmailConfirmationService emailConfirmationService;
+
     private final AttemptCounter attemptCounter;
 
     private final Clock clock;
@@ -54,6 +57,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                                      PasswordEncoder passwordEncoder,
                                      AccessTokenService accessTokenService,
                                      RefreshTokenService refreshTokenService,
+                                     EmailConfirmationService emailConfirmationService,
                                      AttemptCounter attemptCounter,
                                      Clock clock) {
 
@@ -61,6 +65,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         this.passwordEncoder = passwordEncoder;
         this.accessTokenService = accessTokenService;
         this.refreshTokenService = refreshTokenService;
+        this.emailConfirmationService = emailConfirmationService;
         this.attemptCounter = attemptCounter;
         this.clock = clock;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
@@ -84,12 +89,16 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 clock.instant());
 
         try {
-            return UserResponseDto.from(userRepository.saveAndFlush(user));
+            userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
             // Two parallel registrations with the same email both passed the check above;
             // the unique constraint lets only one of them in.
             throw new EmailAlreadyTakenException();
         }
+
+        emailConfirmationService.sendLink(user);
+
+        return UserResponseDto.from(user);
     }
 
     /**

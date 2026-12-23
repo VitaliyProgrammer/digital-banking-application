@@ -1,8 +1,11 @@
 // What a client of the bank does, as plain functions over the HTTP API. Every scenario builds on these.
 import http from 'k6/http';
-import { check, fail } from 'k6';
+import { check, fail, sleep } from 'k6';
 
 export const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
+
+/** Mailpit catches every email of the local bank: the confirmation link is read from there. */
+const MAILPIT_URL = __ENV.MAILPIT_URL || 'http://localhost:8025';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const PASSWORD = 'load-test-password-1';
@@ -15,7 +18,7 @@ export function uuid() {
   });
 }
 
-/** Registers a new client, logs in, opens a UAH account and tops it up. Returns what later requests need. */
+/** Registers a new client, confirms the email, logs in, opens a UAH account and tops it up. Returns what later requests need. */
 export function newFundedClient(amount) {
   const email = `load-${uuid()}@bank.test`;
 
@@ -23,6 +26,7 @@ export function newFundedClient(amount) {
     email, password: PASSWORD, firstName: 'Load', lastName: 'Test',
   }), { headers: JSON_HEADERS, tags: { name: 'register' } });
   must(registered, 201, 'register');
+  confirmEmail(email);
 
   const login = http.post(`${BASE_URL}/authentication/login`, JSON.stringify({ email, password: PASSWORD }),
     { headers: JSON_HEADERS, tags: { name: 'login' } });
@@ -38,6 +42,23 @@ export function newFundedClient(amount) {
     must(topUp(client, amount), 201, 'top up');
   }
   return client;
+}
+
+/** A client may send money only after opening the link from the email, which leaves a moment after registration. */
+function confirmEmail(email) {
+  const search = `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const found = http.get(search, { tags: { name: 'mailpit' } }).json('messages.0.ID');
+    if (found) {
+      const text = http.get(`${MAILPIT_URL}/api/v1/message/${found}`, { tags: { name: 'mailpit' } }).json('Text');
+      const token = /[?&]token=([A-Za-z0-9_-]+)/.exec(text)[1];
+      must(http.post(`${BASE_URL}/authentication/email-confirmation/confirm`, JSON.stringify({ token }),
+        { headers: JSON_HEADERS, tags: { name: 'confirm email' } }), 204, 'confirm email');
+      return;
+    }
+    sleep(0.25);
+  }
+  fail(`no confirmation email for ${email} in Mailpit`);
 }
 
 export function topUp(client, amount) {

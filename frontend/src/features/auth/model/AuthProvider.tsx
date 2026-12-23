@@ -47,7 +47,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [becomeAnonymous]);
 
-  const value = useMemo(() => ({ state, login, logout }), [state, login, logout]);
+  const refreshUser = useCallback(async () => {
+    if (!getRefreshToken()) {
+      return;
+    }
+    try {
+      const user = await authApi.currentUser();
+      setState((current) =>
+        current.status === 'authenticated' ? { status: 'authenticated', user } : current,
+      );
+    } catch {
+      // The profile already on the screen stays; an ended session is handled by onSessionEnd.
+    }
+  }, []);
+
+  const value = useMemo(() => ({ state, login, logout, refreshUser }), [state, login, logout, refreshUser]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }

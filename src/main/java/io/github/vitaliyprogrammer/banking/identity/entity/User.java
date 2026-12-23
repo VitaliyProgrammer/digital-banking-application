@@ -43,6 +43,9 @@ public class User {
 
     private Instant createdAt;
 
+    /** Null until the client opens the link from the confirmation email. */
+    private Instant emailConfirmedAt;
+
     /** Self-registration always creates an active client; staff roles are never self-assigned. */
     public static User newClient(String email, String passwordHash, String firstName, String lastName, Instant now) {
         User user = new User();
@@ -60,11 +63,23 @@ public class User {
     public static User newAdmin(String email, String passwordHash, Instant now) {
         User user = newClient(email, passwordHash, "Bank", "Admin", now);
         user.role = Role.ADMIN;
+        user.emailConfirmedAt = now;
         return user;
     }
 
     public boolean isBlocked() {
         return status == UserStatus.BLOCKED;
+    }
+
+    public boolean isEmailConfirmed() {
+        return emailConfirmedAt != null;
+    }
+
+    /** Keeps the first moment: confirming again changes nothing. */
+    public void confirmEmail(Instant now) {
+        if (emailConfirmedAt == null) {
+            emailConfirmedAt = now;
+        }
     }
 
     /** Takes a hash, never a password: the entity does not know how passwords are hashed. */

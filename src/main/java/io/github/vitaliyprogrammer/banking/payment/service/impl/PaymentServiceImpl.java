@@ -16,6 +16,7 @@ import io.github.vitaliyprogrammer.banking.exchange.dto.response.ExchangeQuoteRe
 import io.github.vitaliyprogrammer.banking.exchange.exception.ExchangeQuoteAlreadyUsedException;
 import io.github.vitaliyprogrammer.banking.exchange.exception.ExchangeQuoteExpiredException;
 import io.github.vitaliyprogrammer.banking.exchange.service.ExchangeQuoteService;
+import io.github.vitaliyprogrammer.banking.identity.service.UserService;
 import io.github.vitaliyprogrammer.banking.outbox.event.OutboxEventType;
 import io.github.vitaliyprogrammer.banking.outbox.service.OutboxService;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
@@ -79,6 +80,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final ProviderRepository providerRepository;
 
+    private final UserService userService;
+
     private final AccountService accountService;
 
     private final CardService cardService;
@@ -111,6 +114,8 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentResponseDto transfer(UUID userId, String idempotencyKey, TransferRequestDto request) {
 
+        userService.requireConfirmedEmail(userId);
+
         String recipientNumber = normalizeAccountNumber(request.toAccountNumber());
         String requestHash = hash(PaymentType.TRANSFER, request.fromAccountId(), recipientNumber,
                 request.amount(), request.description());
@@ -121,6 +126,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public PaymentResponseDto cardTransfer(UUID userId, String idempotencyKey, CardTransferRequestDto request) {
+
+        userService.requireConfirmedEmail(userId);
 
         String recipientCardNumber = normalizeCardNumber(request.toCardNumber());
         String requestHash = hash(PaymentType.CARD_TRANSFER, request.fromCardId(), recipientCardNumber,
@@ -160,6 +167,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public PaymentResponseDto payBill(UUID userId, String idempotencyKey, BillPaymentRequestDto request) {
+
+        userService.requireConfirmedEmail(userId);
 
         String accountNumber = request.accountNumber().strip();
         String requestHash = hash(PaymentType.BILL_PAYMENT, request.providerId(), accountNumber,

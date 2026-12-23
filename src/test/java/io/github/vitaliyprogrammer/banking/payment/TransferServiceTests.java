@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -27,6 +28,8 @@ import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import io.github.vitaliyprogrammer.banking.card.exception.CardNotUsableException;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
 import io.github.vitaliyprogrammer.banking.exchange.service.ExchangeQuoteService;
+import io.github.vitaliyprogrammer.banking.identity.exception.EmailNotConfirmedException;
+import io.github.vitaliyprogrammer.banking.identity.service.UserService;
 import io.github.vitaliyprogrammer.banking.outbox.event.OutboxEventType;
 import io.github.vitaliyprogrammer.banking.outbox.service.OutboxService;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
@@ -95,6 +98,9 @@ class TransferServiceTests {
     private ProviderRepository providerRepository;
 
     @Mock
+    private UserService userService;
+
+    @Mock
     private AccountService accountService;
 
     @Mock
@@ -126,8 +132,8 @@ class TransferServiceTests {
                 new CardTransferFeePolicy(), new BillPaymentFeePolicy(), new ExchangeFeePolicy(),
                 new SavingsDepositFeePolicy(), new SavingsWithdrawalFeePolicy(), new CreditRepaymentFeePolicy(),
                 new TaxPaymentFeePolicy()));
-        paymentService = new PaymentServiceImpl(paymentRepository, providerRepository, accountService, cardService,
-                exchangeQuoteService, ledgerService, businessService, feeCalculator, outboxService, paymentMetrics,
+        paymentService = new PaymentServiceImpl(paymentRepository, providerRepository, userService, accountService,
+                cardService, exchangeQuoteService, ledgerService, businessService, feeCalculator, outboxService, paymentMetrics,
                 transactionTemplate, Clock.fixed(NOW, ZoneOffset.UTC));
 
         // lenient: the tests that refuse a payment early never reach these, and that is exactly their point.
@@ -265,6 +271,17 @@ class TransferServiceTests {
                 new CardTransferRequestDto(blocked.id(), "4999991234567893", BigDecimal.TEN, null)))
                 .isInstanceOf(CardNotUsableException.class)
                 .hasMessageContaining("Your card");
+
+        nothingMoved();
+    }
+
+    @Test
+    void nothingMovesUntilTheEmailIsConfirmed() {
+        doThrow(new EmailNotConfirmedException()).when(userService).requireConfirmedEmail(userId);
+
+        assertThatThrownBy(() -> paymentService.transfer(userId, "key-1",
+                new TransferRequestDto(from.id(), to.number(), BigDecimal.TEN, null)))
+                .isInstanceOf(EmailNotConfirmedException.class);
 
         nothingMoved();
     }

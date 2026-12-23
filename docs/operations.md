@@ -60,6 +60,7 @@ Everything that differs between environments is an environment variable with a l
 | `JWT_SECRET` | a local-only value | **must** be set: 32+ characters |
 | `CARD_ENCRYPTION_KEY`, `CARD_LOOKUP_KEY`, `CARD_CVV_KEY`, `CARD_PIN_KEY` | local-only keys | **must** be set: four separate 256-bit keys |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | empty | the first admin; without them there is none |
+| `PASSWORD_RESET_LINK_BASE`, `EMAIL_CONFIRMATION_LINK_BASE` | pages on `http://localhost:8080/app` | where the emailed links lead: the bank's real web address |
 | `MANAGEMENT_PORT` | `8081` | health and metrics |
 | `OUTBOX_RELAY_ENABLED`, `NOTIFICATIONS_*_ENABLED`, `SAVINGS_JOBS_ENABLED`, `CASHBACK_JOBS_ENABLED`, `CREDIT_LINE_JOBS_ENABLED`, `EXCHANGE_RATES_SYNC_ENABLED` | `true` | background jobs; tests switch them off and run them by hand |
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import { AccountsPage } from '@/features/accounts/pages/AccountsPage';
 import { CardsPage } from '@/features/cards/pages/CardsPage';
+import { ConfirmEmailPage } from '@/features/auth/pages/ConfirmEmailPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
@@ -39,8 +40,9 @@ export const routes: RouteObject[] = [
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
     ],
   },
-  // Opens from the email, so it works whether the client is logged in or not.
+  // These two open from an email, so they work whether the client is logged in or not.
   { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/confirm-email', element: <ConfirmEmailPage /> },
   {
     element: <RequireAuth />,
     children: [{ element: <AppLayout />, children: sections }],

@@ -25,7 +25,8 @@ export class ApiError extends Error {
     return new ApiError(
       response.status,
       problem.code ?? 'unexpected',
-      problem.detail ?? response.statusText,
+      // Never the HTTP status text: it is English whatever language the client reads.
+      problem.detail ?? '',
       problem.errors ?? {},
     );
   }

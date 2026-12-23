@@ -27,6 +27,7 @@ export const en: Messages = {
     billRange: 'From 1 to 50,000 per payment',
   },
   errors: {
+    unauthorized: 'Unauthorized',
     network: 'No connection to the bank. Check the internet and try again.',
     unexpected: 'Something went wrong. Try again in a minute.',
   },
@@ -67,6 +68,17 @@ export const en: Messages = {
       subtitle: 'Your online banking',
       submit: 'Open an account',
       haveAccount: 'Already have an account?',
+      toLogin: 'Log in',
+    },
+    confirmation: {
+      title: 'Confirm your email',
+      note: 'We have sent an email to {{email}}. Open the link in it to send money and pay bills.',
+      resend: 'Send again',
+      resent: 'A new email is on its way to {{email}}. If it is not there, check the spam folder.',
+      pageTitle: 'Email confirmation',
+      done: 'Your email is confirmed. You can now send money and pay bills.',
+      noToken: 'This page opens from the link in the email.',
+      toBank: 'To the bank',
       toLogin: 'Log in',
     },
     forgot: {

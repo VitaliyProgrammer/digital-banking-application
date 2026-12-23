@@ -110,8 +110,9 @@ public abstract class IntegrationTest {
     protected UUID createUser() {
         UUID id = UUID.randomUUID();
         jdbcTemplate.update("""
-                INSERT INTO users (id, email, password_hash, first_name, last_name, role, status, created_at)
-                VALUES (?, ?, 'not-used', 'Test', 'Client', 'CLIENT', 'ACTIVE', now())
+                INSERT INTO users (id, email, password_hash, first_name, last_name, role, status, created_at,
+                                   email_confirmed_at)
+                VALUES (?, ?, 'not-used', 'Test', 'Client', 'CLIENT', 'ACTIVE', now(), now())
                 """, id, "client-" + id + "@example.com");
         return id;
     }

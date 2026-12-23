@@ -112,6 +112,7 @@ services:
     image: grafana/k6:1.1.0
     environment:
       BASE_URL: http://app:8080
+      MAILPIT_URL: http://mailpit:8025
       K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
       # Percentiles of k6's own measurements, not only averages.
       K6_PROMETHEUS_RW_TREND_STATS: "p(95),p(99),avg,max"

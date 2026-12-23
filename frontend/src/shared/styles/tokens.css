@@ -291,11 +291,12 @@
   --color-ghost-hover: #ffeedb;
   --color-operation-outgoing: #fbe8d5;
 
-  --avatar-background: #d9570a;
+  --avatar-background: linear-gradient(135deg, #fbab3f, #cf4a06);
   --button-primary-text: #46190a;
-  --button-primary-background: #fdb35a;
-  --button-primary-shadow: 0 8px 20px -8px rgba(249, 115, 22, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(249, 115, 22, 0.65);
+  --button-primary-background: linear-gradient(180deg, #ffd98a, #fb9f45);
+  --button-primary-shadow: 0 8px 20px -8px rgba(249, 115, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-shadow-hover:
+    0 14px 26px -10px rgba(249, 115, 22, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --button-soft-shadow-hover: 0 12px 22px -10px rgba(124, 60, 20, 0.4), 0 0 0 1px var(--color-border-accent);
   --field-ring-focus: 0 0 0 1px #f97316, 0 0 0 4px rgba(249, 115, 22, 0.18);
 
@@ -339,11 +340,12 @@
   --color-ghost-hover: #ede8ff;
   --color-operation-outgoing: #e9e3fb;
 
-  --avatar-background: #7c4ae0;
+  --avatar-background: linear-gradient(135deg, #b79bff, #6331cf);
   --button-primary-text: #26124f;
-  --button-primary-background: #bba8fb;
-  --button-primary-shadow: 0 8px 20px -8px rgba(139, 92, 246, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(139, 92, 246, 0.65);
+  --button-primary-background: linear-gradient(180deg, #dccbff, #a68df8);
+  --button-primary-shadow: 0 8px 20px -8px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-shadow-hover:
+    0 14px 26px -10px rgba(139, 92, 246, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --button-soft-shadow-hover: 0 12px 22px -10px rgba(70, 45, 130, 0.4), 0 0 0 1px var(--color-border-accent);
   --field-ring-focus: 0 0 0 1px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, 0.18);
 
@@ -357,52 +359,53 @@
   --color-overlay: rgba(70, 45, 130, 0.32);
 }
 
-/* Terracotta: sun-baked clay. */
-:root[data-theme='terracotta'] {
-  --color-text: #38170e;
-  --color-text-secondary: #603a2e;
-  --color-text-muted: #6d4539;
-  --color-text-soft: #673f33;
-  --color-text-on-tint: #4f2a1f;
+/* Bronze: sand, coffee and old metal. */
+:root[data-theme='bronze'] {
+  --color-text: #2b2012;
+  --color-text-secondary: #51432f;
+  --color-text-muted: #5e4f3a;
+  --color-text-soft: #584a35;
+  --color-text-on-tint: #40321f;
 
-  --color-page: #f5d2c2;
-  --color-surface-hover: #fdf6f3;
-  --color-surface-soft: #fbeee8;
-  --color-segment: #f5e2da;
-  --color-tint: #fbece5;
-  --color-nav-hover: #f9e5dc;
+  --color-page: #e6dac4;
+  --color-surface-hover: #fbf8f3;
+  --color-surface-soft: #f6f1e8;
+  --color-segment: #eee6d8;
+  --color-tint: #f5efe4;
+  --color-nav-hover: #f1e9db;
 
-  --color-border: #f0dad0;
-  --color-border-panel: #eccfc3;
-  --color-border-control: #e4c0b1;
-  --color-border-accent: #dd9478;
+  --color-border: #e6dccb;
+  --color-border-panel: #dfd3be;
+  --color-border-control: #d3c5ab;
+  --color-border-accent: #bd9c66;
 
-  --color-brand: #a03c1e;
-  --color-brand-hover: #7c2c14;
-  --color-brand-dark: #762a14;
-  --color-mint: #f5d2c2;
-  --color-lime-soft: #f3eccb;
-  --color-indicator: #c2512d;
-  --color-ghost-text: #603a2e;
-  --color-ghost-hover: #f9e5dc;
-  --color-operation-outgoing: #f5e2da;
+  --color-brand: #76511c;
+  --color-brand-hover: #583b11;
+  --color-brand-dark: #573a12;
+  --color-mint: #e6dac4;
+  --color-lime-soft: #eef0d3;
+  --color-indicator: #94692b;
+  --color-ghost-text: #51432f;
+  --color-ghost-hover: #f1e9db;
+  --color-operation-outgoing: #eee6d8;
 
-  --avatar-background: #b0451f;
-  --button-primary-text: #38120a;
-  --button-primary-background: #e88f6c;
-  --button-primary-shadow: 0 8px 20px -8px rgba(194, 81, 45, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(194, 81, 45, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(104, 40, 22, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #cf6039, 0 0 0 4px rgba(207, 96, 57, 0.18);
+  --avatar-background: linear-gradient(135deg, #cda466, #63420f);
+  --button-primary-text: #2a1b06;
+  --button-primary-background: linear-gradient(180deg, #e6cb98, #c19a5b);
+  --button-primary-shadow: 0 8px 20px -8px rgba(148, 105, 43, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-shadow-hover:
+    0 14px 26px -10px rgba(148, 105, 43, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(70, 50, 20, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #a87a35, 0 0 0 4px rgba(168, 122, 53, 0.18);
 
-  --spending-empty: #f0dad0;
-  --progress-fill: #d56b45;
-  --scrollbar-thumb: #dfa893;
-  --scrollbar-thumb-hover: #c2512d;
+  --spending-empty: #e6dccb;
+  --progress-fill: #b48642;
+  --scrollbar-thumb: #c6b38f;
+  --scrollbar-thumb-hover: #94692b;
 
-  --shadow-panel: 0 20px 40px -28px rgba(104, 40, 22, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(104, 40, 22, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(104, 40, 22, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(70, 50, 20, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(70, 50, 20, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(70, 50, 20, 0.32);
 }
 
 /* Olive: a sunlit grove, soft green with a touch of gold. */
@@ -435,11 +438,12 @@
   --color-ghost-hover: #edf2dc;
   --color-operation-outgoing: #e9eed8;
 
-  --avatar-background: #65781f;
+  --avatar-background: linear-gradient(135deg, #b3c653, #4f6114);
   --button-primary-text: #252e0a;
-  --button-primary-background: #b3c866;
-  --button-primary-shadow: 0 8px 20px -8px rgba(116, 137, 42, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(116, 137, 42, 0.65);
+  --button-primary-background: linear-gradient(180deg, #d9e58c, #a0b94e);
+  --button-primary-shadow: 0 8px 20px -8px rgba(116, 137, 42, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --button-primary-shadow-hover:
+    0 14px 26px -10px rgba(116, 137, 42, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --button-soft-shadow-hover: 0 12px 22px -10px rgba(58, 68, 24, 0.4), 0 0 0 1px var(--color-border-accent);
   --field-ring-focus: 0 0 0 1px #869c34, 0 0 0 4px rgba(134, 156, 52, 0.18);
 

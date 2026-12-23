@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export const THEMES = ['light', 'dark', 'sunrise', 'lavender', 'olive', 'terracotta'] as const;
+export const THEMES = ['light', 'dark', 'sunrise', 'lavender', 'olive', 'bronze'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** Also read by public/theme.js, before the first paint. */

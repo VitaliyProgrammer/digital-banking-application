@@ -131,7 +131,7 @@ export const en: Messages = {
       sunrise: 'Sunrise',
       lavender: 'Lavender',
       olive: 'Olive',
-      terracotta: 'Terracotta',
+      bronze: 'Bronze',
     },
     changePassword: 'Change password',
     passwordLinkSent: 'The link to change the password is in your inbox',

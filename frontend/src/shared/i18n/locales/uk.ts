@@ -129,7 +129,7 @@ export const uk = {
       sunrise: 'Світанок',
       lavender: 'Лаванда',
       olive: 'Олива',
-      terracotta: 'Теракота',
+      bronze: 'Бронза',
     },
     changePassword: 'Змінити пароль',
     passwordLinkSent: 'Посилання для зміни пароля вже у вашій пошті',

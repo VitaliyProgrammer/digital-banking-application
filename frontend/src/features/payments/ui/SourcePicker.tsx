@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, type Currency } from '@/shared/lib/money';
+import { Iban } from '@/shared/ui/Iban/Iban';
 import styles from './SourcePicker.module.css';
 
 /** An account or a card the money can leave from, as the client recognises it. */
@@ -41,7 +42,9 @@ export function SourcePicker({ sources, value, onChange }: SourcePickerProps) {
               onChange={() => onChange(source.id)}
             />
             <span className={styles.name}>{source.name}</span>
-            <span className={styles.number}>{source.number}</span>
+            <span className={styles.number}>
+              <Iban>{source.number}</Iban>
+            </span>
             <span className={styles.balance}>{formatMoney(source.balance, source.currency, language)}</span>
           </label>
         ))}

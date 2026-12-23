@@ -12,7 +12,7 @@
   flex: 1;
   padding: 8px 16px;
   border-radius: 9px;
-  font: 700 14px var(--font-sans);
+  font: 700 15px var(--font-sans);
   color: var(--color-text-secondary);
   text-align: center;
   white-space: nowrap;
@@ -30,7 +30,7 @@
 }
 
 .chosen {
-  background: var(--color-surface);
+  background: var(--color-segment-active);
   color: var(--color-text);
   box-shadow: var(--shadow-segment-active);
 }

@@ -9,6 +9,7 @@ import { formatDayMonth, kyivDayOf } from '@/shared/lib/kyivTime';
 import { cardholderName } from '@/shared/lib/transliterate';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
+import { Iban } from '@/shared/ui/Iban/Iban';
 import { LockIcon, PinIcon } from '@/shared/ui/icons';
 import { Panel } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
@@ -76,7 +77,9 @@ export function CardPanel({ card, account }: CardPanelProps) {
               <dt>{t('cards.info.account')}</dt>
               <dd className={styles.account}>
                 {t(`accounts.names.${account.currency}`)}
-                <span className={styles.mono}>{shortIban(account.number)}</span>
+                <span className={styles.mono}>
+                  <Iban>{shortIban(account.number)}</Iban>
+                </span>
               </dd>
             </div>
           )}

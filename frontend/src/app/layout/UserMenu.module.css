@@ -11,7 +11,7 @@
   border-radius: 50%;
   background: var(--avatar-background);
   font: 800 15px var(--font-sans);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   cursor: pointer;
 }
 
@@ -24,7 +24,7 @@
   top: calc(100% + 10px);
   right: 0;
   z-index: 30;
-  width: min(280px, calc(100vw - 32px));
+  width: min(330px, calc(100vw - 32px));
   padding: 8px;
   border-radius: 16px;
   background: var(--color-surface);
@@ -43,12 +43,12 @@
 }
 
 .name {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
 }
 
 .email {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
@@ -62,22 +62,65 @@
 }
 
 .label {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-text-secondary);
 }
 
-.logout {
+.confirmed {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-positive);
+}
+
+.since {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 6px;
+}
+
+/* Three names of different length: each takes what it needs. */
+.themes > label {
+  flex: 1 1 auto;
+  padding: 8px 10px;
+}
+
+.action {
   padding: 10px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  font: 700 14px var(--font-sans);
-  color: var(--color-danger);
+  font: 700 15px var(--font-sans);
+  color: var(--color-text);
   text-align: left;
   cursor: pointer;
 }
 
-.logout:hover {
+.action:hover:not(:disabled) {
+  background: var(--color-nav-hover);
+}
+
+.sent,
+.failed {
+  margin: 0;
+  padding: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-positive);
+}
+
+.failed,
+.logout {
+  color: var(--color-danger);
+}
+
+.logout:hover:not(:disabled) {
   background: var(--color-danger-tint);
 }

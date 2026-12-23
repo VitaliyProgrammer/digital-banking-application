@@ -1,5 +1,7 @@
 /* Design tokens of the approved mockup (canvas v36). Components use these and never raw values. */
 :root {
+  color-scheme: light;
+
   /* Text */
   --color-text: #0f2a44;
   --color-text-secondary: #3b4b5e;
@@ -13,6 +15,7 @@
   --color-surface-hover: #f7faf5;
   --color-surface-soft: #f6faf3;
   --color-segment: #eef3ec;
+  --color-segment-active: #ffffff;
   --color-tint: #f3fbea;
   --color-nav-hover: #f1f7ec;
 
@@ -35,6 +38,13 @@
   --color-ghost-hover: #e6f2dd;
   --color-operation-outgoing: #f1f5f0;
 
+  /* Text on a bright or dark spot of its own, the same in both themes */
+  --color-on-accent: #ffffff;
+
+  /* The scrollbar of the page and of every list */
+  --scrollbar-thumb: #a9cdb2;
+  --scrollbar-thumb-hover: #16a34a;
+
   /* The client's avatar in the header */
   --avatar-background: linear-gradient(135deg, #a3e635, #16a34a);
 
@@ -42,6 +52,7 @@
   --color-danger: #b91c1c;
   --color-danger-border: #dc2626;
   --color-danger-tint: #fef2f2;
+  --color-on-danger: #ffffff;
 
   /* Primary button of the mockup */
   --button-primary-text: #0b3b1e;
@@ -54,7 +65,7 @@
 
   /* Form fields */
   --field-height: 48px;
-  --field-label-size: 14px;
+  --field-label-size: 16px;
   --field-ring: 0 0 0 1px var(--color-border-control);
   --field-ring-hover: 0 0 0 1px var(--color-border-accent);
   --field-ring-focus: 0 0 0 1px #22c55e, 0 0 0 4px rgba(34, 197, 94, 0.16);
@@ -64,13 +75,14 @@
   --color-on-card: #f7fee7;
   --color-on-card-accent: #d9f99d;
 
-  /* The bank card */
+  /* The bank card: the universal one; the other types are at the end of this file */
   --card-front: linear-gradient(135deg, #14532d 0%, #15803d 45%, #65a30d 100%);
   --card-front-glow: radial-gradient(440px 210px at 85% 0%, rgba(255, 255, 255, 0.18), transparent 60%);
   --card-front-shadow: 0 24px 40px -18px rgba(21, 128, 61, 0.7);
   --card-back: linear-gradient(135deg, #0f2a44, #14532d);
   --card-back-text: #f0fdf4;
   --card-stripe: #0b1b2b;
+  --card-cvv-text: #0f2a44;
   --card-signature: repeating-linear-gradient(90deg, #e7f5dc 0 8px, #d3ebc3 8px 16px);
   --card-chip: linear-gradient(135deg, #fde68a, #d4a72c);
   --card-chip-edge: inset 0 0 0 1px rgba(120, 80, 0, 0.35);
@@ -130,4 +142,111 @@
   --shadow-control-hover: 0 8px 18px -8px rgba(15, 42, 68, 0.4), 0 0 0 1px var(--color-border-accent);
   --color-overlay: rgba(15, 42, 68, 0.32);
   --shadow-popover: 0 24px 40px -16px rgba(15, 42, 68, 0.45), 0 0 0 1px var(--color-border-control);
+}
+
+/*
+ * Every type of card has its own colours, built like the universal one: from deep to light at 135 degrees,
+ * dark enough on the left for the white number. On the card itself and on its miniatures.
+ */
+[data-card-type='PAYROLL'] {
+  --card-front: linear-gradient(135deg, #172554 0%, #1d4ed8 50%, #0891b2 100%);
+  --card-front-shadow: 0 24px 40px -18px rgba(29, 78, 216, 0.65);
+  --card-back: linear-gradient(135deg, #0f172a, #1e3a8a);
+  --color-on-card-accent: #bae6fd;
+}
+
+[data-card-type='STUDENT'] {
+  --card-front: linear-gradient(135deg, #3b0764 0%, #7e22ce 50%, #db2777 100%);
+  --card-front-shadow: 0 24px 40px -18px rgba(126, 34, 206, 0.65);
+  --card-back: linear-gradient(135deg, #1e1b4b, #581c87);
+  --color-on-card-accent: #f5d0fe;
+}
+
+[data-card-type='VIRTUAL'] {
+  --card-front: linear-gradient(135deg, #0f172a 0%, #115e59 52%, #0d9488 100%);
+  --card-front-shadow: 0 24px 40px -18px rgba(15, 118, 110, 0.65);
+  --card-back: linear-gradient(135deg, #020617, #134e4a);
+  --color-on-card-accent: #99f6e4;
+}
+
+[data-card-type='BUSINESS'] {
+  --card-front: linear-gradient(135deg, #1c1917 0%, #44403c 50%, #a16207 100%);
+  --card-front-shadow: 0 24px 40px -18px rgba(68, 64, 60, 0.7);
+  --card-back: linear-gradient(135deg, #0c0a09, #44403c);
+  --color-on-card-accent: #fde68a;
+}
+
+[data-card-type='CREDIT'] {
+  --card-front: linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #c2410c 100%);
+  --card-front-shadow: 0 24px 40px -18px rgba(159, 18, 57, 0.65);
+  --card-back: linear-gradient(135deg, #1c1917, #881337);
+  --color-on-card-accent: #fed7aa;
+}
+
+/* The dark theme: a deep green-grey instead of black, softer than white text, the same brand green, lighter. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-text: #e8f0ea;
+  --color-text-secondary: #c5d3ca;
+  --color-text-muted: #9db0a4;
+  --color-text-soft: #aebfb4;
+  --color-text-on-tint: #d3e2d8;
+
+  --color-page: #0e1814;
+  --color-surface: #15231d;
+  --color-surface-hover: #1b2c25;
+  --color-surface-soft: #1a2a23;
+  --color-segment: #0f1b16;
+  --color-segment-active: #2a4136;
+  --color-tint: #193225;
+  --color-nav-hover: #1b2d25;
+
+  --color-border: #26382f;
+  --color-border-panel: #22332b;
+  --color-border-control: #30453a;
+  --color-border-accent: #2f6b48;
+
+  --color-brand: #4ade80;
+  --color-brand-hover: #86efac;
+  --color-brand-dark: #bbf7d0;
+  --color-mint: #17402b;
+  --color-lime-soft: #26401d;
+  --color-positive: #4ade80;
+  --color-indicator: #22a855;
+  --color-ghost-text: #c5d3ca;
+  --color-ghost-hover: #20352b;
+  --color-operation-outgoing: #20312a;
+
+  --color-danger: #fca5a5;
+  --color-danger-border: #f87171;
+  --color-danger-tint: #3a1d1f;
+  --color-on-danger: #450a0a;
+
+  --button-soft-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--color-border-control);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--color-border-accent);
+
+  --spending-empty: #26382f;
+
+  --pill-savings: #2c3f18;
+  --pill-savings-text: #d9f99d;
+  --pill-mobile: #12364a;
+  --pill-mobile-text: #bae6fd;
+  --pill-internet: #30285a;
+  --pill-internet-text: #ddd6fe;
+  --pill-utilities: #42341a;
+  --pill-utilities-text: #fde68a;
+
+  --scrollbar-thumb: #35594a;
+  --scrollbar-thumb-hover: #4ade80;
+
+  --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+  --logo-text-shadow: none;
+
+  --shadow-panel: 0 20px 40px -28px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--color-border-panel);
+  --shadow-control: 0 6px 14px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--color-border-control);
+  --shadow-segment-active: 0 4px 10px -4px rgba(0, 0, 0, 0.6);
+  --shadow-control-hover: 0 8px 18px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--color-border-accent);
+  --shadow-popover: 0 24px 40px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(0, 0, 0, 0.55);
 }

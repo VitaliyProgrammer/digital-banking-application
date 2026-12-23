@@ -19,14 +19,18 @@
 }
 
 .row dt {
-  font-size: 13px;
+  font-size: 15.5px;
   color: var(--color-text-muted);
 }
 
 .row dd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.code {
+  font-weight: 800;
 }
 
 .ibanLabel {
@@ -41,7 +45,7 @@
 /* Two halves that never break inside: one line in a wide column, two even lines in a narrow one. */
 .row .iban {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
 }
 

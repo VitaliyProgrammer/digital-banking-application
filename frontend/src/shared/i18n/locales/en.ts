@@ -121,6 +121,12 @@ export const en: Messages = {
   },
   account: {
     menu: 'Profile menu',
+    emailConfirmed: 'Email confirmed',
+    clientSince: 'With the bank since {{date}}',
+    theme: 'Theme',
+    themes: { light: 'Light', dark: 'Dark', system: 'System' },
+    changePassword: 'Change password',
+    passwordLinkSent: 'The link to change the password is in your inbox',
   },
   notifications: {
     title: 'Notifications',
@@ -176,9 +182,9 @@ export const en: Messages = {
       currency: 'Currency',
       openedAt: 'Opened',
       currencies: {
-        UAH: 'Hryvnia, UAH',
-        USD: 'US dollar, USD',
-        EUR: 'Euro, EUR',
+        UAH: 'Hryvnia',
+        USD: 'US dollar',
+        EUR: 'Euro',
       },
       copyIban: 'Copy IBAN',
       copyAll: 'Copy all details',

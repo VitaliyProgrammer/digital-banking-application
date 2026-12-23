@@ -38,7 +38,11 @@ export function CardList({ cards, accounts, selectedId, onSelect }: CardListProp
                   aria-pressed={chosen}
                   onClick={() => onSelect(card.id)}
                 >
-                  <span className={cn(styles.thumb, !active && styles.thumbInactive)} aria-hidden="true" />
+                  <span
+                    data-card-type={card.type}
+                    className={cn(styles.thumb, !active && styles.thumbInactive)}
+                    aria-hidden="true"
+                  />
                   <span className={styles.text}>
                     <span className={styles.name}>{t(`cards.types.${card.type}`)}</span>
                     <span className={styles.meta}>

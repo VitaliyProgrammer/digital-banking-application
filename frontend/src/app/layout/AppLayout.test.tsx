@@ -34,24 +34,19 @@ function mockBank(unread: number) {
   );
 }
 
-/** The name declension library is loaded on demand: the first test of a run waits for it to load. */
-const LAZY_LOAD = { timeout: 5000 };
-
 describe('AppLayout', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('greets the client by name in the vocative case until 17:00 in Kyiv', async () => {
+  it('greets the client by name until 17:00 in Kyiv', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-18T14:59:00Z'));
     mockBank(0);
 
     renderApp('/', { loggedIn: true });
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Добрий день, Іване!' }, LAZY_LOAD),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Добрий день, Іван!' })).toBeInTheDocument();
   });
 
   it('wishes a good evening from 17:00 in Kyiv', async () => {
@@ -61,9 +56,40 @@ describe('AppLayout', () => {
 
     renderApp('/', { loggedIn: true });
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Добрий вечір, Іване!' }, LAZY_LOAD),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Добрий вечір, Іван!' })).toBeInTheDocument();
+  });
+
+  it('turns the dark theme on from the profile and remembers it', async () => {
+    mockBank(0);
+    renderApp('/', { loggedIn: true });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Меню профілю' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Темна' }));
+
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(localStorage.getItem('taborovets.theme')).toBe('dark');
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Світла' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+  });
+
+  it('sends the link to change the password from the profile', async () => {
+    const fetchMock = mockFetch(
+      ({ url }) => (url === '/users/me' ? json(TEST_USER) : undefined),
+      ({ url }) =>
+        url === '/authentication/password-reset' ? new Response(null, { status: 202 }) : undefined,
+      () => problem(404, 'not-found', 'Not found'),
+    );
+    renderApp('/', { loggedIn: true });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Меню профілю' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Змінити пароль' }));
+
+    expect(await screen.findByText('Посилання для зміни пароля вже у вашій пошті')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/authentication/password-reset',
+      expect.objectContaining({ body: JSON.stringify({ email: TEST_USER.email }) }),
+    );
   });
 
   it('marks the open section in the menu and names it in the header', async () => {

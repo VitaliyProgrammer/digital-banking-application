@@ -36,7 +36,7 @@
 }
 
 .currencyName {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-text-muted);
 }
@@ -65,19 +65,19 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 14px;
+  font-size: 16.5px;
   color: var(--color-text-soft);
 }
 
 .accrued {
-  font-size: 17px;
+  font-size: 18px;
   color: var(--color-positive);
   white-space: nowrap;
 }
 
 .note {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 15.5px;
   color: var(--color-text-muted);
 }
 
@@ -93,7 +93,7 @@
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 10px 22px;
-  font-size: 15px;
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
 

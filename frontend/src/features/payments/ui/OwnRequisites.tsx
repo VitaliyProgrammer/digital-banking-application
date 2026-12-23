@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Account } from '@/features/accounts/api/accountsApi';
 import { ibanHalves } from '@/shared/lib/iban';
 import { CopyButton } from '@/shared/ui/CopyButton/CopyButton';
+import { Iban } from '@/shared/ui/Iban/Iban';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
 import styles from './OwnRequisites.module.css';
 
@@ -31,7 +32,10 @@ export function OwnRequisites({ accounts }: { accounts: Account[] }) {
                 <CopyButton text={account.number} label={t('accounts.details.copyIban')} />
               </div>
               <div className={styles.iban}>
-                <span className={styles.half}>{start}</span> <span className={styles.half}>{end}</span>
+                <span className={styles.half}>
+                  <Iban>{start}</Iban>
+                </span>{' '}
+                <span className={styles.half}>{end}</span>
               </div>
             </li>
           );

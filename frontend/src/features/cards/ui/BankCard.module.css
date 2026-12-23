@@ -10,6 +10,8 @@
   background: none;
   perspective: 1400px;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .inner {
@@ -121,7 +123,7 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.5px;
-  color: var(--color-surface);
+  color: var(--color-on-accent);
   text-shadow: var(--card-network-shadow);
 }
 
@@ -163,10 +165,10 @@
 .cvv {
   padding: 8px 12px;
   border-radius: 6px;
-  background: var(--color-surface);
+  background: var(--color-on-accent);
   font-size: 15px;
   font-weight: 800;
-  color: var(--color-text);
+  color: var(--card-cvv-text);
 }
 
 .fullNumber {
@@ -175,6 +177,7 @@
   font-weight: 500;
   letter-spacing: 1.5px;
   word-spacing: 4px;
+  white-space: nowrap;
   text-shadow: var(--card-emboss-shadow);
 }
 
@@ -182,7 +185,10 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-size: 13px;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  white-space: nowrap;
 }
 
 .muted {
@@ -191,7 +197,7 @@
 
 .expiry {
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 500;
 }
 
@@ -213,6 +219,24 @@
   .product {
     font-size: 10.5px;
     letter-spacing: 1.2px;
+  }
+
+  .details {
+    padding: 14px 20px;
+  }
+
+  /* The whole number, and the line under it, each on one line. */
+  .fullNumber {
+    font-size: 17.5px;
+    letter-spacing: 1px;
+  }
+
+  .detailsFooter {
+    font-size: 12.5px;
+  }
+
+  .expiry {
+    font-size: 14px;
   }
 }
 

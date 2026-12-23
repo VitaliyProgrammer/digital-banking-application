@@ -6,6 +6,7 @@ import { shortIban } from '@/shared/lib/iban';
 import { formatMoney, type Currency } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
+import { Iban } from '@/shared/ui/Iban/Iban';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import type { Account } from '../api/accountsApi';
 import { ACCOUNT_CURRENCIES } from '../model/clientAccounts';
@@ -82,7 +83,9 @@ export function AccountTiles({ accounts, selected, onSelect }: AccountTilesProps
                   </span>
                 )}
                 <span className={cn(styles.bottom, styles.footer)}>
-                  <span className={styles.iban}>{shortIban(account.number)}</span>
+                  <span className={styles.iban}>
+                    <Iban>{shortIban(account.number)}</Iban>
+                  </span>
                   {account.status !== 'ACTIVE' && (
                     <Pill colors={{ background: 'var(--color-danger-tint)', color: 'var(--color-danger)' }}>
                       {t(`accounts.statuses.${account.status}`)}

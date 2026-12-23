@@ -33,7 +33,7 @@
   background: var(--color-indicator);
   box-shadow: 0 0 0 2px var(--color-page);
   font: 800 11.5px var(--font-sans);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .panel {

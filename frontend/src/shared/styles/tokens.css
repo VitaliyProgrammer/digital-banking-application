@@ -79,7 +79,7 @@
   --card-front: linear-gradient(135deg, #14532d 0%, #15803d 45%, #65a30d 100%);
   --card-front-glow: radial-gradient(440px 210px at 85% 0%, rgba(255, 255, 255, 0.18), transparent 60%);
   --card-front-shadow: 0 24px 40px -18px rgba(21, 128, 61, 0.7);
-  --card-back: linear-gradient(135deg, #0f2a44, #14532d);
+  --card-back: linear-gradient(135deg, #14532d, #178a43);
   --card-back-text: #f0fdf4;
   --card-stripe: #0b1b2b;
   --card-cvv-text: #0f2a44;
@@ -158,7 +158,7 @@
     radial-gradient(300px 130px at 62% 46%, rgba(96, 165, 250, 0.3), transparent 72%),
     radial-gradient(420px 200px at 84% 0%, rgba(147, 197, 253, 0.34), transparent 68%);
   --card-front-shadow: 0 24px 40px -18px rgba(29, 78, 216, 0.65);
-  --card-back: linear-gradient(135deg, #1e40af, #2563eb);
+  --card-back: linear-gradient(135deg, #1e3a8a, #2563eb);
   --color-on-card-accent: #bae6fd;
 }
 

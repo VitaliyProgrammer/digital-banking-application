@@ -69,7 +69,7 @@
 .sidebar .name {
   font-size: 27px;
   letter-spacing: -0.8px;
-  color: var(--color-brand);
+  color: var(--logo-name);
   text-shadow: var(--logo-text-shadow);
 }
 
@@ -103,7 +103,7 @@
 .hero .name {
   font-size: calc(27 * var(--unit));
   letter-spacing: calc(-0.8 * var(--unit));
-  color: var(--color-brand);
+  color: var(--logo-name);
   text-shadow: var(--logo-text-shadow);
 }
 

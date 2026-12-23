@@ -9,6 +9,6 @@
   } catch {
     // Blocked storage: the light theme.
   }
-  var known = ['light', 'dark', 'sunrise', 'lavender', 'sunflower', 'sakura', 'matcha', 'reef'];
+  var known = ['light', 'dark', 'sunrise', 'lavender', 'peony', 'mint'];
   document.documentElement.dataset.theme = known.indexOf(theme) >= 0 ? theme : 'light';
 })();

@@ -2,7 +2,7 @@
 .sidebar {
   width: 270px;
   flex-shrink: 0;
-  border-right: 1px solid var(--sidebar-border);
+  border-right: 1px solid var(--color-border);
   background: var(--sidebar-background);
 }
 
@@ -39,21 +39,21 @@
   border-radius: var(--radius-md);
   font-size: 16px;
   font-weight: 600;
-  color: var(--sidebar-text);
+  color: var(--color-text-secondary);
   text-decoration: none;
 }
 
 .link:hover {
   background: var(--sidebar-hover);
-  color: var(--sidebar-text-strong);
+  color: var(--color-text);
   text-decoration: none;
 }
 
 .active,
 .active:hover {
   background: var(--sidebar-active);
-  color: var(--sidebar-active-text);
-  box-shadow: inset 0 0 0 1px var(--sidebar-active-border);
+  color: var(--color-brand-dark);
+  box-shadow: inset 0 0 0 1px var(--color-border-accent);
 }
 
 .tag {
@@ -62,7 +62,7 @@
   background: var(--sidebar-tag);
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--sidebar-tag-text);
+  color: var(--color-text-soft);
 }
 
 /* Narrower screens: the menu slides in over the page. */

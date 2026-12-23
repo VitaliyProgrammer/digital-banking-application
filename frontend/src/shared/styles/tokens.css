@@ -123,19 +123,11 @@
   --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.16);
   --logo-text-shadow: 0 1px 2px rgba(15, 42, 68, 0.22);
 
-  /* The side menu: white like the panels, unless a theme gives it a colour of its own */
+  /* The side menu */
   --sidebar-background: var(--color-surface);
-  --sidebar-border: var(--color-border);
-  --sidebar-text: var(--color-text-secondary);
-  --sidebar-text-strong: var(--color-text);
   --sidebar-hover: var(--color-nav-hover);
   --sidebar-active: var(--color-mint);
-  --sidebar-active-text: var(--color-brand-dark);
-  --sidebar-active-border: var(--color-border-accent);
   --sidebar-tag: var(--color-segment);
-  --sidebar-tag-text: var(--color-text-soft);
-  --sidebar-logo-name: var(--logo-name);
-  --sidebar-logo-bar-high: var(--logo-bar-high);
 
   /* Typography */
   --font-sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
@@ -275,6 +267,14 @@
   --color-overlay: rgba(0, 0, 0, 0.55);
 }
 
+/* The coloured themes: the side menu is one with the page, the chosen section stands out in white. */
+:root:is([data-theme='sunrise'], [data-theme='lavender'], [data-theme='peony'], [data-theme='mint']) {
+  --sidebar-background: var(--color-page);
+  --sidebar-hover: rgba(255, 255, 255, 0.5);
+  --sidebar-active: var(--color-surface);
+  --sidebar-tag: rgba(255, 255, 255, 0.6);
+}
+
 /* Sunrise: warm apricot. */
 :root[data-theme='sunrise'] {
   --color-text: #3a2015;
@@ -371,246 +371,98 @@
   --color-overlay: rgba(70, 45, 130, 0.32);
 }
 
-/* Sunflower: a cobalt sky over a yellow field. */
-:root[data-theme='sunflower'] {
-  --color-text: #1b2550;
-  --color-text-secondary: #434d78;
-  --color-text-muted: #565f86;
-  --color-text-soft: #4d5780;
-  --color-text-on-tint: #2c376a;
+/* Peony: soft pink with raspberry. */
+:root[data-theme='peony'] {
+  --color-text: #40162a;
+  --color-text-secondary: #6b4055;
+  --color-text-muted: #7a5064;
+  --color-text-soft: #724a5e;
+  --color-text-on-tint: #5a2840;
 
-  --color-page: #fff3c4;
-  --color-surface-hover: #fffbea;
-  --color-surface-soft: #fff7da;
-  --color-segment: #f8efcd;
-  --color-tint: #fff6d3;
-  --color-nav-hover: #fff4cc;
+  --color-page: #fddfe8;
+  --color-surface-hover: #fff6f9;
+  --color-surface-soft: #ffeff4;
+  --color-segment: #f9e3ea;
+  --color-tint: #ffedf3;
+  --color-nav-hover: #ffeaf1;
 
-  --color-border: #efe5c0;
-  --color-border-panel: #eee2b4;
-  --color-border-control: #e6d9aa;
-  --color-border-accent: #f5c63a;
+  --color-border: #f3dae3;
+  --color-border-panel: #f3d2dd;
+  --color-border-control: #ecc8d5;
+  --color-border-accent: #f7a8c0;
 
-  --color-brand: #2546a8;
-  --color-brand-hover: #1b3583;
-  --color-brand-dark: #1f3a8a;
-  --color-mint: #ffe796;
-  --color-lime-soft: #fff3bf;
-  --color-indicator: #2f56c8;
-  --color-ghost-text: #434d78;
-  --color-ghost-hover: #fff4cc;
-  --color-operation-outgoing: #f8efcd;
+  --color-brand: #ae2560;
+  --color-brand-hover: #861b4a;
+  --color-brand-dark: #7f1d47;
+  --color-mint: #ffd3e0;
+  --color-lime-soft: #fff0e4;
+  --color-indicator: #d83f7d;
+  --color-ghost-text: #6b4055;
+  --color-ghost-hover: #ffeaf1;
+  --color-operation-outgoing: #f9e3ea;
 
-  --avatar-background: #2546a8;
-  --button-primary-text: #1b2550;
-  --button-primary-background: #ffcb3d;
-  --button-primary-shadow: 0 8px 20px -8px rgba(217, 160, 20, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(217, 160, 20, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(40, 50, 110, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #2f56c8, 0 0 0 4px rgba(47, 86, 200, 0.18);
+  --avatar-background: #c4306e;
+  --button-primary-text: #4a0f2a;
+  --button-primary-background: #f99dba;
+  --button-primary-shadow: 0 8px 20px -8px rgba(216, 63, 125, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(216, 63, 125, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(110, 28, 66, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #e0487f, 0 0 0 4px rgba(224, 72, 127, 0.18);
 
-  --spending-empty: #efe5c0;
-  --progress-fill: #ffbf1f;
-  --scrollbar-thumb: #e3cd7c;
-  --scrollbar-thumb-hover: #2546a8;
+  --spending-empty: #f3dae3;
+  --progress-fill: #e75f92;
+  --scrollbar-thumb: #eeb3c6;
+  --scrollbar-thumb-hover: #d83f7d;
 
-  --sidebar-background: #23419c;
-  --sidebar-border: #23419c;
-  --sidebar-text: #dbe3ff;
-  --sidebar-text-strong: #ffffff;
-  --sidebar-hover: rgba(255, 255, 255, 0.1);
-  --sidebar-active: #ffcb3d;
-  --sidebar-active-text: #1b2550;
-  --sidebar-active-border: #ffcb3d;
-  --sidebar-tag: rgba(255, 255, 255, 0.16);
-  --sidebar-tag-text: #ffffff;
-  --sidebar-logo-name: #ffe08a;
-  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
-
-  --shadow-panel: 0 20px 40px -28px rgba(40, 50, 110, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(40, 50, 110, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(40, 50, 110, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(110, 28, 66, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(110, 28, 66, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(110, 28, 66, 0.32);
 }
 
-/* Sakura: pale petals and a dark cherry branch. */
-:root[data-theme='sakura'] {
-  --color-text: #3d1428;
-  --color-text-secondary: #6b4054;
-  --color-text-muted: #7d5266;
-  --color-text-soft: #754a5e;
-  --color-text-on-tint: #58263f;
+/* Mint: cool fresh turquoise green. */
+:root[data-theme='mint'] {
+  --color-text: #0d332f;
+  --color-text-secondary: #365853;
+  --color-text-muted: #456762;
+  --color-text-soft: #3f605b;
+  --color-text-on-tint: #1d4842;
 
-  --color-page: #fde6ec;
-  --color-surface-hover: #fff6f8;
-  --color-surface-soft: #fff0f4;
-  --color-segment: #f8e3e9;
-  --color-tint: #ffeef3;
-  --color-nav-hover: #ffeaf0;
+  --color-page: #c9f0e6;
+  --color-surface-hover: #f1fcf9;
+  --color-surface-soft: #e8f8f4;
+  --color-segment: #daefe9;
+  --color-tint: #e4f7f2;
+  --color-nav-hover: #e0f6f0;
 
-  --color-border: #f2d9e1;
-  --color-border-panel: #f3d3dd;
-  --color-border-control: #ebc6d2;
-  --color-border-accent: #f4a3bb;
+  --color-border: #cce7e0;
+  --color-border-panel: #bfe2d9;
+  --color-border-control: #b5d9d0;
+  --color-border-accent: #6fd6c0;
 
-  --color-brand: #a3245a;
-  --color-brand-hover: #7d1a44;
-  --color-brand-dark: #7a1c44;
-  --color-mint: #fdd3df;
-  --color-lime-soft: #ffe9ee;
-  --color-indicator: #cf3f78;
-  --color-ghost-text: #6b4054;
-  --color-ghost-hover: #ffeaf0;
-  --color-operation-outgoing: #f8e3e9;
+  --color-brand: #0b6e62;
+  --color-brand-hover: #08534a;
+  --color-brand-dark: #0a5148;
+  --color-mint: #c2efe3;
+  --color-lime-soft: #e2f8d8;
+  --color-indicator: #10a08c;
+  --color-ghost-text: #365853;
+  --color-ghost-hover: #e0f6f0;
+  --color-operation-outgoing: #daefe9;
 
-  --avatar-background: #a3245a;
-  --button-primary-text: #470f29;
-  --button-primary-background: #f7a1ba;
-  --button-primary-shadow: 0 8px 20px -8px rgba(207, 63, 120, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(207, 63, 120, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(100, 25, 60, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #d9467f, 0 0 0 4px rgba(217, 70, 127, 0.18);
+  --avatar-background: #0d8474;
+  --button-primary-text: #06302a;
+  --button-primary-background: #5fd9bf;
+  --button-primary-shadow: 0 8px 20px -8px rgba(16, 160, 140, 0.5);
+  --button-primary-shadow-hover: 0 14px 26px -10px rgba(16, 160, 140, 0.65);
+  --button-soft-shadow-hover: 0 12px 22px -10px rgba(8, 78, 70, 0.4), 0 0 0 1px var(--color-border-accent);
+  --field-ring-focus: 0 0 0 1px #14b8a0, 0 0 0 4px rgba(20, 184, 160, 0.18);
 
-  --spending-empty: #f2d9e1;
-  --progress-fill: #e0608f;
-  --scrollbar-thumb: #ecb4c5;
-  --scrollbar-thumb-hover: #cf3f78;
+  --spending-empty: #cce7e0;
+  --progress-fill: #22bfa6;
+  --scrollbar-thumb: #92d3c5;
+  --scrollbar-thumb-hover: #10a08c;
 
-  --sidebar-background: #6e1d40;
-  --sidebar-border: #6e1d40;
-  --sidebar-text: #fbdde6;
-  --sidebar-text-strong: #ffffff;
-  --sidebar-hover: rgba(255, 255, 255, 0.1);
-  --sidebar-active: #f7a1ba;
-  --sidebar-active-text: #470f29;
-  --sidebar-active-border: #f7a1ba;
-  --sidebar-tag: rgba(255, 255, 255, 0.16);
-  --sidebar-tag-text: #ffffff;
-  --sidebar-logo-name: #ffc9d7;
-  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
-
-  --shadow-panel: 0 20px 40px -28px rgba(100, 25, 60, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(100, 25, 60, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(100, 25, 60, 0.32);
-}
-
-/* Matcha: whisked green tea and dark chocolate. */
-:root[data-theme='matcha'] {
-  --color-text: #33261b;
-  --color-text-secondary: #5a4a3a;
-  --color-text-muted: #695848;
-  --color-text-soft: #615040;
-  --color-text-on-tint: #453526;
-
-  --color-page: #e9edd0;
-  --color-surface-hover: #f9faf0;
-  --color-surface-soft: #f4f6e4;
-  --color-segment: #e9ecd6;
-  --color-tint: #f1f4dd;
-  --color-nav-hover: #eef1da;
-
-  --color-border: #e0e4c8;
-  --color-border-panel: #d9dfbd;
-  --color-border-control: #cfd6b0;
-  --color-border-accent: #adc168;
-
-  --color-brand: #5a6a1c;
-  --color-brand-hover: #434f13;
-  --color-brand-dark: #434f13;
-  --color-mint: #dbe6ae;
-  --color-lime-soft: #f0f0c4;
-  --color-indicator: #7a8f2a;
-  --color-ghost-text: #5a4a3a;
-  --color-ghost-hover: #eef1da;
-  --color-operation-outgoing: #e9ecd6;
-
-  --avatar-background: #6b4a34;
-  --button-primary-text: #2a3108;
-  --button-primary-background: #b4cb62;
-  --button-primary-shadow: 0 8px 20px -8px rgba(122, 143, 42, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(122, 143, 42, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(62, 48, 28, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #8ba334, 0 0 0 4px rgba(139, 163, 52, 0.18);
-
-  --spending-empty: #e0e4c8;
-  --progress-fill: #96ae3f;
-  --scrollbar-thumb: #c2cc97;
-  --scrollbar-thumb-hover: #7a8f2a;
-
-  --sidebar-background: #4b3426;
-  --sidebar-border: #4b3426;
-  --sidebar-text: #efe4d6;
-  --sidebar-text-strong: #ffffff;
-  --sidebar-hover: rgba(255, 255, 255, 0.1);
-  --sidebar-active: #b4cb62;
-  --sidebar-active-text: #2a3108;
-  --sidebar-active-border: #b4cb62;
-  --sidebar-tag: rgba(255, 255, 255, 0.16);
-  --sidebar-tag-text: #ffffff;
-  --sidebar-logo-name: #d8e79c;
-  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
-
-  --shadow-panel: 0 20px 40px -28px rgba(62, 48, 28, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(62, 48, 28, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(62, 48, 28, 0.32);
-}
-
-/* Reef: living coral in deep turquoise water. */
-:root[data-theme='reef'] {
-  --color-text: #0e3338;
-  --color-text-secondary: #37585d;
-  --color-text-muted: #476a6f;
-  --color-text-soft: #3f6166;
-  --color-text-on-tint: #1f474d;
-
-  --color-page: #d6f0ec;
-  --color-surface-hover: #f3fbfa;
-  --color-surface-soft: #ebf8f6;
-  --color-segment: #dceeeb;
-  --color-tint: #e6f7f4;
-  --color-nav-hover: #e2f4f1;
-
-  --color-border: #cfe6e2;
-  --color-border-panel: #c5e2dd;
-  --color-border-control: #b9d8d3;
-  --color-border-accent: #ffb39c;
-
-  --color-brand: #0b6670;
-  --color-brand-hover: #084c54;
-  --color-brand-dark: #8a2f14;
-  --color-mint: #ffdccf;
-  --color-lime-soft: #e5f6e4;
-  --color-indicator: #ef6b47;
-  --color-ghost-text: #37585d;
-  --color-ghost-hover: #e2f4f1;
-  --color-operation-outgoing: #dceeeb;
-
-  --avatar-background: #0f6f79;
-  --button-primary-text: #46140a;
-  --button-primary-background: #ff9d80;
-  --button-primary-shadow: 0 8px 20px -8px rgba(239, 107, 71, 0.5);
-  --button-primary-shadow-hover: 0 14px 26px -10px rgba(239, 107, 71, 0.65);
-  --button-soft-shadow-hover: 0 12px 22px -10px rgba(10, 66, 74, 0.4), 0 0 0 1px var(--color-border-accent);
-  --field-ring-focus: 0 0 0 1px #149aa6, 0 0 0 4px rgba(20, 154, 166, 0.18);
-
-  --spending-empty: #cfe6e2;
-  --progress-fill: #ff8a68;
-  --scrollbar-thumb: #9fd0ca;
-  --scrollbar-thumb-hover: #0f7f8a;
-
-  --sidebar-background: #0c525b;
-  --sidebar-border: #0c525b;
-  --sidebar-text: #d3efec;
-  --sidebar-text-strong: #ffffff;
-  --sidebar-hover: rgba(255, 255, 255, 0.1);
-  --sidebar-active: #ff9d80;
-  --sidebar-active-text: #46140a;
-  --sidebar-active-border: #ff9d80;
-  --sidebar-tag: rgba(255, 255, 255, 0.16);
-  --sidebar-tag-text: #ffffff;
-  --sidebar-logo-name: #a8efe2;
-  --sidebar-logo-bar-high: var(--logo-bar-high-on-dark);
-
-  --shadow-panel: 0 20px 40px -28px rgba(10, 66, 74, 0.4), 0 0 0 1px var(--color-border-panel);
-  --shadow-popover: 0 24px 40px -16px rgba(10, 66, 74, 0.45), 0 0 0 1px var(--color-border-control);
-  --color-overlay: rgba(10, 66, 74, 0.32);
+  --shadow-panel: 0 20px 40px -28px rgba(8, 78, 70, 0.4), 0 0 0 1px var(--color-border-panel);
+  --shadow-popover: 0 24px 40px -16px rgba(8, 78, 70, 0.45), 0 0 0 1px var(--color-border-control);
+  --color-overlay: rgba(8, 78, 70, 0.32);
 }

@@ -24,7 +24,9 @@ export interface DownloadedFile {
 /** Calls the bank's API and reads the JSON answer. */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const response = await call(path, options);
-  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+  const text = await response.text();
+  // "Accepted" and "no content" have no body.
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /** Downloads a file, under the name the bank gave it. */

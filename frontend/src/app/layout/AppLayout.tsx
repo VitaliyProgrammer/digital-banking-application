@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
+import { EmailConfirmationBanner } from '@/features/auth/ui/EmailConfirmationBanner';
 import { NotificationBell } from '@/features/notifications/ui/NotificationBell';
 import styles from './AppLayout.module.css';
 import { PageHeading } from './PageHeading';
@@ -52,6 +53,8 @@ export function AppLayout() {
             <UserMenu />
           </div>
         </header>
+
+        <EmailConfirmationBanner />
 
         <main className={styles.main}>
           <Outlet />

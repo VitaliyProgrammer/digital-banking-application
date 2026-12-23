@@ -3,6 +3,7 @@ package io.github.vitaliyprogrammer.banking.identity.service.impl;
 import io.github.vitaliyprogrammer.banking.identity.dto.response.UserResponseDto;
 import io.github.vitaliyprogrammer.banking.identity.entity.User;
 import io.github.vitaliyprogrammer.banking.identity.entity.status.Role;
+import io.github.vitaliyprogrammer.banking.identity.exception.EmailNotConfirmedException;
 import io.github.vitaliyprogrammer.banking.identity.exception.UserNotFoundException;
 import io.github.vitaliyprogrammer.banking.identity.repository.UserRepository;
 import io.github.vitaliyprogrammer.banking.identity.service.UserService;
@@ -34,6 +35,15 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(userId)
                 .map(UserResponseDto::from)
                 .orElseThrow(UserNotFoundException::new);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void requireConfirmedEmail(UUID userId) {
+
+        if (!userRepository.findById(userId).orElseThrow(UserNotFoundException::new).isEmailConfirmed()) {
+            throw new EmailNotConfirmedException();
+        }
     }
 
     @Override

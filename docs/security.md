@@ -36,6 +36,7 @@ sequenceDiagram
 | 🔹 Passwords with BCrypt | slow on purpose: a stolen table cannot be cracked quickly |
 | 🔹 Identical answer for "unknown email" and "wrong password" | the login does not reveal who has an account |
 | 🔹 5 failed logins per 15 min, then 429 | an atomic Redis counter with a TTL; it holds even across several instances |
+| 🔹 Transfers and bills only after the email is confirmed | checked on the server for every such payment, not only hidden in the client; a password reset through an emailed link confirms the address too, so its real owner can always take the account back |
 | 🔹 No default admin | the first admin comes from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; staff roles are never self-assigned |
 
 ### 🔁 Forgot password

@@ -29,6 +29,17 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Неправильний email або пароль');
   });
 
+  it('explains a refusal without a reason in the language of the page', async () => {
+    mockFetch(() => new Response(null, { status: 401, statusText: 'Unauthorized' }));
+    renderApp('/login');
+
+    await userEvent.type(screen.getByLabelText('Email'), 'ivan@example.com');
+    await userEvent.type(screen.getByLabelText('Пароль'), 'some-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Увійти' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Неавторизовано');
+  });
+
   it('logs in and returns the client to the page they wanted to open', async () => {
     mockFetch(
       ({ url }) =>

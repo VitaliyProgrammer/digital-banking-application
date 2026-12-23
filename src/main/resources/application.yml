@@ -210,6 +210,14 @@ banking:
     max-requests: 3
     request-window: 1h
 
+  email-confirmation:
+    token-ttl: 24h
+    # The page the emailed link opens; in production, the bank's real web address.
+    link-base: ${EMAIL_CONFIRMATION_LINK_BASE:http://localhost:8080/app/confirm-email}
+    mail-from: ${EMAIL_CONFIRMATION_MAIL_FROM:Taborovets Universal Bank <no-reply@digital-bank.local>}
+    max-requests: 3
+    request-window: 1h
+
   receipts:
     mail-from: ${RECEIPTS_MAIL_FROM:Taborovets Universal Bank <no-reply@digital-bank.local>}
 

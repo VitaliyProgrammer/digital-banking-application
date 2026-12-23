@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.identity.controller;
 
+import io.github.vitaliyprogrammer.banking.identity.dto.request.EmailConfirmationRequestDto;
 import io.github.vitaliyprogrammer.banking.identity.dto.request.LoginRequestDto;
 import io.github.vitaliyprogrammer.banking.identity.dto.request.PasswordResetConfirmRequestDto;
 import io.github.vitaliyprogrammer.banking.identity.dto.request.PasswordResetRequestDto;
@@ -8,6 +9,7 @@ import io.github.vitaliyprogrammer.banking.identity.dto.request.RegisterRequestD
 import io.github.vitaliyprogrammer.banking.identity.dto.response.TokenResponseDto;
 import io.github.vitaliyprogrammer.banking.identity.dto.response.UserResponseDto;
 import io.github.vitaliyprogrammer.banking.identity.service.AuthenticationService;
+import io.github.vitaliyprogrammer.banking.identity.service.EmailConfirmationService;
 import io.github.vitaliyprogrammer.banking.identity.service.PasswordResetService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,10 +32,13 @@ public class AuthenticationController {
 
     private final PasswordResetService passwordResetService;
 
+    private final EmailConfirmationService emailConfirmationService;
+
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Register a new client",
-            description = "Creates an active client account. Staff roles cannot be self-assigned")
+            description = "Creates an active client account and emails a link that confirms the address. "
+                    + "Staff roles cannot be self-assigned")
     public UserResponseDto register(@Valid @RequestBody RegisterRequestDto request) {
 
         return authenticationService.register(request);
@@ -84,5 +89,14 @@ public class AuthenticationController {
     public void confirmPasswordReset(@Valid @RequestBody PasswordResetConfirmRequestDto request) {
 
         passwordResetService.resetPassword(request);
+    }
+
+    @PostMapping("/email-confirmation/confirm")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Confirm the email",
+            description = "With the token from the emailed link. Needs no login: the link may be opened on another device")
+    public void confirmEmail(@Valid @RequestBody EmailConfirmationRequestDto request) {
+
+        emailConfirmationService.confirm(request.token());
     }
 }

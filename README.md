@@ -230,7 +230,7 @@ About a minute later:
 
 **The web client** ([`frontend/`](frontend)) is React + TypeScript, served by the bank itself under `/app`, in Ukrainian and English. It is being built screen by screen from the approved design: logging in, registration and password reset are there; the rest of the bank follows.
 
-**Or a first tour in Swagger:** `POST /authentication/register` → `POST /authentication/login` → press **Authorize** and paste the `accessToken` → `POST /accounts` (`{"currency": "UAH"}`) → `POST /payments/top-up` → `GET /accounts/{id}/transactions`.
+**Or a first tour in Swagger:** `POST /authentication/register` → `POST /authentication/login` → press **Authorize** and paste the `accessToken` → `POST /accounts` (`{"currency": "UAH"}`) → `POST /payments/top-up` → `GET /accounts/{id}/transactions`. To send money out, first open the link from the confirmation email: it is waiting at <http://localhost:8025>.
 
 ## 🧭 How it was built
 

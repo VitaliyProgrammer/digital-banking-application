@@ -41,10 +41,12 @@ import io.github.vitaliyprogrammer.banking.exchange.repository.OfficialRateRepos
 import io.github.vitaliyprogrammer.banking.exchange.service.impl.ExchangeQuoteServiceImpl;
 import io.github.vitaliyprogrammer.banking.exchange.service.impl.ExchangeRateServiceImpl;
 import io.github.vitaliyprogrammer.banking.exchange.service.impl.NbuRateClient;
+import io.github.vitaliyprogrammer.banking.identity.repository.EmailConfirmationTokenRepository;
 import io.github.vitaliyprogrammer.banking.identity.repository.PasswordResetTokenRepository;
 import io.github.vitaliyprogrammer.banking.identity.repository.RefreshTokenRepository;
 import io.github.vitaliyprogrammer.banking.identity.repository.UserRepository;
 import io.github.vitaliyprogrammer.banking.identity.service.impl.AuthenticationServiceImpl;
+import io.github.vitaliyprogrammer.banking.identity.service.impl.EmailConfirmationServiceImpl;
 import io.github.vitaliyprogrammer.banking.identity.service.impl.PasswordResetServiceImpl;
 import io.github.vitaliyprogrammer.banking.identity.service.impl.RefreshTokenServiceImpl;
 import io.github.vitaliyprogrammer.banking.identity.service.impl.UserServiceImpl;
@@ -254,11 +256,17 @@ class ArchitectureTests {
             .that().belongToAnyOf(UserRepository.class, RefreshTokenRepository.class)
             .should().onlyHaveDependentClassesThat().belongToAnyOf(
                     AuthenticationServiceImpl.class, UserServiceImpl.class, RefreshTokenServiceImpl.class,
-                    PasswordResetServiceImpl.class);
+                    PasswordResetServiceImpl.class, EmailConfirmationServiceImpl.class);
 
     /** Reset links are created and used up in one place only: nobody else can mint a link to someone's account. */
     @ArchTest
     static final ArchRule passwordResetTableBelongsToPasswordReset = classes()
             .that().belongToAnyOf(PasswordResetTokenRepository.class)
             .should().onlyHaveDependentClassesThat().belongToAnyOf(PasswordResetServiceImpl.class);
+
+    /** The same for confirmation links: an address is confirmed only by whoever reads its mail. */
+    @ArchTest
+    static final ArchRule emailConfirmationTableBelongsToEmailConfirmation = classes()
+            .that().belongToAnyOf(EmailConfirmationTokenRepository.class)
+            .should().onlyHaveDependentClassesThat().belongToAnyOf(EmailConfirmationServiceImpl.class);
 }

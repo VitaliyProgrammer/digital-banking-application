@@ -89,9 +89,9 @@ class PasswordResetIntegrationTests extends IntegrationTest {
             requestReset(email).andExpect(status().isAccepted());
         }
 
-        waitUntil(() -> mailServer.countTo(email), 3);
+        waitUntil(() -> mailServer.countTo(email, LINK_SUBJECT), 3);
         Thread.sleep(1500);
-        assertThat(mailServer.countTo(email)).isEqualTo(3);
+        assertThat(mailServer.countTo(email, LINK_SUBJECT)).isEqualTo(3);
     }
 
     private String register() throws Exception {

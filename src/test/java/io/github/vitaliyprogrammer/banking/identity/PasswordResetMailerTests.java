@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.vitaliyprogrammer.banking.identity.configuration.PasswordResetProperties;
 import io.github.vitaliyprogrammer.banking.identity.event.PasswordChangedEvent;
+import io.github.vitaliyprogrammer.banking.identity.service.impl.AccountMailSender;
 import io.github.vitaliyprogrammer.banking.identity.service.impl.PasswordResetMailer;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
@@ -38,7 +39,7 @@ class PasswordResetMailerTests {
 
     @BeforeEach
     void setUp() {
-        mailer = new PasswordResetMailer(mailSender, new PasswordResetProperties(Duration.ofMinutes(30),
+        mailer = new PasswordResetMailer(new AccountMailSender(mailSender), new PasswordResetProperties(Duration.ofMinutes(30),
                 "http://localhost:8080/app/reset-password", "no-reply@digital-bank.local", 3, Duration.ofHours(1)));
         when(mailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
     }

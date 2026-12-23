@@ -12,6 +12,7 @@ public record UserResponseDto(
         String firstName,
         String lastName,
         Role role,
+        boolean emailConfirmed,
         Instant createdAt
 ) {
 
@@ -22,6 +23,7 @@ public record UserResponseDto(
                 user.getFirstName(),
                 user.getLastName(),
                 user.getRole(),
+                user.isEmailConfirmed(),
                 user.getCreatedAt());
     }
 }

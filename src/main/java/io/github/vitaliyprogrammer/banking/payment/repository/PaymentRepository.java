@@ -1,11 +1,15 @@
 package io.github.vitaliyprogrammer.banking.payment.repository;
 
 import io.github.vitaliyprogrammer.banking.payment.entity.Payment;
+import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -38,6 +42,31 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Payment p where p.id = :id")
     Optional<Payment> findByIdForUpdate(UUID id);
+
+    /**
+     * What a receipt is given for, newest first: the id of a payment, or of a batch for bills paid together. A batch
+     * appears when all its providers have answered, exactly when its receipt does.
+     */
+    @Query(value = """
+            select coalesce(p.batchId, p.id) from Payment p
+            where p.initiatorId = :userId and p.status = COMPLETED and p.type in :types
+              and not exists (select 1 from Payment other where other.batchId = p.batchId and other.completedAt is null)
+            group by coalesce(p.batchId, p.id)
+            order by max(p.completedAt) desc, coalesce(p.batchId, p.id)
+            """,
+            countQuery = """
+            select count(distinct coalesce(p.batchId, p.id)) from Payment p
+            where p.initiatorId = :userId and p.status = COMPLETED and p.type in :types
+              and not exists (select 1 from Payment other where other.batchId = p.batchId and other.completedAt is null)
+            """)
+    Page<UUID> findReceiptGroups(UUID userId, Collection<PaymentType> types, Pageable pageable);
+
+    @Query("""
+            select p from Payment p
+            where p.initiatorId = :userId and p.status = COMPLETED and (p.id in :groups or p.batchId in :groups)
+            order by p.createdAt, p.id
+            """)
+    List<Payment> findCompletedOfGroups(UUID userId, Collection<UUID> groups);
 
     /**
      * Completed hryvnia payments of one client in [from, to), summed by kind: TRANSFER and CARD_TRANSFER only to

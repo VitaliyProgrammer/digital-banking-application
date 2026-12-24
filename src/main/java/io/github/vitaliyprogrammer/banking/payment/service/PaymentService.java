@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.payment.service;
 
+import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
@@ -11,9 +12,11 @@ import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponse
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
+import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public interface PaymentService {
@@ -66,6 +69,9 @@ public interface PaymentService {
 
     /** The bills paid together, in the order they were created. */
     List<PaymentResponseDto> getBatch(UUID userId, UUID batchId);
+
+    /** Completed payments, newest first; bills paid together come as one group, because their receipt is one. */
+    PageResponseDto<List<PaymentResponseDto>> getReceiptGroups(UUID userId, Set<PaymentType> types, int page, int size);
 
     /** Where the client's money went between two days, both included, in Kyiv time. */
     SpendingResponseDto getSpending(UUID userId, LocalDate from, LocalDate to);

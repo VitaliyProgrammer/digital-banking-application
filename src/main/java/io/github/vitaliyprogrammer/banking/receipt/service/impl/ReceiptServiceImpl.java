@@ -6,6 +6,7 @@ import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.response.CardReferenceDto;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
+import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
 import io.github.vitaliyprogrammer.banking.common.mail.BankMail;
 import io.github.vitaliyprogrammer.banking.identity.dto.response.UserResponseDto;
 import io.github.vitaliyprogrammer.banking.identity.service.UserService;
@@ -15,9 +16,11 @@ import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategory;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
+import io.github.vitaliyprogrammer.banking.receipt.dto.request.ReceiptKind;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto.Row;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptFileDto;
+import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptSummaryDto;
 import io.github.vitaliyprogrammer.banking.receipt.exception.ReceiptEmailFailedException;
 import io.github.vitaliyprogrammer.banking.receipt.exception.ReceiptNotAvailableException;
 import io.github.vitaliyprogrammer.banking.receipt.repository.ReceiptRepository;
@@ -31,8 +34,12 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
@@ -92,6 +99,34 @@ public class ReceiptServiceImpl implements ReceiptService {
                 : describe(userService.getById(userId), payment, issueNumber(payment));
 
         return new ReceiptFileDto(document.receiptNumber() + ".pdf", receiptPdfRenderer.render(document));
+    }
+
+    @Override
+    public PageResponseDto<ReceiptSummaryDto> getReceipts(UUID userId, ReceiptKind kind, int page, int size) {
+
+        Set<PaymentType> types = kind == null ? EnumSet.allOf(PaymentType.class) : kind.getPaymentTypes();
+        PageResponseDto<List<PaymentResponseDto>> groups = paymentService.getReceiptGroups(userId, types, page, size);
+
+        // One question about each provider of the page, however many bills went to it.
+        Map<UUID, ProviderCategory> categories = new HashMap<>();
+        groups.content().stream().flatMap(List::stream).map(PaymentResponseDto::providerId).filter(Objects::nonNull)
+                .forEach(id -> categories.computeIfAbsent(id, it -> paymentService.getProvider(it).category()));
+
+        return new PageResponseDto<>(groups.content().stream().map(group -> summary(group, categories)).toList(),
+                groups.page(), groups.size(), groups.totalElements(), groups.totalPages());
+    }
+
+    private static ReceiptSummaryDto summary(List<PaymentResponseDto> group, Map<UUID, ProviderCategory> categories) {
+
+        PaymentResponseDto first = group.getFirst();
+        BigDecimal amount = switch (first.type()) {
+            case TRANSFER, CARD_TRANSFER, BILL_PAYMENT, TAX_PAYMENT -> sum(group, bill -> bill.amount().add(bill.fee()));
+            case TOP_UP, EXCHANGE, SAVINGS_DEPOSIT, SAVINGS_WITHDRAWAL -> sum(group, PaymentResponseDto::amount);
+        };
+
+        return new ReceiptSummaryDto(first.id(), first.type(), first.currency(), amount, first.description(),
+                group.stream().map(PaymentResponseDto::providerId).filter(Objects::nonNull).map(categories::get).toList(),
+                group.stream().map(PaymentResponseDto::completedAt).max(Comparator.naturalOrder()).orElseThrow());
     }
 
     /** Sent synchronously: the client sees at once whether it worked. No transaction is open while sending. */

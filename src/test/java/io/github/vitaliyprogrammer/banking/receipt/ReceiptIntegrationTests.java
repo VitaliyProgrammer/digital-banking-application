@@ -24,10 +24,14 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.ExchangeRequestDt
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
+import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
+import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategory;
 import io.github.vitaliyprogrammer.banking.payment.exception.PaymentNotFoundException;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.BillPaymentProcessor;
+import io.github.vitaliyprogrammer.banking.receipt.dto.request.ReceiptKind;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptFileDto;
+import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptSummaryDto;
 import io.github.vitaliyprogrammer.banking.receipt.exception.ReceiptNotAvailableException;
 import io.github.vitaliyprogrammer.banking.receipt.service.ReceiptService;
 import java.io.IOException;
@@ -156,6 +160,41 @@ class ReceiptIntegrationTests extends IntegrationTest {
         assertThat(textOf(receiptService.getReceipt(clientId, three.getFirst().id()), "batch-refused"))
                 .contains("Оплачено послуг: 2", "Електроенергія", "Газ", "200,00 ₴")
                 .doesNotContain("Вода");
+    }
+
+    @Test
+    void theHistoryHasEveryReceiptOnceAndOnlyThoseThatCanBeDownloaded() {
+        wireMock.stubFor(post(urlPathMatching("/.+/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
+        wireMock.stubFor(post(urlPathMatching("/city-water/payments")).willReturn(okJson("{\"status\": \"REJECTED\"}")));
+        PaymentResponseDto transfer = transferToAnotherClient("50.00");
+        List<PaymentResponseDto> batch = payTogether("city-power", "city-water", "city-tv");
+
+        assertThat(history(ReceiptKind.BILLS)).as("the providers have not answered yet").isEmpty();
+        billPaymentProcessor.processPending();
+        payTogether("city-water");
+        billPaymentProcessor.processPending();
+
+        // Newest first: the refused bill has no receipt, the two paid together have one.
+        assertThat(history(null)).extracting(ReceiptSummaryDto::type)
+                .containsExactly(PaymentType.BILL_PAYMENT, PaymentType.TRANSFER, PaymentType.TOP_UP);
+        ReceiptSummaryDto bills = history(ReceiptKind.BILLS).getFirst();
+        assertThat(bills.paymentId()).isEqualTo(batch.getFirst().id());
+        assertThat(bills.services()).containsExactly(ProviderCategory.ELECTRICITY, ProviderCategory.TV);
+        assertThat(bills.amount()).as("two bills with their fees").isEqualByComparingTo("202.00");
+        assertThat(history(ReceiptKind.TRANSFERS)).extracting(ReceiptSummaryDto::paymentId)
+                .containsExactly(transfer.id());
+
+        assertThat(history(null)).allSatisfy(receipt ->
+                assertThat(receiptService.getReceipt(clientId, receipt.paymentId()).content()).isNotEmpty());
+        assertThat(receiptService.getReceipts(clientId, null, 1, 2)).satisfies(second -> {
+            assertThat(second.totalElements()).isEqualTo(3);
+            assertThat(second.content()).extracting(ReceiptSummaryDto::type).containsExactly(PaymentType.TOP_UP);
+        });
+        assertThat(receiptService.getReceipts(createUser(), null, 0, 20).content()).isEmpty();
+    }
+
+    private List<ReceiptSummaryDto> history(ReceiptKind kind) {
+        return receiptService.getReceipts(clientId, kind, 0, 20).content();
     }
 
     @Test

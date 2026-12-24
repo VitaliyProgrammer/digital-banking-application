@@ -16,6 +16,7 @@ export const NAVIGATION: NavigationItem[] = [
   { path: '/cards', label: 'cards' },
   { path: '/transfers', label: 'transfers' },
   { path: '/payments', label: 'payments' },
+  { path: '/receipts', label: 'receipts' },
   { path: '/exchange', label: 'exchange' },
   { path: '/savings', label: 'savings' },
   { path: '/cashback', label: 'cashback' },

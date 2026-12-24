@@ -92,6 +92,32 @@ export const CopyIcon = () => (
   </Icon>
 );
 
+export const EyeIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </Icon>
+);
+
+export const DownloadIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14" />
+  </Icon>
+);
+
+/** A paper receipt with its torn edge. */
+export const ReceiptPaperIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M6 3h12v18l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6L6 21zM9.5 8h5M9.5 12h5" />
+  </Icon>
+);
+
+export const JarIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M7 3h10M8 3v3.5C6 7.5 5 9 5 11v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7c0-2-1-3.5-3-4.5V3M5 13h14" />
+  </Icon>
+);
+
 export const CheckIcon = ({ size = 16 }: IconProps) => (
   <Icon size={size} strokeWidth={2.6}>
     <path d="M5 12.5l4.5 4.5L19 7.5" />

@@ -76,7 +76,7 @@ class BillPaymentIntegrationTests extends IntegrationTest {
         clientId = createUser();
         clientAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(clientAccount, new BigDecimal("1000.00")));
-        card = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.VIRTUAL)).id();
+        card = cardService.issue(clientId, new IssueCardRequestDto(CardType.VIRTUAL, Currency.UAH)).id();
     }
 
     @Test
@@ -190,7 +190,7 @@ class BillPaymentIntegrationTests extends IntegrationTest {
     void aHomeAbroadIsPaidWithACardInItsCurrency() {
         UUID euroAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.EUR)).id();
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(euroAccount, new BigDecimal("100.00")));
-        UUID euroCard = cardService.issue(clientId, new IssueCardRequestDto(euroAccount, CardType.STUDENT)).id();
+        UUID euroCard = cardService.issue(clientId, new IssueCardRequestDto(CardType.STUDENT, Currency.EUR)).id();
 
         PaymentResponseDto payment = paymentService
                 .payBills(clientId, newKey(), other(euroCard, "euro-strom", null, null)).getFirst();

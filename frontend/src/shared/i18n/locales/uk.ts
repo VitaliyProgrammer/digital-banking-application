@@ -238,7 +238,6 @@ export const uk = {
     empty: 'Карток поки немає. Випустіть першу — це безкоштовно.',
     flipHint: 'Натисніть на картку, щоб побачити номер і CVV',
     info: {
-      account: 'Рахунок',
       validThru: 'Дійсна до',
       pin: 'PIN',
       pinSet: 'встановлено',
@@ -275,7 +274,7 @@ export const uk = {
       title: 'Нова картка',
       type: 'Тип картки',
       currency: 'Валюта картки',
-      newAccount: 'Рахунку в {{currency}} ще немає. Банк відкриє його разом із карткою.',
+      newAccount: 'Кожна картка має свій номер, свій IBAN і свої гроші.',
       held: 'Така картка в {{currency}} у вас уже є',
       submit: 'Випустити картку',
       issued: 'Картку випущено',
@@ -306,6 +305,7 @@ export const uk = {
       subtitle: 'Одразу й без комісії',
       direction: 'Що зробити',
       directions: { deposits: 'Поповнити', withdrawals: 'Зняти' },
+      account: { deposits: 'Звідки', withdrawals: 'Куди' },
       available: { deposits: 'На вашому рахунку', withdrawals: 'У скарбничці' },
       amount: 'Сума',
       quick: 'Швидка сума',
@@ -350,6 +350,7 @@ export const uk = {
     title: 'Новий обмін',
     to: 'Що купуєте',
     currencies: { UAH: 'Гривня', USD: 'Долар', EUR: 'Євро' },
+    toAccount: 'Куди зарахувати',
     amount: 'Скільки віддаєте',
     submit: 'Дізнатися суму',
     quote: {

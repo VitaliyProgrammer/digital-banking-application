@@ -9,8 +9,11 @@ import java.util.UUID;
 
 public interface CreditLineService {
 
-    /** Called in the transaction that approves an application: the limit appears on the client's UNIVERSAL card. */
-    void open(UUID ownerId, BigDecimal creditLimit);
+    /**
+     * Called in the transaction that approves an application: the limit appears on the account
+     * of the client's UNIVERSAL card.
+     */
+    void open(UUID ownerId, UUID accountId, BigDecimal creditLimit);
 
     /** The credit line as of today in Kyiv. */
     CreditLineResponseDto getCreditLine(UUID ownerId);

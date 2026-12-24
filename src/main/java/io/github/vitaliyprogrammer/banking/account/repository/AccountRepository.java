@@ -23,12 +23,18 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
 
     Optional<Account> findByIdAndOwnerId(UUID id, UUID ownerId);
 
-    Optional<Account> findByOwnerIdAndTypeAndCurrency(UUID ownerId, AccountType type, Currency currency);
-
     /** The client's credit line: at most one account per client has a limit (a partial unique index). */
     Optional<Account> findByOwnerIdAndCreditLimitIsNotNull(UUID ownerId);
 
     List<Account> findAllByCreditLimitIsNotNullAndStatus(AccountStatus status);
+
+    /**
+     * One owner opens accounts one at a time: a second request waits until the first commits, then sees its account.
+     * The lock belongs to the transaction and is released with it.
+     */
+    @Query(value = "SELECT count(*) FROM (SELECT pg_advisory_xact_lock(hashtextextended(CAST(:ownerId AS text), 0))) taken",
+            nativeQuery = true)
+    long lockAccountsOf(UUID ownerId);
 
     boolean existsByOwnerIdAndCurrencyAndType(UUID ownerId, Currency currency, AccountType type);
 

@@ -48,7 +48,7 @@ export function TransferDone({ result: { payment, source, recipient }, onAnother
       {completed && <ReceiptActions paymentId={payment.id} />}
       <PaymentOutcomeButtons>
         <Button onClick={onAnother}>{t('transfers.done.another')}</Button>
-        <ButtonLink variant="soft" to={`/accounts?currency=${payment.currency}`}>
+        <ButtonLink variant="soft" to={`/accounts?account=${source.accountId}`}>
           {t('transfers.done.toAccount')}
         </ButtonLink>
       </PaymentOutcomeButtons>

@@ -17,13 +17,13 @@ import styles from './IssueCardForm.module.css';
 const ISSUABLE: readonly IssuableCardType[] = ['UNIVERSAL', 'PAYROLL', 'STUDENT', 'VIRTUAL'];
 
 interface IssueCardFormProps {
-  /** The client's everyday account in each currency, if it is open. */
-  accounts: Record<Currency, Account | undefined>;
+  /** They know the currency of every card. */
+  accounts: Account[];
   cards: Card[];
   onIssued: (card: Card) => void;
 }
 
-/** Any type in any currency: the bank serves clients of different countries. One open card of a type per account. */
+/** Any type in any currency: the bank serves clients of different countries. One open card of a type in each currency, each with an account of its own. */
 export function IssueCardForm({ accounts, cards, onIssued }: IssueCardFormProps) {
   const { t } = useTranslation();
   const requestErrorText = useRequestErrorText();
@@ -31,9 +31,9 @@ export function IssueCardForm({ accounts, cards, onIssued }: IssueCardFormProps)
   const [wanted, setWanted] = useState<IssuableCardType>('UNIVERSAL');
   const [currency, setCurrency] = useState<Currency>('UAH');
 
-  const account = accounts[currency];
+  const currencyOf = (card: Card) => accounts.find(({ id }) => id === card.accountId)?.currency;
   const isHeld = (option: IssuableCardType) =>
-    cards.some((card) => card.type === option && card.accountId === account?.id && card.status !== 'CLOSED');
+    cards.some((card) => card.type === option && currencyOf(card) === currency && card.status !== 'CLOSED');
   const type = isHeld(wanted) ? ISSUABLE.find((option) => !isHeld(option)) : wanted;
 
   return (
@@ -46,7 +46,7 @@ export function IssueCardForm({ accounts, cards, onIssued }: IssueCardFormProps)
         onSubmit={(event) => {
           event.preventDefault();
           if (type) {
-            issueCard.mutate({ type, currency, account }, { onSuccess: onIssued });
+            issueCard.mutate({ type, currency }, { onSuccess: onIssued });
           }
         }}
       >
@@ -60,7 +60,7 @@ export function IssueCardForm({ accounts, cards, onIssued }: IssueCardFormProps)
             value={currency}
             onChange={setCurrency}
           />
-          {!account && <p className={styles.hint}>{t('cards.issue.newAccount', { currency })}</p>}
+          <p className={styles.hint}>{t('cards.issue.newAccount')}</p>
         </fieldset>
 
         <fieldset className={styles.group}>

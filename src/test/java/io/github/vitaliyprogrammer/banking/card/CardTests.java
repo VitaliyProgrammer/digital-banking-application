@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.card;
 
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -93,7 +94,7 @@ class CardTests {
     }
 
     private static Card newCard() {
-        return Card.issue(UUID.randomUUID(), UUID.randomUUID(), CardType.UNIVERSAL,
+        return Card.issue(UUID.randomUUID(), UUID.randomUUID(), Currency.UAH, CardType.UNIVERSAL,
                 "encrypted", "lookup-hash", "1234", EXPIRES_ON, Instant.parse("2026-11-06T10:00:00Z"));
     }
 }

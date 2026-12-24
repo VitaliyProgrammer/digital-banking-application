@@ -23,7 +23,7 @@ export function RecentOperations() {
         <PanelTitle>{t('home.operations.title')}</PanelTitle>
         <Link
           className={styles.all}
-          to={account?.type === 'CLIENT' ? `/accounts?currency=${account.currency}` : '/accounts'}
+          to={account?.type === 'CLIENT' ? `/accounts?account=${account.id}` : '/accounts'}
         >
           {t('home.operations.all')}
         </Link>

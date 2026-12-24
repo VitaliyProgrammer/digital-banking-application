@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
-import { ACCOUNTS, SAVINGS } from '@/test/homeFixtures';
+import { ACCOUNTS, CARDS, PAYROLL_ACCOUNT, PAYROLL_CARD, SAVINGS } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
 
 const [JAR] = SAVINGS;
@@ -14,6 +14,9 @@ function bankAnswer(url: string) {
   }
   if (url === '/notifications/unread-count') {
     return json({ unread: 0 });
+  }
+  if (url === '/cards') {
+    return json([...CARDS, PAYROLL_CARD]);
   }
   if (url === '/savings/rates') {
     return json({ UAH: 12, USD: 2, EUR: 1.5 });
@@ -96,6 +99,31 @@ describe('SavingsPage', () => {
 
     expect(await screen.findByText(/^18\s400,57\s₴ уже на рахунку$/)).toBeInTheDocument();
     expect(sent).toEqual({ accountId: 'acc-uah', amount: 18400.57 });
+  });
+
+  it('takes the money from the card the client chooses', async () => {
+    let sent: unknown;
+    mockFetch(
+      ({ url }) => (url === '/accounts' ? json([...ACCOUNTS, PAYROLL_ACCOUNT]) : undefined),
+      ({ url }) => bankAnswer(url),
+      ({ url }) => (url === '/savings' ? json(SAVINGS) : undefined),
+      ({ url, body }) => {
+        if (url !== '/savings/jar-1/deposits') {
+          return undefined;
+        }
+        sent = body;
+        return json({ id: 'p1', status: 'COMPLETED', currency: 'UAH', amount: 500 }, 201);
+      },
+    );
+    renderApp('/savings', { loggedIn: true });
+
+    await userEvent.selectOptions(await screen.findByLabelText('Звідки'), 'acc-payroll');
+    expect(screen.getByText(/^9\s100,00\s₴$/)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Сума'), '500');
+    await userEvent.click(screen.getByRole('button', { name: 'Покласти у скарбничку' }));
+
+    expect(await screen.findByText(/уже у скарбничці/)).toBeInTheDocument();
+    expect(sent).toEqual({ accountId: 'acc-payroll', amount: 500 });
   });
 
   it('puts the refusal of the bank under the amount when there is not enough money', async () => {

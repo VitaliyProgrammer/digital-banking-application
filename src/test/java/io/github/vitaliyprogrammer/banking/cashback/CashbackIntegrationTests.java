@@ -65,7 +65,7 @@ class CashbackIntegrationTests extends IntegrationTest {
         account = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.topUp(clientId, UUID.randomUUID().toString(),
                 new TopUpRequestDto(account, new BigDecimal("50000.00")));
-        card = cardService.issue(clientId, new IssueCardRequestDto(account, CardType.VIRTUAL)).id();
+        card = cardService.issue(clientId, new IssueCardRequestDto(CardType.VIRTUAL, Currency.UAH)).id();
     }
 
     @Test

@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import {
-  ACCOUNT_CURRENCIES,
-  clientAccountsByCurrency,
-  isCurrency,
-} from '@/features/accounts/model/clientAccounts';
+import { ACCOUNT_CURRENCIES, isCurrency } from '@/features/accounts/model/clientAccounts';
 import { useAccounts } from '@/features/accounts/model/queries';
 import { Statement } from '@/features/accounts/ui/Statement';
+import { useCards } from '@/features/cards/model/queries';
+import { accountSources } from '@/features/payments/model/accountSources';
 import type { Currency } from '@/shared/lib/money';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
@@ -24,6 +22,7 @@ export function SavingsPage() {
   const { t } = useTranslation();
   const jars = useSavingsJars();
   const accounts = useAccounts();
+  const cards = useCards();
   const [searchParams, setSearchParams] = useSearchParams();
 
   if (jars.isError || accounts.isError) {
@@ -34,7 +33,7 @@ export function SavingsPage() {
     );
   }
 
-  if (!jars.data || !accounts.data) {
+  if (!jars.data || !accounts.data || cards.isPending) {
     return <BrandLoader area="section" />;
   }
 
@@ -71,7 +70,13 @@ export function SavingsPage() {
       tiles={tiles}
       statement={<Statement key={jar.id} account={jar} emptyText={t('savings.statementEmpty')} />}
     >
-      <JarTransferForm key={jar.id} jar={jar} account={clientAccountsByCurrency(accounts.data)[selected]} />
+      <JarTransferForm
+        key={jar.id}
+        jar={jar}
+        accounts={accountSources(accounts.data, cards.data ?? [], t).filter(
+          ({ currency }) => currency === selected,
+        )}
+      />
       <JarInterest jar={jar} />
     </StatementLayout>
   );

@@ -40,7 +40,7 @@ export interface StatementEntry {
 export const accountsApi = {
   list: () => request<Account[]>('/accounts'),
 
-  /** One account per currency: the bank refuses a second one. */
+  /** Only the first account in a currency: further ones come with cards. */
   open: (currency: Currency) => request<Account>('/accounts', { method: 'POST', body: { currency } }),
 
   /** Newest first, page 0 is the latest operations. */

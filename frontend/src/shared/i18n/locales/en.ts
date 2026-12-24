@@ -240,7 +240,6 @@ export const en: Messages = {
     empty: 'No cards yet. Issue the first one — it is free.',
     flipHint: 'Click the card to see its number and CVV',
     info: {
-      account: 'Account',
       validThru: 'Valid thru',
       pin: 'PIN',
       pinSet: 'set',
@@ -277,7 +276,7 @@ export const en: Messages = {
       title: 'New card',
       type: 'Card type',
       currency: 'Card currency',
-      newAccount: 'You have no {{currency}} account yet. The bank will open it together with the card.',
+      newAccount: 'Every card has its own number, its own IBAN and its own money.',
       held: 'You already have this card in {{currency}}',
       submit: 'Issue the card',
       issued: 'The card is issued',
@@ -309,6 +308,7 @@ export const en: Messages = {
       subtitle: 'Instantly and free of charge',
       direction: 'What to do',
       directions: { deposits: 'Put in', withdrawals: 'Take out' },
+      account: { deposits: 'From', withdrawals: 'To' },
       available: { deposits: 'On your account', withdrawals: 'In the jar' },
       amount: 'Amount',
       quick: 'Quick amount',
@@ -353,6 +353,7 @@ export const en: Messages = {
     title: 'New exchange',
     to: 'What you buy',
     currencies: { UAH: 'Hryvnia', USD: 'Dollar', EUR: 'Euro' },
+    toAccount: 'Credit to',
     amount: 'How much you give',
     submit: 'See the price',
     quote: {

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { clientAccountsByCurrency } from '@/features/accounts/model/clientAccounts';
 import { useAccounts } from '@/features/accounts/model/queries';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
@@ -65,11 +64,7 @@ export function CardsPage() {
         {list.length > 0 && (
           <CardList cards={list} accounts={accounts.data} selectedId={card?.id} onSelect={select} />
         )}
-        <IssueCardForm
-          accounts={clientAccountsByCurrency(accounts.data)}
-          cards={list}
-          onIssued={(issued) => select(issued.id)}
-        />
+        <IssueCardForm accounts={accounts.data} cards={list} onIssued={(issued) => select(issued.id)} />
       </div>
     </div>
   );

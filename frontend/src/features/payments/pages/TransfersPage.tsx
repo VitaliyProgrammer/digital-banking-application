@@ -1,15 +1,13 @@
-import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import type { Account } from '@/features/accounts/api/accountsApi';
-import { ACCOUNT_CURRENCIES, clientAccountsByCurrency } from '@/features/accounts/model/clientAccounts';
+import { everydayAccounts } from '@/features/accounts/model/clientAccounts';
 import { useAccounts } from '@/features/accounts/model/queries';
 import { useCards } from '@/features/cards/model/queries';
-import { shortIban } from '@/shared/lib/iban';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
+import { accountSources } from '../model/accountSources';
 import { cardSources } from '../model/cardSources';
 import type { TransferKind } from '../model/transfers';
 import { OwnRequisites } from '../ui/OwnRequisites';
@@ -20,18 +18,6 @@ import styles from './PaymentPages.module.css';
 
 const KIND_PARAM = 'to';
 const CARD_PARAM = 'card';
-
-/** A transfer by IBAN leaves an everyday account: savings and the business account have their own sections. */
-function accountSources(accounts: Account[], t: TFunction): TransferSource[] {
-  return accounts.map((account) => ({
-    id: account.id,
-    name: t(`accounts.names.${account.currency}`),
-    number: shortIban(account.number),
-    currency: account.currency,
-    balance: account.balance,
-    spendable: account.balance,
-  }));
-}
 
 /**
  * Money to another client: by IBAN or to a card. The kind of transfer is in the address
@@ -57,14 +43,9 @@ export function TransfersPage() {
   }
 
   const kind: TransferKind = searchParams.get(KIND_PARAM) === 'card' ? 'card' : 'iban';
-  const byCurrency = clientAccountsByCurrency(accounts.data);
-  const everydayAccounts = ACCOUNT_CURRENCIES.flatMap((currency) => byCurrency[currency] ?? []);
   const sources =
     kind === 'iban'
-      ? accountSources(
-          everydayAccounts.filter((account) => account.status === 'ACTIVE'),
-          t,
-        )
+      ? accountSources(accounts.data, cards.data, t)
       : cardSources(cards.data, accounts.data, t);
   const wanted = sources.find((source) => source.id === searchParams.get(CARD_PARAM));
 
@@ -102,7 +83,7 @@ export function TransfersPage() {
       </Panel>
 
       <div className={styles.column}>
-        <OwnRequisites accounts={everydayAccounts} />
+        <OwnRequisites accounts={everydayAccounts(accounts.data)} cards={cards.data} />
       </div>
     </div>
   );

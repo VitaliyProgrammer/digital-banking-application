@@ -105,7 +105,7 @@ export function BillsDone({ result, providers, source, onAnother }: BillsDonePro
         <Button onClick={() => onAnother(refused)}>
           {t(refused.length > 0 ? 'payments.bills.done.retry' : 'payments.bills.done.another')}
         </Button>
-        <ButtonLink variant="soft" to={`/accounts?currency=${source.currency}`}>
+        <ButtonLink variant="soft" to={`/accounts?account=${source.accountId}`}>
           {t('transfers.done.toAccount')}
         </ButtonLink>
       </PaymentOutcomeButtons>

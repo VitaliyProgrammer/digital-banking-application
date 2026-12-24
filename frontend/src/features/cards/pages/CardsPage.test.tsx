@@ -17,7 +17,6 @@ const VIRTUAL = {
 
 /** A fake bank that keeps the cards it is told about, so a change shows on the page like it would for real. */
 function mockCardsBank(initialCards: unknown[], initialAccounts: unknown[] = ACCOUNTS) {
-  let accounts = [...initialAccounts];
   let cards = [...initialCards] as (typeof UNIVERSAL)[];
   const requests: { url: string; method: string; body: unknown }[] = [];
 
@@ -25,12 +24,7 @@ function mockCardsBank(initialCards: unknown[], initialAccounts: unknown[] = ACC
     requests.push({ url, method, body });
     if (url === '/users/me') return json(TEST_USER);
     if (url === '/notifications/unread-count') return json({ unread: 0 });
-    if (url === '/accounts' && method === 'POST') {
-      const opened = { ...ACCOUNTS[0], id: 'acc-new', currency: (body as { currency: string }).currency };
-      accounts = [...accounts, opened];
-      return json(opened, 201);
-    }
-    if (url === '/accounts') return json(accounts);
+    if (url === '/accounts') return json(initialAccounts);
     if (url === '/cards' && method === 'GET') return json(cards);
     if (url === '/cards' && method === 'POST') {
       const issued = { ...VIRTUAL, id: 'card-new', maskedNumber: '**** **** **** 5521' };
@@ -161,7 +155,7 @@ describe('CardsPage', () => {
     expect(screen.getByText('VIRTUAL · USD')).toBeInTheDocument();
   });
 
-  it('issues a new card on the chosen account and opens it', async () => {
+  it('issues a new card in the chosen currency and opens it', async () => {
     const bank = mockCardsBank([UNIVERSAL]);
     renderApp('/cards', { loggedIn: true });
 
@@ -171,28 +165,24 @@ describe('CardsPage', () => {
 
     expect(await screen.findByRole('button', { name: /•• 5521/, pressed: true })).toBeInTheDocument();
     expect(bank.requests.find(({ url, method }) => url === '/cards' && method === 'POST')?.body).toEqual({
-      accountId: 'acc-usd',
       type: 'STUDENT',
+      currency: 'USD',
     });
   });
 
-  it('gives a new client the universal card and opens the account it needs', async () => {
+  it('gives a new client the universal card; its account comes from the bank', async () => {
     const bank = mockCardsBank([], []);
     renderApp('/cards', { loggedIn: true });
 
     await userEvent.click(await screen.findByRole('radio', { name: 'EUR' }));
     expect(screen.getByRole('radio', { name: /Універсальна картка/ })).toBeChecked();
-    expect(screen.getByText(/Рахунку в EUR ще немає/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Випустити картку' }));
 
     expect(await screen.findByRole('button', { name: /•• 5521/, pressed: true })).toBeInTheDocument();
     const posts = bank.requests.filter(({ method }) => method === 'POST');
-    expect(posts.map(({ url, body }) => [url, body])).toEqual(
-      expect.arrayContaining([
-        ['/accounts', { currency: 'EUR' }],
-        ['/cards', { accountId: 'acc-new', type: 'UNIVERSAL' }],
-      ]),
-    );
+    expect(posts.map(({ url, body }) => [url, body])).toEqual([
+      ['/cards', { type: 'UNIVERSAL', currency: 'EUR' }],
+    ]);
   });
 
   it('does not offer a card the client already has in that currency, but offers it in another', async () => {

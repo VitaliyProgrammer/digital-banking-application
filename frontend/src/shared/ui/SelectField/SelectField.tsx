@@ -6,8 +6,8 @@ import styles from './SelectField.module.css';
 interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
   options: { value: string; label: string }[];
-  /** Shown until something is chosen; its value is "". */
-  placeholder: string;
+  /** Shown until something is chosen; its value is "". Without it something is always chosen. */
+  placeholder?: string;
   error?: string;
   ref?: Ref<HTMLSelectElement>;
 }
@@ -31,7 +31,7 @@ export function SelectField({ label, options, placeholder, error, ref, ...select
           aria-describedby={error ? messageId : undefined}
           {...selectProps}
         >
-          <option value="">{placeholder}</option>
+          {placeholder && <option value="">{placeholder}</option>}
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

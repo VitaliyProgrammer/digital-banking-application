@@ -143,7 +143,7 @@ class AuditIntegrationTests extends IntegrationTest {
         jdbcTemplate.update("UPDATE accounts SET created_at = now() - interval '60 days' WHERE id = ?", account);
         paymentService.topUp(clientId, UUID.randomUUID().toString(),
                 new TopUpRequestDto(account, new BigDecimal("60000.00")));
-        cardService.issue(clientId, new IssueCardRequestDto(account, CardType.UNIVERSAL));
+        cardService.issue(clientId, new IssueCardRequestDto(CardType.UNIVERSAL, Currency.UAH));
         return creditApplicationService.apply(clientId,
                 new CreditApplicationRequestDto(new BigDecimal("12000.00"))).id();
     }

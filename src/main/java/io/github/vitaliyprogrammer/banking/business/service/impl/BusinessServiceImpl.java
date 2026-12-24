@@ -3,6 +3,7 @@ package io.github.vitaliyprogrammer.banking.business.service.impl;
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountReferenceDto;
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountResponseDto;
 import io.github.vitaliyprogrammer.banking.account.entity.status.AccountType;
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.business.configuration.BusinessProperties;
 import io.github.vitaliyprogrammer.banking.business.dto.request.OpenBusinessRequestDto;
@@ -78,7 +79,7 @@ public class BusinessServiceImpl implements BusinessService {
 
         AccountResponseDto businessAccount = accountService.openBusinessAccount(ownerId);
         AccountResponseDto taxReserve = accountService.openTaxReserveAccount(ownerId);
-        cardService.issue(ownerId, new IssueCardRequestDto(businessAccount.id(), CardType.BUSINESS));
+        cardService.issue(ownerId, new IssueCardRequestDto(CardType.BUSINESS, Currency.UAH));
 
         Business business;
         try {

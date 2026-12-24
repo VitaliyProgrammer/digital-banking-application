@@ -76,12 +76,12 @@ class CreditLineIntegrationTests extends IntegrationTest {
     void clientAndRecipient() {
         clientId = createUser();
         currentAccount = establishedAccount(clientId);
-        universalCard = cardService.issue(clientId, new IssueCardRequestDto(currentAccount, CardType.UNIVERSAL)).id();
+        universalCard = cardService.issue(clientId, new IssueCardRequestDto(CardType.UNIVERSAL, Currency.UAH)).id();
 
         UUID recipientId = createUser();
         UUID recipientAccount = accountService.open(recipientId, new OpenAccountRequestDto(Currency.UAH)).id();
         UUID recipientCard = cardService.issue(recipientId,
-                new IssueCardRequestDto(recipientAccount, CardType.PAYROLL)).id();
+                new IssueCardRequestDto(CardType.PAYROLL, Currency.UAH)).id();
         recipientCardNumber = cardService.getCardDetails(recipientId, recipientCard).number();
         recipientIban = accountService.getAccount(recipientId, recipientAccount).number();
     }

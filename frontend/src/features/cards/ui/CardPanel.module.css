@@ -129,11 +129,19 @@
   }
 }
 
-/* The account's name, and its IBAN on its own line under it. */
+/* The whole IBAN in two halves, and the button to copy it by its label. */
+.ibanLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .account {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* A half of the IBAN fits the column in one line. */
+  letter-spacing: -0.03em;
 }
 
 /* On the red question the final answer is solid red, so it reads as the button it is. */

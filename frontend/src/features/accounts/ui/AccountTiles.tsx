@@ -1,32 +1,37 @@
 import { useTranslation } from 'react-i18next';
+import type { Card } from '@/features/cards/api/cardsApi';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { useRequestErrorText } from '@/shared/lib/forms';
 import { shortIban } from '@/shared/lib/iban';
-import { formatMoney, type Currency } from '@/shared/lib/money';
-import { CurrencyTiles, type CurrencyTile } from '@/shared/ui/CurrencyTiles/CurrencyTiles';
+import { formatMoney } from '@/shared/lib/money';
+import {
+  CurrencyTiles,
+  type CurrencyTile,
+  type CurrencyTileContent,
+} from '@/shared/ui/CurrencyTiles/CurrencyTiles';
 import { Iban } from '@/shared/ui/Iban/Iban';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import type { Account } from '../api/accountsApi';
+import { ACCOUNT_CURRENCIES, accountName } from '../model/clientAccounts';
 import { useOpenAccount } from '../model/queries';
 import styles from './AccountTiles.module.css';
 
 interface AccountTilesProps {
-  accounts: Record<Currency, Account | undefined>;
-  selected: Currency;
-  onSelect: (currency: Currency) => void;
+  /** The everyday accounts. */
+  accounts: Account[];
+  cards: Card[];
+  selected: string | undefined;
+  onSelect: (accountId: string) => void;
 }
 
-/** One tile per currency: an opened account to choose, or an offer to open one. */
-export function AccountTiles({ accounts, selected, onSelect }: AccountTilesProps) {
+/** Every account to choose, known by its card, and an offer to open one in a currency the client does not have. */
+export function AccountTiles({ accounts, cards, selected, onSelect }: AccountTilesProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const requestErrorText = useRequestErrorText();
   const openAccount = useOpenAccount();
 
-  const tile = (account: Account | undefined): CurrencyTile | undefined => {
-    if (!account) {
-      return undefined;
-    }
+  const content = (account: Account): CurrencyTileContent => {
     const creditLimit = account.creditLimit ?? 0;
     return {
       balance: account.balance,
@@ -53,8 +58,17 @@ export function AccountTiles({ accounts, selected, onSelect }: AccountTilesProps
   return (
     <CurrencyTiles
       aria-label={t('accounts.list')}
-      names={{ UAH: t('accounts.names.UAH'), USD: t('accounts.names.USD'), EUR: t('accounts.names.EUR') }}
-      tiles={{ UAH: tile(accounts.UAH), USD: tile(accounts.USD), EUR: tile(accounts.EUR) }}
+      tiles={ACCOUNT_CURRENCIES.flatMap((currency): CurrencyTile[] => {
+        const opened = accounts.filter((account) => account.currency === currency);
+        return opened.length > 0
+          ? opened.map((account) => ({
+              id: account.id,
+              currency,
+              name: accountName(account, cards, t),
+              content: content(account),
+            }))
+          : [{ id: currency, currency, name: t(`accounts.names.${currency}`), content: undefined }];
+      })}
       selected={selected}
       onSelect={onSelect}
       offer={{
@@ -62,7 +76,7 @@ export function AccountTiles({ accounts, selected, onSelect }: AccountTilesProps
         action: t('accounts.open'),
         pending: openAccount.isPending ? openAccount.variables : undefined,
         error: openAccount.isError ? requestErrorText(openAccount.error) : undefined,
-        onOpen: (currency) => openAccount.mutate(currency, { onSuccess: () => onSelect(currency) }),
+        onOpen: (currency) => openAccount.mutate(currency, { onSuccess: ({ id }) => onSelect(id) }),
       }}
     />
   );

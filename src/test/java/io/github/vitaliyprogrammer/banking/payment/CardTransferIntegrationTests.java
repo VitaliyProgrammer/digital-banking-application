@@ -8,6 +8,7 @@ import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountReques
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
+import io.github.vitaliyprogrammer.banking.card.dto.response.CardResponseDto;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import io.github.vitaliyprogrammer.banking.card.exception.CardNotUsableException;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
@@ -35,36 +36,43 @@ class CardTransferIntegrationTests extends IntegrationTest {
     @Test
     void feeDependsOnSenderCardTypeAndBlockedCardsCannotPay() {
         UUID senderId = createUser();
-        UUID senderAccount = accountService.open(senderId, new OpenAccountRequestDto(Currency.UAH)).id();
-        paymentService.topUp(senderId, newKey(), new TopUpRequestDto(senderAccount, new BigDecimal("5000.00")));
-        UUID studentCard = cardService.issue(senderId, new IssueCardRequestDto(senderAccount, CardType.STUDENT)).id();
-        UUID virtualCard = cardService.issue(senderId, new IssueCardRequestDto(senderAccount, CardType.VIRTUAL)).id();
-        UUID universalCard = cardService.issue(senderId, new IssueCardRequestDto(senderAccount, CardType.UNIVERSAL)).id();
+        CardResponseDto student = cardWithMoney(senderId, CardType.STUDENT);
+        CardResponseDto virtual = cardWithMoney(senderId, CardType.VIRTUAL);
+        CardResponseDto universal = cardWithMoney(senderId, CardType.UNIVERSAL);
 
         UUID recipientId = createUser();
         UUID recipientAccount = accountService.open(recipientId, new OpenAccountRequestDto(Currency.UAH)).id();
         UUID recipientCard = cardService.issue(recipientId,
-                new IssueCardRequestDto(recipientAccount, CardType.PAYROLL)).id();
+                new IssueCardRequestDto(CardType.PAYROLL, Currency.UAH)).id();
         String recipientNumber = cardService.getCardDetails(recipientId, recipientCard).number();
 
         PaymentResponseDto fromStudent = paymentService.cardTransfer(senderId, newKey(),
-                new CardTransferRequestDto(studentCard, recipientNumber, new BigDecimal("1000.00"), null));
+                new CardTransferRequestDto(student.id(), recipientNumber, new BigDecimal("1000.00"), null));
         PaymentResponseDto fromVirtual = paymentService.cardTransfer(senderId, newKey(),
-                new CardTransferRequestDto(virtualCard, recipientNumber, new BigDecimal("1000.00"), null));
+                new CardTransferRequestDto(virtual.id(), recipientNumber, new BigDecimal("1000.00"), null));
         PaymentResponseDto fromUniversal = paymentService.cardTransfer(senderId, newKey(),
-                new CardTransferRequestDto(universalCard, recipientNumber, new BigDecimal("1000.00"), null));
+                new CardTransferRequestDto(universal.id(), recipientNumber, new BigDecimal("1000.00"), null));
 
         assertThat(fromStudent.fee()).isEqualByComparingTo("0.00");     // STUDENT: free
         assertThat(fromVirtual.fee()).isEqualByComparingTo("10.00");    // VIRTUAL: 1% of 1000.00
         assertThat(fromUniversal.fee()).isEqualByComparingTo("5.00");   // UNIVERSAL: 0.5% of 1000.00
-        assertThat(balanceOf(senderAccount)).isEqualByComparingTo("1985.00");  // 5000 - 3 × 1000 - 10 - 5
+        // Each card pays with its own money only.
+        assertThat(balanceOf(student.accountId())).isEqualByComparingTo("1000.00");
+        assertThat(balanceOf(virtual.accountId())).isEqualByComparingTo("990.00");
+        assertThat(balanceOf(universal.accountId())).isEqualByComparingTo("995.00");
         assertThat(balanceOf(recipientAccount)).isEqualByComparingTo("3000.00");
 
-        cardService.block(senderId, virtualCard);
+        cardService.block(senderId, virtual.id());
 
         assertThatThrownBy(() -> paymentService.cardTransfer(senderId, newKey(),
-                new CardTransferRequestDto(virtualCard, recipientNumber, new BigDecimal("1.00"), null)))
+                new CardTransferRequestDto(virtual.id(), recipientNumber, new BigDecimal("1.00"), null)))
                 .isInstanceOf(CardNotUsableException.class);
+    }
+
+    private CardResponseDto cardWithMoney(UUID ownerId, CardType type) {
+        CardResponseDto card = cardService.issue(ownerId, new IssueCardRequestDto(type, Currency.UAH));
+        paymentService.topUp(ownerId, newKey(), new TopUpRequestDto(card.accountId(), new BigDecimal("2000.00")));
+        return card;
     }
 
     private static String newKey() {

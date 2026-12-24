@@ -4,12 +4,14 @@ import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountReques
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountReferenceDto;
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountResponseDto;
 import io.github.vitaliyprogrammer.banking.account.dto.response.StatementEntryResponseDto;
+import io.github.vitaliyprogrammer.banking.account.entity.status.AccountType;
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface AccountService {
@@ -24,8 +26,15 @@ public interface AccountService {
     /** For the business module: the sole proprietor's tax jar. */
     AccountResponseDto openTaxReserveAccount(UUID ownerId);
 
-    /** For the credit module: puts the approved limit on the client's UAH current account. */
-    AccountResponseDto grantCreditLimit(UUID ownerId, BigDecimal creditLimit);
+    /**
+     * For the card module: the account a new card lives on. A free account of that type and currency (none of
+     * {@code taken}) is used first, so money left by a closed card is not forgotten; otherwise a new current account
+     * is opened. Empty only for a business account: those are opened with the sole proprietor, not with a card.
+     */
+    Optional<AccountReferenceDto> getAccountForCard(UUID ownerId, AccountType type, Currency currency, Set<UUID> taken);
+
+    /** For the credit module: puts the approved limit on the client's UAH current account with the UNIVERSAL card. */
+    AccountResponseDto grantCreditLimit(UUID ownerId, UUID accountId, BigDecimal creditLimit);
 
     List<AccountResponseDto> getAccounts(UUID ownerId);
 

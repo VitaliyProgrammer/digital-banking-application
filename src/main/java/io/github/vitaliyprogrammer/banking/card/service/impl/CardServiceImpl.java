@@ -1,6 +1,7 @@
 package io.github.vitaliyprogrammer.banking.card.service.impl;
 
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountReferenceDto;
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.request.ChangePinRequestDto;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
@@ -11,8 +12,8 @@ import io.github.vitaliyprogrammer.banking.card.dto.response.CardResponseDto;
 import io.github.vitaliyprogrammer.banking.card.entity.Card;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardStatus;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
-import io.github.vitaliyprogrammer.banking.card.exception.CardTypeNotForAccountException;
 import io.github.vitaliyprogrammer.banking.account.entity.status.AccountType;
+import io.github.vitaliyprogrammer.banking.card.exception.BusinessAccountRequiredException;
 import io.github.vitaliyprogrammer.banking.card.exception.CardAlreadyExistsException;
 import io.github.vitaliyprogrammer.banking.card.exception.CardNotFoundException;
 import io.github.vitaliyprogrammer.banking.card.exception.CardPinLockedException;
@@ -30,7 +31,9 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -66,27 +69,44 @@ public class CardServiceImpl implements CardService {
     @Transactional
     public CardResponseDto issue(UUID ownerId, IssueCardRequestDto request) {
 
-        AccountReferenceDto account = accountService.getOwnedAccountReference(ownerId, request.accountId());
-        // A BUSINESS card belongs on a sole proprietor's account, every other card on a personal one.
-        if ((request.type() == CardType.BUSINESS) != (account.type() == AccountType.BUSINESS)) {
-            throw new CardTypeNotForAccountException(request.type());
+        if (findOpenCard(ownerId, request.type(), request.currency()).isPresent()) {
+            throw new CardAlreadyExistsException(request.type(), request.currency());
         }
+
+        // A sole proprietor's money stays apart: a BUSINESS card on the business account, the others on personal ones.
+        AccountType accountType = request.type() == CardType.BUSINESS ? AccountType.BUSINESS : AccountType.CLIENT;
+        AccountReferenceDto account = accountService
+                .getAccountForCard(ownerId, accountType, request.currency(), accountsTaken(ownerId, request.type()))
+                .orElseThrow(BusinessAccountRequiredException::new);
 
         return issue(ownerId, account, request.type());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean hasCard(UUID ownerId, UUID accountId, CardType type) {
+    public Optional<UUID> findCardAccount(UUID ownerId, CardType type, Currency currency) {
 
-        return cardRepository.existsByOwnerIdAndAccountIdAndTypeAndStatusNot(ownerId, accountId, type, CardStatus.CLOSED);
+        return findOpenCard(ownerId, type, currency).map(Card::getAccountId);
+    }
+
+    private Optional<Card> findOpenCard(UUID ownerId, CardType type, Currency currency) {
+
+        return cardRepository.findByOwnerIdAndTypeAndCurrencyAndStatusNot(ownerId, type, currency, CardStatus.CLOSED);
+    }
+
+    /**
+     * An account with an open card, or with the history of a card of another type. A new card of the same type as a
+     * closed one takes over its account: that is a reissue, and the money waits there.
+     */
+    private Set<UUID> accountsTaken(UUID ownerId, CardType type) {
+
+        return cardRepository.findAllByOwnerIdOrderByCreatedAt(ownerId).stream()
+                .filter(card -> card.getStatus() != CardStatus.CLOSED || card.getType() != type)
+                .map(Card::getAccountId)
+                .collect(Collectors.toSet());
     }
 
     private CardResponseDto issue(UUID ownerId, AccountReferenceDto account, CardType type) {
-
-        if (cardRepository.existsByAccountIdAndTypeAndStatusNot(account.id(), type, CardStatus.CLOSED)) {
-            throw new CardAlreadyExistsException(type);
-        }
 
         String cardNumber = generateUniqueCardNumber();
         LocalDate expiresOn = YearMonth.now(clock).plusYears(VALIDITY_YEARS).atEndOfMonth();
@@ -94,6 +114,7 @@ public class CardServiceImpl implements CardService {
         Card card = Card.issue(
                 ownerId,
                 account.id(),
+                account.currency(),
                 type,
                 cardCryptography.encryptCardNumber(cardNumber),
                 cardCryptography.cardNumberLookupHash(cardNumber),
@@ -104,8 +125,9 @@ public class CardServiceImpl implements CardService {
         try {
             return CardResponseDto.from(cardRepository.saveAndFlush(card));
         } catch (DataIntegrityViolationException e) {
-            // Two parallel requests for the same card type: the partial unique index lets only one in.
-            throw new CardAlreadyExistsException(type);
+            // Two parallel requests for the same card: a partial unique index lets only one in, and the account
+            // opened for the other is rolled back with it.
+            throw new CardAlreadyExistsException(type, account.currency());
         }
     }
 

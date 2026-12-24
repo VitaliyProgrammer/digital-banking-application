@@ -12,6 +12,7 @@ import io.github.vitaliyprogrammer.banking.account.dto.response.AccountResponseD
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
+import io.github.vitaliyprogrammer.banking.card.dto.response.CardResponseDto;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import io.github.vitaliyprogrammer.banking.card.exception.CardNotFoundException;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
@@ -72,7 +73,7 @@ class SpendingIntegrationTests extends IntegrationTest {
                 new SavingsTransferRequestDto(clientAccount, new BigDecimal("500.00")));
 
         wireMock.stubFor(post(urlPathEqualTo("/city-power/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
-        UUID card = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.VIRTUAL)).id();
+        UUID card = cardService.issue(clientId, new IssueCardRequestDto(CardType.VIRTUAL, Currency.UAH)).id();
         UUID electricity = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'city-power'", UUID.class);
         paymentService.payBill(clientId, newKey(),
                 new BillPaymentRequestDto(electricity, "4410012345", card, new BigDecimal("300.00")));
@@ -101,13 +102,15 @@ class SpendingIntegrationTests extends IntegrationTest {
         UUID clientId = createUser();
         UUID clientAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(clientAccount, new BigDecimal("10000.00")));
-        UUID studentCard = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.STUDENT)).id();
-        UUID virtualCard = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.VIRTUAL)).id();
+        UUID studentCard = cardService.issue(clientId, new IssueCardRequestDto(CardType.STUDENT, Currency.UAH)).id();
+        CardResponseDto virtual = cardService.issue(clientId, new IssueCardRequestDto(CardType.VIRTUAL, Currency.UAH));
+        UUID virtualCard = virtual.id();
+        paymentService.topUp(clientId, newKey(), new TopUpRequestDto(virtual.accountId(), new BigDecimal("1000.00")));
 
         UUID friendId = createUser();
         AccountResponseDto friendAccount = accountService.open(friendId, new OpenAccountRequestDto(Currency.UAH));
         UUID friendCard = cardService.issue(friendId,
-                new IssueCardRequestDto(friendAccount.id(), CardType.PAYROLL)).id();
+                new IssueCardRequestDto(CardType.PAYROLL, Currency.UAH)).id();
         String friendNumber = cardService.getCardDetails(friendId, friendCard).number();
 
         paymentService.cardTransfer(clientId, newKey(),

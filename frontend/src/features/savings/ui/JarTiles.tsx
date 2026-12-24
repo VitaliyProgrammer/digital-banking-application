@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { useRequestErrorText } from '@/shared/lib/forms';
 import { formatNumber, formatSignedMoney, type Currency } from '@/shared/lib/money';
-import { CurrencyTiles, type CurrencyTile } from '@/shared/ui/CurrencyTiles/CurrencyTiles';
+import { ACCOUNT_CURRENCIES, isCurrency } from '@/features/accounts/model/clientAccounts';
+import { CurrencyTiles, type CurrencyTileContent } from '@/shared/ui/CurrencyTiles/CurrencyTiles';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import type { SavingsJar } from '../api/savingsApi';
 import { useOpenJar, useSavingsRates } from '../model/queries';
@@ -29,7 +30,7 @@ export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
       </Pill>
     );
 
-  const tile = (jar: SavingsJar | undefined): CurrencyTile | undefined =>
+  const content = (jar: SavingsJar | undefined): CurrencyTileContent | undefined =>
     jar && {
       balance: jar.balance,
       note: t('savings.accrued', { amount: formatSignedMoney(jar.accruedInterest, jar.currency, language) }),
@@ -39,10 +40,14 @@ export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
   return (
     <CurrencyTiles
       aria-label={t('savings.list')}
-      names={{ UAH: t('savings.names.UAH'), USD: t('savings.names.USD'), EUR: t('savings.names.EUR') }}
-      tiles={{ UAH: tile(jars.UAH), USD: tile(jars.USD), EUR: tile(jars.EUR) }}
+      tiles={ACCOUNT_CURRENCIES.map((currency) => ({
+        id: currency,
+        currency,
+        name: t(`savings.names.${currency}`),
+        content: content(jars[currency]),
+      }))}
       selected={selected}
-      onSelect={onSelect}
+      onSelect={(id) => isCurrency(id) && onSelect(id)}
       offer={{
         text: t('savings.notOpened'),
         notes: { UAH: ratePill(rates?.UAH), USD: ratePill(rates?.USD), EUR: ratePill(rates?.EUR) },

@@ -21,6 +21,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,6 +47,9 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional
     public AccountResponseDto open(UUID ownerId, OpenAccountRequestDto request) {
+
+        // No unique index guards this any more (every card has an account of its own), so requests take turns.
+        accountRepository.lockAccountsOf(ownerId);
 
         return openOnce(ownerId, request.currency(), AccountType.CLIENT,
                 Account.openClientAccount(ownerId, ibanGenerator.generate(), request.currency(), clock.instant()));
@@ -77,14 +81,32 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
-    public AccountResponseDto grantCreditLimit(UUID ownerId, BigDecimal creditLimit) {
+    public Optional<AccountReferenceDto> getAccountForCard(UUID ownerId, AccountType type, Currency currency,
+                                                           Set<UUID> taken) {
+
+        accountRepository.lockAccountsOf(ownerId);
+
+        return accountRepository.findAllByOwnerIdOrderByCreatedAt(ownerId).stream()
+                .filter(account -> account.getType() == type && account.getCurrency() == currency)
+                .filter(account -> account.getStatus() == AccountStatus.ACTIVE && !taken.contains(account.getId()))
+                .findFirst()
+                .or(() -> type == AccountType.CLIENT
+                        ? Optional.of(accountRepository.saveAndFlush(Account.openClientAccount(
+                                ownerId, ibanGenerator.generate(), currency, clock.instant())))
+                        : Optional.empty())
+                .map(AccountReferenceDto::from);
+    }
+
+    @Override
+    @Transactional
+    public AccountResponseDto grantCreditLimit(UUID ownerId, UUID accountId, BigDecimal creditLimit) {
 
         if (accountRepository.findByOwnerIdAndCreditLimitIsNotNull(ownerId).isPresent()) {
             throw new CreditLineAlreadyExistsException();
         }
 
-        Account account = accountRepository.findByOwnerIdAndTypeAndCurrency(ownerId, AccountType.CLIENT, Currency.UAH)
-                .orElseThrow(() -> new AccountNotFoundException());
+        Account account = accountRepository.findByIdAndOwnerIdAndType(accountId, ownerId, AccountType.CLIENT)
+                .orElseThrow(AccountNotFoundException::new);
         account.grantCreditLimit(creditLimit);
         return AccountResponseDto.from(account);
     }
@@ -216,7 +238,10 @@ public class AccountServiceImpl implements AccountService {
                 .orElseThrow(CreditLineNotFoundException::new);
     }
 
-    /** One account of each type per currency: a current UAH account and a UAH savings jar can live side by side. */
+    /**
+     * One account of each type per currency: a current UAH account and a UAH savings jar can live side by side.
+     * More current accounts come only with cards, see {@link #getAccountForCard}.
+     */
     private AccountResponseDto openOnce(UUID ownerId, Currency currency, AccountType type, Account account) {
 
         if (accountRepository.existsByOwnerIdAndCurrencyAndType(ownerId, currency, type)) {

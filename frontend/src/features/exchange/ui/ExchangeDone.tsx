@@ -40,7 +40,7 @@ export function ExchangeDone({ result: { payment, quote, source, target }, onAno
       <ReceiptActions paymentId={payment.id} />
       <PaymentOutcomeButtons>
         <Button onClick={onAnother}>{t('exchange.done.another')}</Button>
-        <ButtonLink variant="soft" to={`/accounts?currency=${quote.toCurrency}`}>
+        <ButtonLink variant="soft" to={`/accounts?account=${target.accountId}`}>
           {t('exchange.done.toAccount')}
         </ButtonLink>
       </PaymentOutcomeButtons>

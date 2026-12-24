@@ -132,7 +132,7 @@ class OutboxIntegrationTests extends IntegrationTest {
         UUID account = accountService.open(userId, new OpenAccountRequestDto(Currency.UAH)).id();
         jdbcTemplate.update("UPDATE accounts SET created_at = now() - interval '60 days' WHERE id = ?", account);
         paymentService.topUp(userId, newKey(), new TopUpRequestDto(account, new BigDecimal("60000.00")));
-        cardService.issue(userId, new IssueCardRequestDto(account, CardType.UNIVERSAL));
+        cardService.issue(userId, new IssueCardRequestDto(CardType.UNIVERSAL, Currency.UAH));
 
         UUID application = creditApplicationService.apply(userId,
                 new CreditApplicationRequestDto(new BigDecimal("8000.00"))).id();

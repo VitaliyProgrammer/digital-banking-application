@@ -10,6 +10,8 @@ import styles from './SourcePicker.module.css';
 /** An account or a card the money can leave from, as the client recognises it. */
 export interface TransferSource {
   id: string;
+  /** The account behind it: the same as the id, unless the source is a card. */
+  accountId: string;
   /** Only for a card: it is drawn in the colours of its type. */
   cardType?: Card['type'];
   /** "Гривневий рахунок", "Універсальна картка". */
@@ -23,6 +25,8 @@ export interface TransferSource {
 }
 
 interface SourcePickerProps {
+  /** The radio group's name: needed when a form has two pickers. */
+  name?: string;
   /** "Звідки" when there is nothing more exact to say. */
   legend?: string;
   sources: TransferSource[];
@@ -30,7 +34,7 @@ interface SourcePickerProps {
   onChange: (sourceId: string) => void;
 }
 
-export function SourcePicker({ legend, sources, value, onChange }: SourcePickerProps) {
+export function SourcePicker({ name = 'source', legend, sources, value, onChange }: SourcePickerProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
 
@@ -49,7 +53,7 @@ export function SourcePicker({ legend, sources, value, onChange }: SourcePickerP
           >
             <input
               type="radio"
-              name="source"
+              name={name}
               className={styles.radio}
               checked={source.id === value}
               onChange={() => onChange(source.id)}

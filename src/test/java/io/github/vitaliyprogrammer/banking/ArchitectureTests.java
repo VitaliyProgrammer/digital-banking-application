@@ -202,7 +202,8 @@ class ArchitectureTests {
     @ArchTest
     static final ArchRule onlyTheCreditModuleGrantsCreditLimits = noClasses()
             .that().doNotBelongToAnyOf(CreditLineServiceImpl.class)
-            .should().callMethod(AccountService.class, "grantCreditLimit", UUID.class, BigDecimal.class);
+            .should().callMethod(AccountService.class, "grantCreditLimit", UUID.class, UUID.class,
+                    BigDecimal.class);
 
     /** Payments announce what happened; they never call the cashback module directly. */
     @ArchTest

@@ -21,7 +21,7 @@ public record BillPaymentRequestDto(
         String accountNumber,
 
         @NotNull
-        UUID fromAccountId,
+        UUID fromCardId,
 
         @NotNull
         @DecimalMin("1.00")

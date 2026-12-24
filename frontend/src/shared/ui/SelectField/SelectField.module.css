@@ -1,0 +1,40 @@
+/* The frame of TextField, so that both stand in one row alike. */
+.field {
+  composes: field from '../TextField/TextField.module.css';
+}
+
+.label {
+  composes: label from '../TextField/TextField.module.css';
+}
+
+.control {
+  composes: control from '../TextField/TextField.module.css';
+}
+
+.select {
+  composes: input from '../TextField/TextField.module.css';
+  padding-right: 40px;
+  appearance: none;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.select option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.invalid {
+  composes: invalid from '../TextField/TextField.module.css';
+}
+
+.chevron {
+  composes: adornment from '../TextField/TextField.module.css';
+  right: 14px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.error {
+  composes: message error from '../TextField/TextField.module.css';
+}

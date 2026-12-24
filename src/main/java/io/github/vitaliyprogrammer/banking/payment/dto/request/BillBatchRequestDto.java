@@ -28,13 +28,17 @@ public record BillBatchRequestDto(
         @Size(max = 100)
         String city,
 
-        /* Street, building and flat. */
+        /* Street and house. */
         @NotBlank
         @Size(max = 200)
         String address,
 
+        /* Missing or empty for a private house. */
+        @Size(max = 20)
+        String apartment,
+
         @NotNull
-        UUID fromAccountId,
+        UUID fromCardId,
 
         @NotEmpty
         @Size(max = 10)
@@ -72,6 +76,7 @@ public record BillBatchRequestDto(
     }
 
     public String payerAddress() {
-        return city.strip() + ", " + address.strip();
+        String house = city.strip() + ", " + address.strip();
+        return apartment == null || apartment.isBlank() ? house : house + ", кв. " + apartment.strip();
     }
 }

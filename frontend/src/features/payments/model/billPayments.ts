@@ -21,6 +21,10 @@ export function useProviders() {
   });
 }
 
+export function usePayBill() {
+  return usePaymentMutation(paymentsApi.payBill);
+}
+
 export function usePayBills() {
   return usePaymentMutation(paymentsApi.payBills);
 }

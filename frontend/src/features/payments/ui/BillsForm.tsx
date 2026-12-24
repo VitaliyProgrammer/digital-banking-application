@@ -1,19 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState, type FocusEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth/model/AuthContext';
 import { useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
-import { formatUaPhone } from '@/shared/lib/phone';
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
+import { SelectField } from '@/shared/ui/SelectField/SelectField';
 import { TextField } from '@/shared/ui/TextField/TextField';
 import type { BillBatchRequest, Payment, Provider } from '../api/paymentsApi';
 import { useBillsFeeQuote, usePayBills, type Bill } from '../model/billPayments';
 import {
   billAmountSchema,
   billsSchema,
+  HOME_SERVICES,
   type BillsFormInput,
   type BillsFormOutput,
 } from '../model/billsSchema';
@@ -28,80 +28,76 @@ export interface BillsResult {
   request: BillBatchRequest;
   /** In the order of the request's bills. */
   payments: Payment[];
+  /** What was typed, to start the next payment from. */
+  typed: BillsFormInput;
 }
 
 interface BillsFormProps {
   providers: Provider[];
+  /** The card that pays. */
   source: TransferSource;
+  initial: BillsFormInput;
   onDone: (result: BillsResult) => void;
 }
 
-/** Everything a home pays for: the payer, the address and the account once, and a sum for any of the services. */
-export function BillsForm({ providers, source, onDone }: BillsFormProps) {
+/** The bills of a home: the payer, the address and the account once, then a company and a sum for any service. */
+export function BillsForm({ providers, source, initial, onDone }: BillsFormProps) {
   const { t } = useTranslation();
-  const user = useCurrentUser();
   const fieldErrorText = useFieldErrorText();
   const requestErrorText = useRequestErrorText();
   const payBills = usePayBills();
   const [failure, setFailure] = useState<string | null>(null);
-  const schema = useMemo(() => {
-    const mobile = new Set(providers.filter(({ category }) => category === 'MOBILE').map(({ id }) => id));
-    return billsSchema((providerId) => mobile.has(providerId));
-  }, [providers]);
 
   const {
     register,
     handleSubmit,
-    setValue,
+    getValues,
     setFocus,
     control,
     formState: { errors },
   } = useForm<BillsFormInput, unknown, BillsFormOutput>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      lastName: user.lastName,
-      firstName: user.firstName,
-      city: '',
-      address: '',
-      accountNumber: '',
-      phone: '',
-      amounts: Object.fromEntries(providers.map(({ id }) => [id, ''])),
-    },
+    resolver: zodResolver(billsSchema),
+    defaultValues: initial,
   });
 
+  const services = HOME_SERVICES.map((category) => ({
+    category,
+    companies: providers.filter((provider) => provider.category === category),
+  })).filter(({ companies }) => companies.length > 0);
+
   // As text, so that the delay compares what is typed and not the identity of an object.
-  const typed = JSON.stringify(useWatch({ control, name: 'amounts' }));
+  const typed = JSON.stringify(useWatch({ control, name: 'services' }));
   const settled = useDebouncedValue(typed, FEE_QUOTE_DELAY_MS);
   const priced = useMemo(() => {
-    const amounts = JSON.parse(settled) as Record<string, string>;
-    return Object.entries(amounts).flatMap(([providerId, text]): Bill[] => {
-      const amount = billAmountSchema.safeParse(text).data;
-      return amount === undefined ? [] : [{ providerId, amount }];
+    const values = JSON.parse(settled) as BillsFormInput['services'];
+    return HOME_SERVICES.flatMap((category): Bill[] => {
+      const amount = billAmountSchema.safeParse(values[category]?.amount).data;
+      // The fee depends on the service, not on the company, so it is known before the company is chosen.
+      const providerId =
+        values[category]?.providerId || providers.find((provider) => provider.category === category)?.id;
+      return amount === undefined || !providerId ? [] : [{ providerId, amount }];
     });
-  }, [settled]);
+  }, [settled, providers]);
   const feeQuote = useBillsFeeQuote(priced);
 
-  const onSubmit = ({ amounts, accountNumber, phone, ...payer }: BillsFormOutput) => {
+  const onSubmit = ({ services: filled, accountNumber, ...payer }: BillsFormOutput) => {
     setFailure(null);
-    const bills = providers.flatMap(({ id, category }): BillBatchRequest['bills'] => {
-      const amount = amounts[id];
-      const number = category === 'MOBILE' ? phone : accountNumber;
-      return amount === undefined || number === undefined
-        ? []
-        : [{ providerId: id, accountNumber: number, amount }];
+    const bills = HOME_SERVICES.flatMap((category) => {
+      const bill = filled[category];
+      return bill ? [{ ...bill, accountNumber }] : [];
     });
 
     if (bills.length === 0) {
       setFailure(t('payments.bills.noAmounts'));
-      if (providers[0]) {
-        setFocus(`amounts.${providers[0].id}`);
+      if (services[0]) {
+        setFocus(`services.${services[0].category}.amount`);
       }
       return;
     }
 
-    const request: BillBatchRequest = { ...payer, fromAccountId: source.id, bills };
+    const request: BillBatchRequest = { ...payer, fromCardId: source.id, bills };
     payBills.mutate(request, {
-      onSuccess: (payments) => onDone({ request, payments }),
+      onSuccess: (payments) => onDone({ request, payments, typed: getValues() }),
       onError: (error) => setFailure(requestErrorText(error)),
     });
   };
@@ -110,7 +106,7 @@ export function BillsForm({ providers, source, onDone }: BillsFormProps) {
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
       <fieldset className={styles.section}>
         <legend className={styles.legend}>{t('payments.bills.payer')}</legend>
-        <div className={styles.fields}>
+        <div className={styles.pair}>
           <TextField
             label={t('auth.fields.lastName')}
             autoComplete="family-name"
@@ -123,6 +119,8 @@ export function BillsForm({ providers, source, onDone }: BillsFormProps) {
             error={fieldErrorText(errors.firstName)}
             {...register('firstName')}
           />
+        </div>
+        <div className={styles.place}>
           <TextField
             label={t('payments.bills.city')}
             placeholder={t('payments.bills.cityExample')}
@@ -131,13 +129,21 @@ export function BillsForm({ providers, source, onDone }: BillsFormProps) {
             {...register('city')}
           />
           <TextField
-            label={t('payments.bills.address')}
-            placeholder={t('payments.bills.addressExample')}
-            autoComplete="street-address"
+            label={t('payments.bills.street')}
+            placeholder={t('payments.bills.streetExample')}
+            autoComplete="address-line1"
             error={fieldErrorText(errors.address)}
             {...register('address')}
           />
+          <TextField
+            label={t('payments.bills.apartment')}
+            placeholder={t('payments.bills.apartmentExample')}
+            autoComplete="address-line2"
+            error={fieldErrorText(errors.apartment)}
+            {...register('apartment')}
+          />
         </div>
+        <p className={styles.hint}>{t('payments.bills.apartmentHint')}</p>
         <TextField
           label={t('payments.accountNumber.account')}
           placeholder={t('payments.accountNumber.placeholder.account')}
@@ -150,40 +156,39 @@ export function BillsForm({ providers, source, onDone }: BillsFormProps) {
       </fieldset>
 
       <fieldset className={styles.section}>
-        <legend className={styles.legend}>{t('payments.bills.amounts')}</legend>
-        <p className={styles.hint}>{t('payments.bills.amountsHint')}</p>
-        <div className={styles.fields}>
-          {providers.map((provider) => (
-            <div key={provider.id} className={styles.service}>
-              <CategoryIcon category={provider.category} />
-              <div className={styles.amount}>
-                <TextField
-                  label={t(`payments.categories.${provider.category}`)}
-                  hint={provider.name}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0,00"
-                  error={fieldErrorText(errors.amounts?.[provider.id])}
-                  endAdornment={<span className={styles.currency}>{source.currency}</span>}
-                  {...register(`amounts.${provider.id}`)}
-                />
-                {provider.category === 'MOBILE' && (
-                  <TextField
-                    label={t('payments.accountNumber.phone')}
-                    placeholder={t('payments.accountNumber.placeholder.phone')}
-                    inputMode="tel"
-                    autoComplete="tel"
-                    error={fieldErrorText(errors.phone)}
-                    {...register('phone', {
-                      onBlur: (event: FocusEvent<HTMLInputElement>) =>
-                        setValue('phone', formatUaPhone(event.target.value)),
-                    })}
-                  />
-                )}
-              </div>
+        <legend className={styles.legend}>{t('payments.bills.services')}</legend>
+        <p className={styles.subtitle}>{t('payments.bills.servicesHint')}</p>
+        {services.map(({ category, companies }) => (
+          <div
+            key={category}
+            className={styles.service}
+            role="group"
+            aria-label={t(`payments.categories.${category}`)}
+          >
+            <div className={styles.name}>
+              <CategoryIcon category={category} />
+              {t(`payments.categories.${category}`)}
             </div>
-          ))}
-        </div>
+            <div className={styles.bill}>
+              <SelectField
+                label={t('payments.company')}
+                placeholder={t('payments.chooseCompany')}
+                options={companies.map(({ id, name }) => ({ value: id, label: name }))}
+                error={fieldErrorText(errors.services?.[category]?.providerId)}
+                {...register(`services.${category}.providerId`)}
+              />
+              <TextField
+                label={t('payments.amount')}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0,00"
+                error={fieldErrorText(errors.services?.[category]?.amount)}
+                endAdornment={<span className={styles.currency}>{source.currency}</span>}
+                {...register(`services.${category}.amount`)}
+              />
+            </div>
+          </div>
+        ))}
       </fieldset>
 
       <FeeSummary

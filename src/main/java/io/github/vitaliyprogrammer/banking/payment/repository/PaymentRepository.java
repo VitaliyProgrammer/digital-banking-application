@@ -64,20 +64,22 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     List<SpendingRow> sumSpending(UUID userId, Instant from, Instant to);
 
     /**
-     * The same for one card, by payment type. Only payments made with the card itself carry its id: a transfer
-     * by IBAN or a bill leaves the account, and several cards may share one account.
+     * The same for one card, in the currency of its account. Only payments made with the card itself carry its id:
+     * a transfer by IBAN leaves the account, and several cards may share one account.
      */
     @Query(value = """
-            SELECT p.type AS kind, SUM(p.amount) AS amount
+            SELECT CASE WHEN p.type = 'BILL_PAYMENT' THEN pr.category ELSE p.type END AS kind,
+                   SUM(p.amount) AS amount
             FROM payments p
-                     JOIN accounts recipient ON recipient.id = p.to_account_id
+                     LEFT JOIN providers pr ON pr.id = p.provider_id
+                     LEFT JOIN accounts recipient ON recipient.id = p.to_account_id
             WHERE p.from_card_id = :cardId
               AND p.initiator_id = :userId
               AND p.status = 'COMPLETED'
               AND p.completed_at >= :from
               AND p.completed_at < :to
               AND recipient.owner_id IS DISTINCT FROM :userId
-            GROUP BY p.type
+            GROUP BY kind
             """, nativeQuery = true)
     List<SpendingRow> sumCardSpending(UUID userId, UUID cardId, Instant from, Instant to);
 }

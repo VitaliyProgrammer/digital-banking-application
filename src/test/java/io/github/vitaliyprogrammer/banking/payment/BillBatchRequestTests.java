@@ -32,8 +32,20 @@ class BillBatchRequestTests {
                 .containsExactly("bills[0].amount");
     }
 
+    @Test
+    void theFlatIsAddedToTheAddressOnlyWhenThereIsOne() {
+        assertThat(addressWith("12")).isEqualTo("Львів, вул. Зелена, 5, кв. 12");
+        assertThat(addressWith(" ")).isEqualTo("Львів, вул. Зелена, 5");
+        assertThat(addressWith(null)).isEqualTo("Львів, вул. Зелена, 5");
+    }
+
+    private String addressWith(String apartment) {
+        return new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", apartment, UUID.randomUUID(),
+                List.of(water)).payerAddress();
+    }
+
     private List<String> invalidFields(Bill... bills) {
-        return validator.validate(new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5",
+        return validator.validate(new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", "12",
                         UUID.randomUUID(), List.of(bills))).stream()
                 .map(violation -> violation.getPropertyPath().toString())
                 .toList();

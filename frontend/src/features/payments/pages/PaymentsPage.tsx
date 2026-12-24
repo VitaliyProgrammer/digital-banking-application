@@ -1,25 +1,42 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clientAccountsByCurrency } from '@/features/accounts/model/clientAccounts';
+import { useSearchParams } from 'react-router';
 import { useAccounts } from '@/features/accounts/model/queries';
+import { useCurrentUser } from '@/features/auth/model/AuthContext';
+import { primaryCard, useCards } from '@/features/cards/model/queries';
 import { CashbackPanel } from '@/features/cashback/ui/CashbackPanel';
-import { shortIban } from '@/shared/lib/iban';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
+import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
 import { useProviders } from '../model/billPayments';
-import type { TransferSource } from '../ui/SourcePicker';
+import { cardSources } from '../model/cardSources';
+import { emptyBills, nextBills } from '../model/billsDraft';
+import { SourcePicker } from '../ui/SourcePicker';
 import { BillsDone } from '../ui/BillsDone';
 import { BillsForm, type BillsResult } from '../ui/BillsForm';
+import { MobileDone } from '../ui/MobileDone';
+import { MobileForm, type MobileResult } from '../ui/MobileForm';
 import styles from './PaymentPages.module.css';
 
-/** Utilities, internet and mobile in one form. Providers are paid in hryvnia, so always from the hryvnia account. */
+const KIND_PARAM = 'kind';
+const CARD_PARAM = 'card';
+
+/**
+ * The bills of a home in one form, and mobile top-ups next to them (/payments?kind=mobile).
+ * Providers are paid in hryvnia, so only the cards of hryvnia accounts can pay.
+ */
 export function PaymentsPage() {
   const { t } = useTranslation();
   const accounts = useAccounts();
+  const cards = useCards();
   const providers = useProviders();
-  const [result, setResult] = useState<BillsResult | null>(null);
+  const user = useCurrentUser();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [draft, setDraft] = useState(() => emptyBills(user));
+  const [billsResult, setBillsResult] = useState<BillsResult | null>(null);
+  const [mobileResult, setMobileResult] = useState<MobileResult | null>(null);
 
-  if (accounts.isError || providers.isError) {
+  if (accounts.isError || cards.isError || providers.isError) {
     return (
       <Panel className={styles.message}>
         <PanelMessage>{t('payments.loadFailed')}</PanelMessage>
@@ -27,40 +44,73 @@ export function PaymentsPage() {
     );
   }
 
-  if (!accounts.data || !providers.data) {
+  if (!accounts.data || !cards.data || !providers.data) {
     return <BrandLoader area="section" />;
   }
 
-  const account = clientAccountsByCurrency(accounts.data).UAH;
-  const source: TransferSource | null =
-    account?.status === 'ACTIVE'
-      ? {
-          id: account.id,
-          name: t('accounts.names.UAH'),
-          number: shortIban(account.number),
-          currency: account.currency,
-          balance: account.balance,
-          spendable: account.balance + (account.creditLimit ?? 0),
-        }
-      : null;
+  const kind = searchParams.get(KIND_PARAM) === 'mobile' ? 'mobile' : 'bills';
+  const operators = providers.data.filter(({ category }) => category === 'MOBILE');
+  const sources = cardSources(cards.data, accounts.data, t).filter(({ currency }) => currency === 'UAH');
+  const cardOf = (cardId: string | null | undefined) => sources.find(({ id }) => id === cardId);
+  const source = cardOf(searchParams.get(CARD_PARAM)) ?? cardOf(primaryCard(cards.data)?.id) ?? sources[0];
+  const result = kind === 'bills' ? billsResult : mobileResult;
+
+  const setParam = (name: string, value: string) =>
+    setSearchParams(
+      (previous) => {
+        previous.set(name, value);
+        return previous;
+      },
+      { replace: true },
+    );
 
   return (
     <div className={styles.page}>
       <Panel className={styles.main}>
-        <PanelTitle>{t('payments.title')}</PanelTitle>
+        <div className={styles.head}>
+          <PanelTitle>{t('payments.title')}</PanelTitle>
+          <SegmentedControl
+            className={styles.kinds}
+            name="payment-kind"
+            aria-label={t('payments.kind')}
+            segments={[
+              { value: 'bills', label: t('payments.kinds.bills') },
+              { value: 'mobile', label: t('payments.kinds.mobile') },
+            ]}
+            value={kind}
+            onChange={(value) => setParam(KIND_PARAM, value)}
+          />
+        </div>
 
-        {!source && <PanelMessage>{t('payments.noAccount')}</PanelMessage>}
+        {!source && <PanelMessage>{t('payments.noCard')}</PanelMessage>}
         {source && providers.data.length === 0 && <PanelMessage>{t('payments.noProviders')}</PanelMessage>}
-        {source && providers.data.length > 0 && !result && (
-          <BillsForm providers={providers.data} source={source} onDone={setResult} />
+        {source && !result && (
+          <SourcePicker
+            legend={t('payments.card')}
+            sources={sources}
+            value={source.id}
+            onChange={(cardId) => setParam(CARD_PARAM, cardId)}
+          />
         )}
-        {source && result && (
+        {source && providers.data.length > 0 && kind === 'bills' && !billsResult && (
+          <BillsForm providers={providers.data} source={source} initial={draft} onDone={setBillsResult} />
+        )}
+        {source && kind === 'bills' && billsResult && (
           <BillsDone
-            result={result}
+            result={billsResult}
             providers={providers.data}
             source={source}
-            onAnother={() => setResult(null)}
+            onAnother={(refused) => {
+              setDraft(nextBills(billsResult.typed, refused));
+              setBillsResult(null);
+            }}
           />
+        )}
+        {source && operators.length > 0 && kind === 'mobile' && !mobileResult && (
+          <MobileForm operators={operators} source={source} onDone={setMobileResult} />
+        )}
+        {source && kind === 'mobile' && mobileResult && (
+          <MobileDone result={mobileResult} source={source} onAnother={() => setMobileResult(null)} />
         )}
       </Panel>
 

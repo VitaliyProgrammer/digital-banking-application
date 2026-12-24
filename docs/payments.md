@@ -17,7 +17,7 @@
 | 💵 Top-up | `POST /payments/top-up` | settlement → client | free |
 | ➡️ Transfer by IBAN | `POST /payments/transfers` | client → client | 0.5%, at least 5.00 ₴ |
 | 💳 Card to card | `POST /payments/card-transfers` | the sender card's account → the recipient card's account (may use the card's credit limit) | by card type: universal and payroll 0.5%, student 0%, virtual 1%, credit 2% |
-| 🧾 Bill | `POST /bill-payments` | client → hold → provider (asynchronous) | utilities and internet 0.5%, mobile 1%, at least 1.00 ₴ |
+| 🧾 Bill | `POST /bill-payments` | client (by card) → hold → provider (asynchronous) | utilities and internet 0.5%, mobile 1%, at least 1.00 ₴ |
 | 🏠 Several bills | `POST /bill-payments/batch` | the same for every bill; all of them are held together or none | the fee of every bill; one receipt for all |
 | 💱 Exchange | `POST /exchange` | client (currency A) → FX position → client (currency B) | none: the bank earns on its buy/sell spread |
 | 🫙 Savings | `POST /savings/{id}/deposits`, `…/withdrawals` | current ↔ savings of the same client | free |

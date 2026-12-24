@@ -78,11 +78,14 @@ class ReceiptIntegrationTests extends IntegrationTest {
 
     private UUID uahAccount;
 
+    private UUID card;
+
     @BeforeEach
     void clientWithMoney() {
         clientId = createUser();
         uahAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(uahAccount, new BigDecimal("10000.00")));
+        card = cardService.issue(clientId, new IssueCardRequestDto(uahAccount, CardType.STUDENT)).id();
     }
 
     @Test
@@ -137,8 +140,9 @@ class ReceiptIntegrationTests extends IntegrationTest {
         billPaymentProcessor.processPending();
 
         ReceiptFileDto receipt = receiptService.getReceipt(clientId, six.getFirst().id());
+        String lastFour = cardService.getCardReference(card).lastFour();
         assertThat(textOf(receipt, "batch-six"))
-                .contains("Коваль Олена", "Львів, вул. Зелена, 5", "Оплачено послуг: 6", "Електроенергія", "Вода", "Газ",
+                .contains("Коваль Олена", "Львів, вул. Зелена, 5", "•••• " + lastFour, "Оплачено послуг: 6", "Електроенергія", "Вода", "Газ",
                         "Опалення", "Інтернет", "Мобільний", "600,00 ₴", six.getFirst().batchId().toString());
         // Whichever bill is asked about, it is the same receipt.
         assertThat(receiptService.getReceipt(clientId, six.getLast().id()).fileName()).isEqualTo(receipt.fileName());
@@ -193,7 +197,7 @@ class ReceiptIntegrationTests extends IntegrationTest {
         UUID providerId = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = ?", UUID.class,
                 providerCode);
         return paymentService.payBill(clientId, newKey(),
-                new BillPaymentRequestDto(providerId, accountNumber, uahAccount, new BigDecimal(amount)));
+                new BillPaymentRequestDto(providerId, accountNumber, card, new BigDecimal(amount)));
     }
 
     private PaymentResponseDto cardTransfer() {
@@ -227,7 +231,7 @@ class ReceiptIntegrationTests extends IntegrationTest {
                         "4410012345", new BigDecimal("100.00")))
                 .toList();
         return paymentService.payBills(clientId, newKey(),
-                new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", uahAccount, bills));
+                new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", null, card, bills));
     }
 
     private static String textOf(ReceiptFileDto receipt, String name) throws IOException {

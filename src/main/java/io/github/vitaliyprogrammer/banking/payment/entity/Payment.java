@@ -127,7 +127,7 @@ public class Payment {
         return payment;
     }
 
-    /** Card-to-card transfers also remember which cards were used, for the statement and disputes. */
+    /** Payments made with a card remember it, for the statement and disputes. A bill has no recipient card. */
     public void attachCards(UUID fromCardId, UUID toCardId) {
 
         this.fromCardId = fromCardId;

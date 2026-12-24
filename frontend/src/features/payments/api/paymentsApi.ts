@@ -12,6 +12,8 @@ export interface Payment {
   amount: number;
   fee: number;
   description: string | null;
+  /** Why the provider refused, in its own words. */
+  failureReason?: string | null;
   createdAt: string;
 }
 
@@ -43,13 +45,23 @@ export interface Provider {
   category: ProviderCategory;
 }
 
+export interface BillPaymentRequest {
+  providerId: string;
+  /** The personal account at the provider, or a phone number for a mobile operator. */
+  accountNumber: string;
+  fromCardId: string;
+  amount: number;
+}
+
 /** Several bills of one home: the payer and the address are given once. */
 export interface BillBatchRequest {
   firstName: string;
   lastName: string;
   city: string;
   address: string;
-  fromAccountId: string;
+  /** Empty for a private house. */
+  apartment: string;
+  fromCardId: string;
   /** The number is the personal account at the provider, or a phone number for a mobile operator. */
   bills: { providerId: string; accountNumber: string; amount: number }[];
 }
@@ -115,6 +127,10 @@ export const paymentsApi = {
       body: { accountId, amount },
       headers: withKey(idempotencyKey),
     }),
+
+  /** The bank answers at once with PROCESSING; the result is asked for with `payment`. */
+  payBill: (bill: BillPaymentRequest, idempotencyKey: string) =>
+    request<Payment>('/bill-payments', { method: 'POST', body: bill, headers: withKey(idempotencyKey) }),
 
   /** The money of every bill is held together, or none is paid. The payments come in the order of the bills,
    * still PROCESSING; the results are asked for with `payment`. */

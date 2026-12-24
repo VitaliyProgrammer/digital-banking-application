@@ -41,7 +41,7 @@ public class MockProviderController {
 
         ProviderPaymentResponseDto answer = received.computeIfAbsent(request.reference(),
                 reference -> request.accountNumber().endsWith("000")
-                        ? new ProviderPaymentResponseDto("REJECTED", "Unknown personal account")
+                        ? new ProviderPaymentResponseDto("REJECTED", "Особовий рахунок не знайдено")
                         : new ProviderPaymentResponseDto("ACCEPTED", null));
 
         if (request.accountNumber().endsWith("999")) {

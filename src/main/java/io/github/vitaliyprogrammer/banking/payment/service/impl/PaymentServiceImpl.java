@@ -168,7 +168,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         String accountNumber = request.accountNumber().strip();
         String requestHash = hash(PaymentType.BILL_PAYMENT, request.providerId(), accountNumber,
-                request.fromAccountId(), request.amount());
+                request.fromCardId(), request.amount());
 
         return executeOnce(userId, idempotencyKey, requestHash,
                 () -> createBillPayment(userId, idempotencyKey, requestHash, BillOrder.of(request, accountNumber)));
@@ -184,7 +184,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         userService.requireConfirmedEmail(userId);
 
-        List<Object> parts = new ArrayList<>(List.of("BATCH", request.fromAccountId(),
+        List<Object> parts = new ArrayList<>(List.of("BATCH", request.fromCardId(),
                 request.payerName(), request.payerAddress()));
         request.bills().forEach(bill -> parts.addAll(List.of(bill.providerId(), bill.accountNumber(), bill.amount())));
         String requestHash = hash(parts.toArray());
@@ -473,7 +473,8 @@ public class PaymentServiceImpl implements PaymentService {
     private Payment createBillPayment(UUID userId, String idempotencyKey, String requestHash, BillOrder order) {
 
         Provider provider = payableProvider(order.providerId());
-        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, order.fromAccountId());
+        CardReferenceDto card = usableOwnCard(userId, order.fromCardId());
+        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, card.accountId());
 
         if (from.currency() != provider.getCurrency()) {
             throw new CurrencyMismatchException();
@@ -485,6 +486,7 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = Payment.pendingBill(
                 userId, idempotencyKey, requestHash, from.id(), from.currency(), order.amount(), fee,
                 provider.getId(), order.accountNumber(), description, clock.instant());
+        payment.attachCards(card.id(), null);
         if (order.batchId() != null) {
             payment.joinBatch(order.batchId(), order.payerName(), order.payerAddress());
         }
@@ -732,7 +734,7 @@ public class PaymentServiceImpl implements PaymentService {
     private record BillOrder(
             UUID providerId,
             String accountNumber,
-            UUID fromAccountId,
+            UUID fromCardId,
             BigDecimal amount,
             UUID batchId,
             String payerName,
@@ -740,12 +742,12 @@ public class PaymentServiceImpl implements PaymentService {
     ) {
 
         static BillOrder of(BillPaymentRequestDto request, String accountNumber) {
-            return new BillOrder(request.providerId(), accountNumber, request.fromAccountId(), request.amount(),
+            return new BillOrder(request.providerId(), accountNumber, request.fromCardId(), request.amount(),
                     null, null, null);
         }
 
         static BillOrder of(UUID batchId, BillBatchRequestDto request, BillBatchRequestDto.Bill bill) {
-            return new BillOrder(bill.providerId(), bill.accountNumber(), request.fromAccountId(), bill.amount(),
+            return new BillOrder(bill.providerId(), bill.accountNumber(), request.fromCardId(), bill.amount(),
                     batchId, request.payerName(), request.payerAddress());
         }
     }

@@ -14,6 +14,7 @@ import io.github.vitaliyprogrammer.banking.cashback.repository.CashbackAccountTo
 import io.github.vitaliyprogrammer.banking.cashback.repository.CashbackAccrualRepository;
 import io.github.vitaliyprogrammer.banking.cashback.repository.CashbackPayoutRepository;
 import io.github.vitaliyprogrammer.banking.cashback.service.CashbackService;
+import io.github.vitaliyprogrammer.banking.common.time.MonthNames;
 import io.github.vitaliyprogrammer.banking.payment.event.BillPaymentCompletedEvent;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -135,7 +136,7 @@ public class CashbackServiceImpl implements CashbackService {
         AccountReferenceDto account = accountService.getAccountReference(total.getAccountId());
         UUID ledgerTransactionId = ledgerService.post(PostingRequestDto.transfer(
                 TransactionType.CASHBACK,
-                "Кешбек за " + period,
+                "Кешбек за " + MonthNames.monthAndYear(period),
                 ledgerService.getBankAccountId(AccountType.CASHBACK_EXPENSE, account.currency()),
                 account.id(),
                 total.getTotal()));

@@ -9,6 +9,10 @@ export function useSavingsJars() {
   return useQuery({ queryKey: savingsKey, queryFn: savingsApi.list });
 }
 
+export function useSavingsRates() {
+  return useQuery({ queryKey: ['savings-rates'], queryFn: savingsApi.rates, staleTime: Infinity });
+}
+
 export function useOpenJar() {
   const queryClient = useQueryClient();
   return useMutation({

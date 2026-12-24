@@ -9,6 +9,7 @@ import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.exception.AccountNotFoundException;
 import io.github.vitaliyprogrammer.banking.account.exception.InsufficientFundsException;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
+import io.github.vitaliyprogrammer.banking.common.time.MonthNames;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.SavingsTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
@@ -103,6 +104,11 @@ class SavingsIntegrationTests extends IntegrationTest {
 
         assertThat(balanceOf(jar)).isEqualByComparingTo("36512.00");
         assertThat(jarInfo().accruedInterest()).isEqualByComparingTo("0.00");
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT t.description FROM ledger_transactions t JOIN ledger_entries e ON e.transaction_id = t.id
+                WHERE e.account_id = ? AND t.type = 'INTEREST'
+                """, String.class, jar))
+                .containsExactly("Відсотки за " + MonthNames.monthAndYear(YearMonth.from(today)));
     }
 
     @Test

@@ -15,6 +15,9 @@ function bankAnswer(url: string) {
   if (url === '/notifications/unread-count') {
     return json({ unread: 0 });
   }
+  if (url === '/savings/rates') {
+    return json({ UAH: 12, USD: 2, EUR: 1.5 });
+  }
   if (url === '/accounts') {
     return json(ACCOUNTS);
   }
@@ -34,6 +37,9 @@ describe('SavingsPage', () => {
     expect(jar).toHaveTextContent('12% річних');
     expect(jar).toHaveTextContent(/\+96,79\s₴ нараховано/);
     expect(screen.getAllByText('Ще не відкрито')).toHaveLength(2);
+    // The rates of the jars that are not opened yet.
+    expect(await screen.findByText('2% річних')).toBeInTheDocument();
+    expect(screen.getByText('1,5% річних')).toBeInTheDocument();
   });
 
   it('puts money in once even when the answer is lost, and shows the new balance', async () => {

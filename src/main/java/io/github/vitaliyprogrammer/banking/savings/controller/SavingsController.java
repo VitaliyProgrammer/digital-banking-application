@@ -1,6 +1,7 @@
 package io.github.vitaliyprogrammer.banking.savings.controller;
 
 import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountRequestDto;
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.common.configuration.OpenApiConfiguration;
 import io.github.vitaliyprogrammer.banking.common.security.CurrentUserId;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.SavingsTransferRequestDto;
@@ -15,7 +16,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -58,6 +61,15 @@ public class SavingsController {
     public List<SavingsResponseDto> getSavings(@CurrentUserId UUID userId) {
 
         return savingsService.getSavings(userId);
+    }
+
+    @GetMapping("/rates")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Get the savings rates",
+            description = "Annual interest in percent by currency, to see before opening a jar")
+    public Map<Currency, BigDecimal> getRates() {
+
+        return savingsService.getRates();
     }
 
     @PostMapping("/{savingsId}/deposits")

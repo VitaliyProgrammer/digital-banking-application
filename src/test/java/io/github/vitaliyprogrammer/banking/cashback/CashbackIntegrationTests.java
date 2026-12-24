@@ -11,6 +11,7 @@ import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.cashback.dto.response.CashbackResponseDto;
 import io.github.vitaliyprogrammer.banking.cashback.service.CashbackService;
+import io.github.vitaliyprogrammer.banking.common.time.MonthNames;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
@@ -96,6 +97,11 @@ class CashbackIntegrationTests extends IntegrationTest {
 
         assertThat(balanceOf(account)).isEqualByComparingTo(before.add(new BigDecimal("12.00")));   // 3% of 400
         assertThat(cashbackService.getCashback(clientId, thisMonth).paidOut()).isTrue();
+        assertThat(jdbcTemplate.queryForList("""
+                SELECT t.description FROM ledger_transactions t JOIN ledger_entries e ON e.transaction_id = t.id
+                WHERE e.account_id = ? AND t.type = 'CASHBACK'
+                """, String.class, account))
+                .containsExactly("Кешбек за " + MonthNames.monthAndYear(thisMonth));
     }
 
     private void payBill(String providerCode, String accountNumber, String amount) {

@@ -43,7 +43,7 @@
 
   /* The scrollbar of the page and of every list */
   --scrollbar-thumb: #a9cdb2;
-  --scrollbar-thumb-hover: #45b06b;
+  --scrollbar-thumb-hover: #5bb67b;
 
   /* The client's avatar in the header */
   --avatar-background: linear-gradient(135deg, #a3e635, #16a34a);
@@ -247,7 +247,7 @@
   --pill-utilities-text: #fde68a;
 
   --scrollbar-thumb: #35594a;
-  --scrollbar-thumb-hover: #43b36f;
+  --scrollbar-thumb-hover: #409f67;
 
   --logo-name: #4ade80;
   --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
@@ -303,7 +303,7 @@
   --spending-empty: #f3dfcd;
   --progress-fill: #f98a2b;
   --scrollbar-thumb: #f0c39c;
-  --scrollbar-thumb-hover: #ec863a;
+  --scrollbar-thumb-hover: #ed9350;
 
   --shadow-panel: 0 20px 40px -28px rgba(124, 60, 20, 0.4), 0 0 0 1px var(--color-border-panel);
   --shadow-popover: 0 24px 40px -16px rgba(124, 60, 20, 0.45), 0 0 0 1px var(--color-border-control);
@@ -352,7 +352,7 @@
   --spending-empty: #e0daf6;
   --progress-fill: #8b62ea;
   --scrollbar-thumb: #c3b6ee;
-  --scrollbar-thumb-hover: #936de4;
+  --scrollbar-thumb-hover: #9e7de6;
 
   --shadow-panel: 0 20px 40px -28px rgba(70, 45, 130, 0.4), 0 0 0 1px var(--color-border-panel);
   --shadow-popover: 0 24px 40px -16px rgba(70, 45, 130, 0.45), 0 0 0 1px var(--color-border-control);
@@ -401,7 +401,7 @@
   --spending-empty: #e6dccb;
   --progress-fill: #b48642;
   --scrollbar-thumb: #c6b38f;
-  --scrollbar-thumb-hover: #a4814b;
+  --scrollbar-thumb-hover: #ab8c5a;
 
   --shadow-panel: 0 20px 40px -28px rgba(70, 50, 20, 0.4), 0 0 0 1px var(--color-border-panel);
   --shadow-popover: 0 24px 40px -16px rgba(70, 50, 20, 0.45), 0 0 0 1px var(--color-border-control);
@@ -450,7 +450,7 @@
   --spending-empty: #dde4c8;
   --progress-fill: #8ea43a;
   --scrollbar-thumb: #bcc894;
-  --scrollbar-thumb-hover: #8b9d4c;
+  --scrollbar-thumb-hover: #96a65c;
 
   --shadow-panel: 0 20px 40px -28px rgba(58, 68, 24, 0.4), 0 0 0 1px var(--color-border-panel);
   --shadow-popover: 0 24px 40px -16px rgba(58, 68, 24, 0.45), 0 0 0 1px var(--color-border-control);

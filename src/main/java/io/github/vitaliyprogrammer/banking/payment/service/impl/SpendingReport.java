@@ -5,6 +5,7 @@ import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingCategory
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto.CategoryTotal;
 import io.github.vitaliyprogrammer.banking.payment.exception.InvalidPeriodException;
+import io.github.vitaliyprogrammer.banking.payment.repository.SpendingRow;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -44,11 +45,11 @@ final class SpendingReport {
         return day.plusDays(1).atStartOfDay(KYIV).toInstant();
     }
 
-    /** @param sumsByKind a payment type (TRANSFER, SAVINGS_DEPOSIT) or, for a bill, its provider's category (GAS) */
-    static SpendingResponseDto build(LocalDate from, LocalDate to, Map<String, BigDecimal> sumsByKind) {
+    /** @param rows sums by payment type (TRANSFER, SAVINGS_DEPOSIT) or, for bills, by the provider's category (GAS) */
+    static SpendingResponseDto build(LocalDate from, LocalDate to, Currency currency, List<SpendingRow> rows) {
 
         Map<SpendingCategory, BigDecimal> totals = new EnumMap<>(SpendingCategory.class);
-        sumsByKind.forEach((kind, amount) -> totals.merge(categoryOf(kind), amount, BigDecimal::add));
+        rows.forEach(row -> totals.merge(categoryOf(row.getKind()), row.getAmount(), BigDecimal::add));
 
         List<CategoryTotal> categories = totals.entrySet().stream()
                 .map(entry -> new CategoryTotal(entry.getKey(), money(entry.getValue())))
@@ -57,7 +58,7 @@ final class SpendingReport {
 
         BigDecimal total = money(totals.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add));
 
-        return new SpendingResponseDto(from, to, Currency.UAH, total, categories);
+        return new SpendingResponseDto(from, to, currency, total, categories);
     }
 
     private static SpendingCategory categoryOf(String kind) {

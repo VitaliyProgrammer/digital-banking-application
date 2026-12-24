@@ -62,4 +62,7 @@ public interface PaymentService {
 
     /** Where the client's money went between two days, both included, in Kyiv time. */
     SpendingResponseDto getSpending(UUID userId, LocalDate from, LocalDate to);
+
+    /** The same for one of the client's cards: only what was paid with the card itself. */
+    SpendingResponseDto getCardSpending(UUID userId, UUID cardId, LocalDate from, LocalDate to);
 }

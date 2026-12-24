@@ -43,7 +43,6 @@ import io.github.vitaliyprogrammer.banking.payment.exception.ProviderNotFoundExc
 import io.github.vitaliyprogrammer.banking.payment.exception.RecipientNotFoundException;
 import io.github.vitaliyprogrammer.banking.payment.exception.SameAccountTransferException;
 import io.github.vitaliyprogrammer.banking.payment.repository.PaymentRepository;
-import io.github.vitaliyprogrammer.banking.payment.repository.SpendingRow;
 import io.github.vitaliyprogrammer.banking.payment.repository.ProviderRepository;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.fee.FeeCalculator;
@@ -56,13 +55,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.Map;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -253,11 +250,22 @@ public class PaymentServiceImpl implements PaymentService {
 
         SpendingReport.checkPeriod(from, to);
 
-        Map<String, BigDecimal> sumsByKind = paymentRepository
-                .sumSpending(userId, SpendingReport.startOf(from), SpendingReport.endOf(to)).stream()
-                .collect(Collectors.toMap(SpendingRow::getKind, SpendingRow::getAmount));
+        return SpendingReport.build(from, to, Currency.UAH,
+                paymentRepository.sumSpending(userId, SpendingReport.startOf(from), SpendingReport.endOf(to)));
+    }
 
-        return SpendingReport.build(from, to, sumsByKind);
+    @Override
+    @Transactional(readOnly = true)
+    public SpendingResponseDto getCardSpending(UUID userId, UUID cardId, LocalDate from, LocalDate to) {
+
+        SpendingReport.checkPeriod(from, to);
+
+        // A blocked or closed card may still be looked at: its past payments have not gone anywhere.
+        CardReferenceDto card = cardService.getOwnedCardReference(userId, cardId);
+        Currency currency = accountService.getAccountReference(card.accountId()).currency();
+
+        return SpendingReport.build(from, to, currency, paymentRepository.sumCardSpending(
+                userId, cardId, SpendingReport.startOf(from), SpendingReport.endOf(to)));
     }
 
     /**

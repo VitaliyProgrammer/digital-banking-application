@@ -15,4 +15,7 @@ export interface SavingsJar {
 
 export const savingsApi = {
   list: () => request<SavingsJar[]>('/savings'),
+
+  /** One jar per currency: the bank refuses a second one. */
+  open: (currency: Currency) => request<SavingsJar>('/savings', { method: 'POST', body: { currency } }),
 };

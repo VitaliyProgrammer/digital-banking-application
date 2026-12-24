@@ -13,6 +13,7 @@ import { ExchangePage } from '@/features/exchange/pages/ExchangePage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { PaymentsPage } from '@/features/payments/pages/PaymentsPage';
 import { TransfersPage } from '@/features/payments/pages/TransfersPage';
+import { SavingsPage } from '@/features/savings/pages/SavingsPage';
 import { SectionPlaceholder } from '@/pages/SectionPlaceholder';
 import { AppLayout } from './layout/AppLayout';
 import { NAVIGATION } from './layout/navigation';
@@ -26,6 +27,7 @@ const SCREENS: Partial<Record<string, ReactNode>> = {
   '/transfers': <TransfersPage />,
   '/payments': <PaymentsPage />,
   '/exchange': <ExchangePage />,
+  '/savings': <SavingsPage />,
 };
 
 const sections: RouteObject[] = NAVIGATION.map((item) => {

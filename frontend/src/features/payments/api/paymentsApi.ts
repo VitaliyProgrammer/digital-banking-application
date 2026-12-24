@@ -51,6 +51,17 @@ export interface BillPaymentRequest {
   amount: number;
 }
 
+/** Into a jar or out of it; the names are the bank's paths. */
+export type SavingsDirection = 'deposits' | 'withdrawals';
+
+export interface SavingsTransferRequest {
+  savingsId: string;
+  direction: SavingsDirection;
+  /** The client's account in the currency of the jar. */
+  accountId: string;
+  amount: number;
+}
+
 /** What a payment will cost, priced by the same tariff the payment itself is charged by. */
 export interface FeeQuote {
   currency: Currency;
@@ -91,6 +102,16 @@ export const paymentsApi = {
   /** Accepts a price given by exchangeApi.quote: the amounts are the ones in the quote. */
   exchange: (quoteId: string, idempotencyKey: string) =>
     request<Payment>('/exchange', { method: 'POST', body: { quoteId }, headers: withKey(idempotencyKey) }),
+
+  savingsTransfer: (
+    { savingsId, direction, accountId, amount }: SavingsTransferRequest,
+    idempotencyKey: string,
+  ) =>
+    request<Payment>(`/savings/${savingsId}/${direction}`, {
+      method: 'POST',
+      body: { accountId, amount },
+      headers: withKey(idempotencyKey),
+    }),
 
   /** The bank answers at once with PROCESSING; the result is asked for with `payment`. */
   payBill: (bill: BillPaymentRequest, idempotencyKey: string) =>

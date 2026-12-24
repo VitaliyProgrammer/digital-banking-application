@@ -4,6 +4,7 @@ import { TopUpForm } from '@/features/payments/ui/TopUpForm';
 import type { Currency } from '@/shared/lib/money';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
+import { StatementLayout } from '@/shared/ui/StatementLayout/StatementLayout';
 import { ACCOUNT_CURRENCIES, clientAccountsByCurrency, isCurrency } from '../model/clientAccounts';
 import { useAccounts } from '../model/queries';
 import { AccountDetails } from '../ui/AccountDetails';
@@ -46,21 +47,16 @@ export function AccountsPage() {
     setSearchParams({ [CURRENCY_PARAM]: currency }, { replace: true });
   };
 
-  return (
-    <div className={styles.page}>
-      <AccountTiles accounts={byCurrency} selected={selected} onSelect={select} />
+  const tiles = <AccountTiles accounts={byCurrency} selected={selected} onSelect={select} />;
 
-      {account && (
-        <div className={styles.bottom}>
-          <div className={styles.statement}>
-            <Statement key={account.id} account={account} />
-          </div>
-          <div className={styles.column}>
-            <TopUpForm key={account.id} account={account} />
-            <AccountDetails account={account} />
-          </div>
-        </div>
-      )}
-    </div>
+  if (!account) {
+    return tiles;
+  }
+
+  return (
+    <StatementLayout tiles={tiles} statement={<Statement key={account.id} account={account} />}>
+      <TopUpForm key={account.id} account={account} />
+      <AccountDetails account={account} />
+    </StatementLayout>
   );
 }

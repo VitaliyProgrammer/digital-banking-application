@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import type { Account } from '@/features/accounts/api/accountsApi';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { applyFieldErrors, useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
-import { formatMoney, formatNumber } from '@/shared/lib/money';
+import { formatMoney } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
+import { QuickAmounts } from '@/shared/ui/QuickAmounts/QuickAmounts';
 import { TextField } from '@/shared/ui/TextField/TextField';
 import { topUpSchema, type TopUpFormInput, type TopUpFormOutput } from '../model/topUpSchema';
 import { useTopUp } from '../model/useTopUp';
@@ -86,21 +87,14 @@ export function TopUpForm({ account }: { account: Account }) {
           {...register('amount', { onChange: () => setOutcome(null) })}
         />
 
-        <div className={styles.quick} role="group" aria-label={t('accounts.topUp.quick')}>
-          {QUICK_AMOUNTS.map((amount) => (
-            <button
-              key={amount}
-              type="button"
-              className={styles.chip}
-              onClick={() => {
-                setOutcome(null);
-                setValue('amount', String(amount), { shouldValidate: true });
-              }}
-            >
-              {formatNumber(amount, language)}
-            </button>
-          ))}
-        </div>
+        <QuickAmounts
+          aria-label={t('accounts.topUp.quick')}
+          amounts={QUICK_AMOUNTS}
+          onPick={(amount) => {
+            setOutcome(null);
+            setValue('amount', String(amount), { shouldValidate: true });
+          }}
+        />
 
         <Button type="submit" fullWidth loading={topUp.isPending}>
           {t('accounts.topUp.submit')}

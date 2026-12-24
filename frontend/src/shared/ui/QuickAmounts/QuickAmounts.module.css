@@ -1,0 +1,24 @@
+.quick {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+  font: 700 16px var(--font-sans);
+  color: var(--color-ghost-text);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.chip:hover {
+  background: var(--color-ghost-hover);
+  color: var(--color-text);
+}

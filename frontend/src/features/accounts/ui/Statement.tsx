@@ -19,8 +19,15 @@ function yesterdayOf(day: CalendarDay): CalendarDay {
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 }
 
+interface StatementProps {
+  /** An account or a savings jar: both have a statement in the bank. */
+  account: Pick<Account, 'id' | 'currency'>;
+  /** What to say while there are no operations yet. */
+  emptyText?: string;
+}
+
 /** The whole history of an account, by Kyiv days, newest first. */
-export function Statement({ account }: { account: Account }) {
+export function Statement({ account, emptyText }: StatementProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const today = kyivToday(useNow());
@@ -51,7 +58,7 @@ export function Statement({ account }: { account: Account }) {
 
       {statement.data?.length === 0 && (
         <div className={styles.message}>
-          <PanelMessage>{t('accounts.statement.empty')}</PanelMessage>
+          <PanelMessage>{emptyText ?? t('accounts.statement.empty')}</PanelMessage>
         </div>
       )}
 

@@ -28,20 +28,6 @@
   color: var(--color-text-muted);
 }
 
-.progress {
-  height: 12px;
-  margin-top: 14px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-segment);
-}
-
-.progressFill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--progress-fill);
-}
-
 .pills {
   margin-top: 14px;
   display: flex;

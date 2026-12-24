@@ -1,0 +1,32 @@
+.panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rates {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.rate dd {
+  margin: 0;
+}
+
+.note {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}

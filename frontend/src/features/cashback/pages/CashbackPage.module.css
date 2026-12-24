@@ -1,0 +1,29 @@
+/* The columns of the accounts page: the month and its payments take two of three, the rates the last one. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  transition: opacity 0.15s;
+}
+
+/* Another month is on its way: the previous one is still shown, but faded. */
+.stale {
+  opacity: 0.55;
+}
+
+.message {
+  padding: 24px;
+}
+
+@media (max-width: 1200px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

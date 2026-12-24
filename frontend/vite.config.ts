@@ -12,6 +12,7 @@ const API_PREFIXES = [
   '/cards',
   '/payments',
   '/bill-payments',
+  '/receipts',
   '/exchange',
   '/exchange-rates',
   '/savings',

@@ -14,6 +14,7 @@ import io.github.vitaliyprogrammer.banking.business.service.BusinessService;
 import io.github.vitaliyprogrammer.banking.card.dto.response.CardReferenceDto;
 import io.github.vitaliyprogrammer.banking.card.exception.CardNotUsableException;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
+import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
 import io.github.vitaliyprogrammer.banking.exchange.dto.response.ExchangeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.exchange.exception.ExchangeQuoteAlreadyUsedException;
 import io.github.vitaliyprogrammer.banking.exchange.exception.ExchangeQuoteExpiredException;
@@ -59,14 +60,19 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -292,6 +298,21 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentRepository.findAllByBatchIdAndInitiatorIdOrderByCreatedAtAscIdAsc(batchId, userId).stream()
                 .map(PaymentResponseDto::from)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponseDto<List<PaymentResponseDto>> getReceiptGroups(UUID userId, Set<PaymentType> types,
+                                                                      int page, int size) {
+
+        Page<UUID> groups = paymentRepository.findReceiptGroups(userId, types, PageRequest.of(page, size));
+        Map<UUID, List<PaymentResponseDto>> payments = paymentRepository
+                .findCompletedOfGroups(userId, groups.getContent()).stream()
+                .map(PaymentResponseDto::from)
+                .collect(Collectors.groupingBy(payment ->
+                        payment.batchId() != null ? payment.batchId() : payment.id()));
+
+        return PageResponseDto.from(groups, payments::get);
     }
 
     @Override

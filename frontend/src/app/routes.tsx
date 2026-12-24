@@ -14,6 +14,7 @@ import { ExchangePage } from '@/features/exchange/pages/ExchangePage';
 import { HomePage } from '@/features/home/pages/HomePage';
 import { PaymentsPage } from '@/features/payments/pages/PaymentsPage';
 import { TransfersPage } from '@/features/payments/pages/TransfersPage';
+import { ReceiptsPage } from '@/features/receipts/pages/ReceiptsPage';
 import { SavingsPage } from '@/features/savings/pages/SavingsPage';
 import { SectionPlaceholder } from '@/pages/SectionPlaceholder';
 import { AppLayout } from './layout/AppLayout';
@@ -27,6 +28,7 @@ const SCREENS: Partial<Record<string, ReactNode>> = {
   '/cards': <CardsPage />,
   '/transfers': <TransfersPage />,
   '/payments': <PaymentsPage />,
+  '/receipts': <ReceiptsPage />,
   '/exchange': <ExchangePage />,
   '/savings': <SavingsPage />,
   '/cashback': <CashbackPage />,

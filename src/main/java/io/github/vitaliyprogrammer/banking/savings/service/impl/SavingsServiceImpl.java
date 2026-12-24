@@ -5,9 +5,11 @@ import io.github.vitaliyprogrammer.banking.account.dto.request.PostingRequestDto
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountReferenceDto;
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountResponseDto;
 import io.github.vitaliyprogrammer.banking.account.entity.status.AccountType;
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.entity.status.TransactionType;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.account.service.LedgerService;
+import io.github.vitaliyprogrammer.banking.common.time.MonthNames;
 import io.github.vitaliyprogrammer.banking.savings.configuration.SavingsProperties;
 import io.github.vitaliyprogrammer.banking.savings.dto.response.SavingsResponseDto;
 import io.github.vitaliyprogrammer.banking.savings.repository.InterestAccrualRepository;
@@ -21,6 +23,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -103,6 +106,12 @@ public class SavingsServiceImpl implements SavingsService {
         return accrued;
     }
 
+    @Override
+    public Map<Currency, BigDecimal> getRates() {
+
+        return properties.annualRates();
+    }
+
     /** One short transaction per account, so a problem with one jar does not stop everyone else's payout. */
     @Override
     public int payInterest(YearMonth period) {
@@ -136,7 +145,7 @@ public class SavingsServiceImpl implements SavingsService {
 
         UUID ledgerTransactionId = ledgerService.post(PostingRequestDto.transfer(
                 TransactionType.INTEREST,
-                "Відсотки за " + period,
+                "Відсотки за " + MonthNames.monthAndYear(period),
                 ledgerService.getBankAccountId(AccountType.INTEREST_EXPENSE, account.currency()),
                 account.id(),
                 amount));

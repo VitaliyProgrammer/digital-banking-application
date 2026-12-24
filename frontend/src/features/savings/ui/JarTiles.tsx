@@ -5,7 +5,7 @@ import { formatNumber, formatSignedMoney, type Currency } from '@/shared/lib/mon
 import { CurrencyTiles, type CurrencyTile } from '@/shared/ui/CurrencyTiles/CurrencyTiles';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import type { SavingsJar } from '../api/savingsApi';
-import { useOpenJar } from '../model/queries';
+import { useOpenJar, useSavingsRates } from '../model/queries';
 
 interface JarTilesProps {
   jars: Record<Currency, SavingsJar | undefined>;
@@ -19,16 +19,21 @@ export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
   const language = currentLanguage();
   const requestErrorText = useRequestErrorText();
   const openJar = useOpenJar();
+  // Only a hint on the tiles that are not opened: without it they still can be.
+  const rates = useSavingsRates().data;
+
+  const ratePill = (rate: number | undefined) =>
+    rate !== undefined && (
+      <Pill size="large" colors={{ background: 'var(--pill-savings)', color: 'var(--pill-savings-text)' }}>
+        {t('savings.rate', { rate: formatNumber(rate, language) })}
+      </Pill>
+    );
 
   const tile = (jar: SavingsJar | undefined): CurrencyTile | undefined =>
     jar && {
       balance: jar.balance,
       note: t('savings.accrued', { amount: formatSignedMoney(jar.accruedInterest, jar.currency, language) }),
-      footer: (
-        <Pill size="large" colors={{ background: 'var(--pill-savings)', color: 'var(--pill-savings-text)' }}>
-          {t('savings.rate', { rate: formatNumber(jar.annualRate, language) })}
-        </Pill>
-      ),
+      footer: ratePill(jar.annualRate),
     };
 
   return (
@@ -40,6 +45,7 @@ export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
       onSelect={onSelect}
       offer={{
         text: t('savings.notOpened'),
+        notes: { UAH: ratePill(rates?.UAH), USD: ratePill(rates?.USD), EUR: ratePill(rates?.EUR) },
         action: t('savings.open'),
         pending: openJar.isPending ? openJar.variables : undefined,
         error: openJar.isError ? requestErrorText(openJar.error) : undefined,

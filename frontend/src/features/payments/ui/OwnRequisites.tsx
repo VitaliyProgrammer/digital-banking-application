@@ -37,6 +37,9 @@ export function OwnRequisites({ accounts }: { accounts: Account[] }) {
                 </span>{' '}
                 <span className={styles.half}>{end}</span>
               </div>
+              {account.currency !== 'UAH' && (
+                <p className={styles.hint}>{t(`transfers.requisites.countryHint.${account.currency}`)}</p>
+              )}
             </li>
           );
         })}

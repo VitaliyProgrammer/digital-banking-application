@@ -10,4 +10,8 @@ export const CATEGORY_PILLS: Record<ProviderCategory, { background: string; colo
   WATER: UTILITIES,
   GAS: UTILITIES,
   HEATING: UTILITIES,
+  TV: UTILITIES,
+  WASTE: UTILITIES,
+  METERS: UTILITIES,
+  OTHER: UTILITIES,
 };

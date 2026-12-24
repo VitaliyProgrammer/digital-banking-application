@@ -23,8 +23,8 @@ export interface CardDetails {
   cvv: string;
 }
 
-/** The cards a client may ask for; UNIVERSAL comes with the account, BUSINESS with the business account. */
-export type IssuableCardType = Extract<CardType, 'PAYROLL' | 'STUDENT' | 'VIRTUAL'>;
+/** The cards a client may ask for, each in any currency; BUSINESS comes with the business account. */
+export type IssuableCardType = Exclude<CardType, 'BUSINESS'>;
 
 export interface IssueCardRequest {
   accountId: string;

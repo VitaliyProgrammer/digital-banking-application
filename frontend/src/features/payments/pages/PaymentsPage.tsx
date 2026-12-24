@@ -23,7 +23,7 @@ const CARD_PARAM = 'card';
 
 /**
  * The bills of a home in one form, and mobile top-ups next to them (/payments?kind=mobile).
- * Providers are paid in hryvnia, so only the cards of hryvnia accounts can pay.
+ * A company takes one currency, so a card is offered only when there is a company it can pay.
  */
 export function PaymentsPage() {
   const { t } = useTranslation();
@@ -49,10 +49,13 @@ export function PaymentsPage() {
   }
 
   const kind = searchParams.get(KIND_PARAM) === 'mobile' ? 'mobile' : 'bills';
-  const operators = providers.data.filter(({ category }) => category === 'MOBILE');
-  const sources = cardSources(cards.data, accounts.data, t).filter(({ currency }) => currency === 'UAH');
+  const payable = providers.data.filter(({ category }) => (category === 'MOBILE') === (kind === 'mobile'));
+  const sources = cardSources(cards.data, accounts.data, t).filter((card) =>
+    payable.some(({ currency }) => currency === card.currency),
+  );
   const cardOf = (cardId: string | null | undefined) => sources.find(({ id }) => id === cardId);
   const source = cardOf(searchParams.get(CARD_PARAM)) ?? cardOf(primaryCard(cards.data)?.id) ?? sources[0];
+  const companies = payable.filter(({ currency }) => currency === source?.currency);
   const result = kind === 'bills' ? billsResult : mobileResult;
 
   const setParam = (name: string, value: string) =>
@@ -82,8 +85,8 @@ export function PaymentsPage() {
           />
         </div>
 
-        {!source && <PanelMessage>{t('payments.noCard')}</PanelMessage>}
-        {source && providers.data.length === 0 && <PanelMessage>{t('payments.noProviders')}</PanelMessage>}
+        {payable.length === 0 && <PanelMessage>{t('payments.noProviders')}</PanelMessage>}
+        {payable.length > 0 && !source && <PanelMessage>{t(`payments.noCard.${kind}`)}</PanelMessage>}
         {source && !result && (
           <SourcePicker
             legend={t('payments.card')}
@@ -92,8 +95,8 @@ export function PaymentsPage() {
             onChange={(cardId) => setParam(CARD_PARAM, cardId)}
           />
         )}
-        {source && providers.data.length > 0 && kind === 'bills' && !billsResult && (
-          <BillsForm providers={providers.data} source={source} initial={draft} onDone={setBillsResult} />
+        {source && kind === 'bills' && !billsResult && (
+          <BillsForm providers={companies} source={source} initial={draft} onDone={setBillsResult} />
         )}
         {source && kind === 'bills' && billsResult && (
           <BillsDone
@@ -106,8 +109,8 @@ export function PaymentsPage() {
             }}
           />
         )}
-        {source && operators.length > 0 && kind === 'mobile' && !mobileResult && (
-          <MobileForm operators={operators} source={source} onDone={setMobileResult} />
+        {source && kind === 'mobile' && !mobileResult && (
+          <MobileForm operators={companies} source={source} onDone={setMobileResult} />
         )}
         {source && kind === 'mobile' && mobileResult && (
           <MobileDone result={mobileResult} source={source} onAnother={() => setMobileResult(null)} />

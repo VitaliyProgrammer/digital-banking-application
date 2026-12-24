@@ -29,7 +29,7 @@ export function usePayBills() {
   return usePaymentMutation(paymentsApi.payBills);
 }
 
-export type Bill = Omit<BillBatchRequest['bills'][number], 'accountNumber'>;
+export type Bill = Pick<BillBatchRequest['bills'][number], 'providerId' | 'amount'>;
 
 /** The fees of several bills added up; an empty list means there is nothing to price yet. */
 export function useBillsFeeQuote(bills: Bill[]) {
@@ -43,7 +43,12 @@ export function useBillsFeeQuote(bills: Bill[]) {
               bills.map(({ providerId, amount }) => paymentsApi.billFee(providerId, amount)),
             );
             const sum = (part: 'amount' | 'fee' | 'total') => sumMoney(quotes.map((quote) => quote[part]));
-            return { currency: 'UAH', amount: sum('amount'), fee: sum('fee'), total: sum('total') };
+            return {
+              currency: quotes[0]?.currency ?? 'UAH',
+              amount: sum('amount'),
+              fee: sum('fee'),
+              total: sum('total'),
+            };
           },
     placeholderData: keepPreviousData,
     staleTime: 60_000,

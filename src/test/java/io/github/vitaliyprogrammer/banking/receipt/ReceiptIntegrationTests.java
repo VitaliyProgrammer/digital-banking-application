@@ -133,19 +133,21 @@ class ReceiptIntegrationTests extends IntegrationTest {
     @Test
     void billsPaidTogetherShareOneReceiptWithOnlyTheServicesThatWerePaid() throws IOException {
         wireMock.stubFor(post(urlPathMatching("/.+/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
-        List<PaymentResponseDto> six = payTogether("city-power", "city-water", "gas-network", "heat-supply", "fiber-net",
-                "mobile-one");
-        assertThatThrownBy(() -> receiptService.getReceipt(clientId, six.getFirst().id()))
+        List<PaymentResponseDto> all = payTogether("city-power", "city-water", "gas-network", "heat-supply", "fiber-net",
+                "city-tv", "clean-city", "meter-service", "other-uah");
+        assertThatThrownBy(() -> receiptService.getReceipt(clientId, all.getFirst().id()))
                 .isInstanceOf(ReceiptNotAvailableException.class);
         billPaymentProcessor.processPending();
 
-        ReceiptFileDto receipt = receiptService.getReceipt(clientId, six.getFirst().id());
+        ReceiptFileDto receipt = receiptService.getReceipt(clientId, all.getFirst().id());
         String lastFour = cardService.getCardReference(card).lastFour();
-        assertThat(textOf(receipt, "batch-six"))
-                .contains("Коваль Олена", "Львів, вул. Зелена, 5", "•••• " + lastFour, "Оплачено послуг: 6", "Електроенергія", "Вода", "Газ",
-                        "Опалення", "Інтернет", "Мобільний", "600,00 ₴", six.getFirst().batchId().toString());
+        assertThat(textOf(receipt, "batch-all"))
+                .contains("Коваль Олена", "Львів, вул. Зелена, 5", "•••• " + lastFour, "Оплачено послуг: 9", "Електроенергія", "Вода", "Газ",
+                        "Опалення", "Інтернет", "Телебачення", "Вивіз сміття", "Лічильники", "Інша послуга",
+                        // Letters missing from the font must not cost the client the receipt.
+                        "Охорона будинку, Щит ??", "900,00 ₴", all.getFirst().batchId().toString());
         // Whichever bill is asked about, it is the same receipt.
-        assertThat(receiptService.getReceipt(clientId, six.getLast().id()).fileName()).isEqualTo(receipt.fileName());
+        assertThat(receiptService.getReceipt(clientId, all.getLast().id()).fileName()).isEqualTo(receipt.fileName());
 
         wireMock.stubFor(post(urlPathMatching("/city-water/payments")).willReturn(okJson("{\"status\": \"REJECTED\"}")));
         List<PaymentResponseDto> three = payTogether("city-power", "city-water", "gas-network");
@@ -228,7 +230,7 @@ class ReceiptIntegrationTests extends IntegrationTest {
         List<BillBatchRequestDto.Bill> bills = Stream.of(providerCodes)
                 .map(code -> new BillBatchRequestDto.Bill(
                         jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = ?", UUID.class, code),
-                        "4410012345", new BigDecimal("100.00")))
+                        "4410012345", new BigDecimal("100.00"), "Охорона будинку", "Щит 安全"))
                 .toList();
         return paymentService.payBills(clientId, newKey(),
                 new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", null, card, bills));

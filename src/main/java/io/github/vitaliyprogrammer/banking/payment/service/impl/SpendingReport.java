@@ -68,7 +68,7 @@ final class SpendingReport {
             case "SAVINGS_DEPOSIT" -> SpendingCategory.SAVINGS;
             case "MOBILE" -> SpendingCategory.MOBILE;
             case "INTERNET" -> SpendingCategory.INTERNET;
-            case "ELECTRICITY", "WATER", "GAS", "HEATING" -> SpendingCategory.UTILITIES;
+            case "ELECTRICITY", "WATER", "GAS", "HEATING", "TV", "WASTE", "METERS", "OTHER" -> SpendingCategory.UTILITIES;
             default -> throw new IllegalStateException("No spending category for " + kind);
         };
     }

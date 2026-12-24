@@ -18,23 +18,24 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  margin-bottom: 4px;
+  margin-bottom: 10px;
   border-radius: 50%;
+  color: var(--outcome-icon);
 }
 
 .success {
-  background: var(--color-mint);
-  color: var(--color-brand-dark);
+  background: var(--outcome-success);
+  box-shadow: var(--outcome-success-shadow), var(--outcome-relief);
 }
 
 .waiting {
-  background: var(--pill-utilities);
-  color: var(--pill-utilities-text);
+  background: var(--outcome-waiting);
+  box-shadow: var(--outcome-waiting-shadow), var(--outcome-relief);
 }
 
 .failure {
-  background: var(--color-danger-tint);
-  color: var(--color-danger);
+  background: var(--outcome-failure);
+  box-shadow: var(--outcome-failure-shadow), var(--outcome-relief);
 }
 
 .title {

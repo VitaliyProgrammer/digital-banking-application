@@ -11,6 +11,7 @@ import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSDictionary;
 import org.apache.pdfbox.cos.COSFloat;
 import org.apache.pdfbox.cos.COSName;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -404,22 +405,23 @@ public class ReceiptPdfRenderer {
 
             PDFont font = row.total() ? fonts.semibold() : fonts.regular();
             float valueWidth = CONTENT_RIGHT - CONTENT_X - LABEL_WIDTH;
+            String value = printable(row.value(), font);
 
             text(font, row.total() ? 10 : 9, row.total() ? INK : MUTED, CONTENT_X, y + 10, row.label(), 0);
 
             // An IBAN is a little too long for 10 pt; one step smaller keeps it on one line, as people expect it.
-            float size = width(font, 10, row.value(), 0) > valueWidth && width(font, 9, row.value(), 0) <= valueWidth
+            float size = width(font, 10, value, 0) > valueWidth && width(font, 9, value, 0) <= valueWidth
                     ? 9
                     : 10;
 
             float lineY = y;
-            for (String line : wrap(row.value(), font, size, valueWidth)) {
+            for (String line : wrap(value, font, size, valueWidth)) {
                 textRight(font, size, INK, CONTENT_RIGHT, lineY + 10, line);
                 lineY += 13;
             }
 
             if (row.note() != null) {
-                for (String line : wrap(row.note(), fonts.regular(), 8.5f, valueWidth)) {
+                for (String line : wrap(printable(row.note(), fonts.regular()), fonts.regular(), 8.5f, valueWidth)) {
                     textRight(fonts.regular(), 8.5f, MUTED, CONTENT_RIGHT, lineY + 9, line);
                     lineY += 11;
                 }
@@ -624,6 +626,25 @@ public class ReceiptPdfRenderer {
         private static float width(PDFont font, float size, String value, float spacing) throws IOException {
 
             return font.getStringWidth(value) / 1000 * size + spacing * value.length();
+        }
+
+        /**
+         * Rows hold what clients type: a name in Arabic or an emoji. The font has no such glyphs and PDFBox refuses
+         * the whole document, so each of them becomes "?" and the client still gets the receipt.
+         */
+        private static String printable(String value, PDFont font) throws IOException {
+
+            StringBuilder printable = new StringBuilder();
+            for (int codePoint : Normalizer.normalize(value, Normalizer.Form.NFC).codePoints().toArray()) {
+                String letter = Character.toString(codePoint);
+                try {
+                    font.encode(letter);
+                    printable.append(letter);
+                } catch (IllegalArgumentException e) {
+                    printable.append('?');
+                }
+            }
+            return printable.toString();
         }
 
         /** Greedy word wrap; a single word longer than the line is cut by characters. */

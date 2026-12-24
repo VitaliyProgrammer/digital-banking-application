@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { accountsApi, type Account } from '@/features/accounts/api/accountsApi';
+import { accountKeys } from '@/features/accounts/model/queries';
+import type { Currency } from '@/shared/lib/money';
 import {
   cardsApi,
   type Card,
   type CardAction,
   type ChangePinRequest,
-  type IssueCardRequest,
+  type IssuableCardType,
 } from '../api/cardsApi';
 
 export const cardKeys = {
@@ -49,11 +52,25 @@ function useRefreshCards() {
   return () => queryClient.invalidateQueries({ queryKey: cardKeys.all });
 }
 
+interface NewCard {
+  type: IssuableCardType;
+  currency: Currency;
+  /** The client's account in that currency, if there is one. */
+  account: Account | undefined;
+}
+
+/** A card lives on an account, so the first card in a currency opens the account too. */
 export function useIssueCard() {
+  const queryClient = useQueryClient();
   const refreshCards = useRefreshCards();
   return useMutation({
-    mutationFn: (issue: IssueCardRequest) => cardsApi.issue(issue),
-    onSuccess: refreshCards,
+    mutationFn: async ({ type, currency, account }: NewCard) => {
+      const { id } = account ?? (await accountsApi.open(currency));
+      return cardsApi.issue({ accountId: id, type });
+    },
+    // Also after a failure: the account may be open already, and the next try must use it.
+    onSettled: () =>
+      Promise.all([refreshCards(), queryClient.invalidateQueries({ queryKey: accountKeys.all })]),
   });
 }
 

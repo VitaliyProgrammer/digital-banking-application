@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Account } from '@/features/accounts/api/accountsApi';
+import { ACCOUNT_CURRENCIES } from '@/features/accounts/model/clientAccounts';
 import { cn } from '@/shared/lib/cn';
 import { useRequestErrorText } from '@/shared/lib/forms';
+import type { Currency } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
@@ -12,74 +14,84 @@ import { useIssueCard } from '../model/queries';
 import { CardPreview } from './CardPreview';
 import styles from './IssueCardForm.module.css';
 
-const ISSUABLE: readonly IssuableCardType[] = ['PAYROLL', 'STUDENT', 'VIRTUAL'];
+const ISSUABLE: readonly IssuableCardType[] = ['UNIVERSAL', 'PAYROLL', 'STUDENT', 'VIRTUAL'];
 
 interface IssueCardFormProps {
-  /** The client's everyday accounts, hryvnia first: a card is issued on one of them. */
-  accounts: Account[];
+  /** The client's everyday account in each currency, if it is open. */
+  accounts: Record<Currency, Account | undefined>;
+  cards: Card[];
   onIssued: (card: Card) => void;
 }
 
-export function IssueCardForm({ accounts, onIssued }: IssueCardFormProps) {
+/** Any type in any currency: the bank serves clients of different countries. One open card of a type per account. */
+export function IssueCardForm({ accounts, cards, onIssued }: IssueCardFormProps) {
   const { t } = useTranslation();
   const requestErrorText = useRequestErrorText();
   const issueCard = useIssueCard();
-  const [type, setType] = useState<IssuableCardType>('VIRTUAL');
-  const [accountId, setAccountId] = useState(accounts[0]?.id);
+  const [wanted, setWanted] = useState<IssuableCardType>('UNIVERSAL');
+  const [currency, setCurrency] = useState<Currency>('UAH');
 
-  if (!accountId) {
-    return null;
-  }
-
-  const currency = accounts.find((account) => account.id === accountId)?.currency ?? 'UAH';
+  const account = accounts[currency];
+  const isHeld = (option: IssuableCardType) =>
+    cards.some((card) => card.type === option && card.accountId === account?.id && card.status !== 'CLOSED');
+  const type = isHeld(wanted) ? ISSUABLE.find((option) => !isHeld(option)) : wanted;
 
   return (
     <Panel className={styles.panel}>
       <PanelTitle>{t('cards.issue.title')}</PanelTitle>
-      <CardPreview type={type} currency={currency} />
+      <CardPreview type={type ?? wanted} currency={currency} />
 
       <form
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
-          issueCard.mutate({ accountId, type }, { onSuccess: onIssued });
+          if (type) {
+            issueCard.mutate({ type, currency, account }, { onSuccess: onIssued });
+          }
         }}
       >
         {issueCard.isError && <FormAlert tone="error">{requestErrorText(issueCard.error)}</FormAlert>}
 
         <fieldset className={styles.group}>
+          <legend className={styles.legend}>{t('cards.issue.currency')}</legend>
+          <SegmentedControl
+            name="currency"
+            segments={ACCOUNT_CURRENCIES.map((option) => ({ value: option, label: option }))}
+            value={currency}
+            onChange={setCurrency}
+          />
+          {!account && <p className={styles.hint}>{t('cards.issue.newAccount', { currency })}</p>}
+        </fieldset>
+
+        <fieldset className={styles.group}>
           <legend className={styles.legend}>{t('cards.issue.type')}</legend>
           {ISSUABLE.map((option) => (
-            <label key={option} className={cn(styles.option, option === type && styles.chosen)}>
+            <label
+              key={option}
+              className={cn(styles.option, option === type && styles.chosen, isHeld(option) && styles.held)}
+            >
               <input
                 type="radio"
                 name="type"
                 className={styles.radio}
                 checked={option === type}
-                onChange={() => setType(option)}
+                disabled={isHeld(option)}
+                onChange={() => setWanted(option)}
               />
               <span className={styles.thumb} data-card-type={option} aria-hidden="true" />
               <span className={styles.optionText}>
                 <span className={styles.optionName}>{t(`cards.types.${option}`)}</span>
-                <span className={styles.optionNote}>{t(`cards.issue.descriptions.${option}`)}</span>
+                <span className={styles.optionNote}>
+                  {isHeld(option)
+                    ? t('cards.issue.held', { currency })
+                    : t(`cards.issue.descriptions.${option}`)}
+                </span>
               </span>
             </label>
           ))}
         </fieldset>
 
-        {accounts.length > 1 && (
-          <fieldset className={styles.group}>
-            <legend className={styles.legend}>{t('cards.issue.account')}</legend>
-            <SegmentedControl
-              name="account"
-              segments={accounts.map((account) => ({ value: account.id, label: account.currency }))}
-              value={accountId}
-              onChange={setAccountId}
-            />
-          </fieldset>
-        )}
-
-        <Button type="submit" fullWidth loading={issueCard.isPending}>
+        <Button type="submit" fullWidth disabled={!type} loading={issueCard.isPending}>
           {t('cards.issue.submit')}
         </Button>
       </form>

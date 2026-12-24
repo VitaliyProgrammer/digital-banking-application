@@ -9,7 +9,7 @@ public enum SpendingCategory {
     /** Top-ups of the client's own savings jars. */
     SAVINGS,
 
-    /** Electricity, water, gas and heating bills. */
+    /** Every bill of a home except the internet: electricity, water, waste, television and so on. */
     UTILITIES,
 
     MOBILE,

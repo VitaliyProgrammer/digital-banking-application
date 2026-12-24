@@ -26,6 +26,10 @@ public class BillPaymentFeePolicy implements FeePolicy {
             ProviderCategory.GAS, UTILITIES_RATE,
             ProviderCategory.HEATING, UTILITIES_RATE,
             ProviderCategory.INTERNET, UTILITIES_RATE,
+            ProviderCategory.TV, UTILITIES_RATE,
+            ProviderCategory.WASTE, UTILITIES_RATE,
+            ProviderCategory.METERS, UTILITIES_RATE,
+            ProviderCategory.OTHER, UTILITIES_RATE,
             ProviderCategory.MOBILE, new BigDecimal("0.010")));
 
     private static final Map<Currency, BigDecimal> MINIMUM_FEE = new EnumMap<>(Map.of(

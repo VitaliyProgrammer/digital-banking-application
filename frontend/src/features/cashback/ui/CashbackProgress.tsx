@@ -10,7 +10,7 @@ export function CashbackProgress({ cashback }: { cashback: Pick<Cashback, 'earne
 
   return (
     <div className={styles.progress} role="img" aria-label={t('home.cashback.progress', { percent })}>
-      <div className={styles.fill} style={{ width: `${percent}%` }} />
+      {percent > 0 && <div className={styles.fill} style={{ width: `${percent}%` }} />}
     </div>
   );
 }

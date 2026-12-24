@@ -1,3 +1,4 @@
+import type { ProviderCategory } from '@/features/cashback/api/cashbackApi';
 import { HOME_SERVICES, type BillsFormInput } from './billsSchema';
 
 const EMPTY_BILL = { providerId: '', amount: '' };
@@ -16,7 +17,11 @@ export function emptyBills(payer: { firstName: string; lastName: string }): Bill
       GAS: EMPTY_BILL,
       HEATING: EMPTY_BILL,
       INTERNET: EMPTY_BILL,
+      TV: EMPTY_BILL,
+      WASTE: EMPTY_BILL,
+      METERS: EMPTY_BILL,
     },
+    other: { serviceName: '', companyName: '', amount: '' },
   };
 }
 
@@ -24,11 +29,12 @@ export function emptyBills(payer: { firstName: string; lastName: string }): Bill
  * The next payment starts from the previous one: the payer, the address and the companies stay. The sums stay only
  * for the refused bills, so what is already paid cannot be paid again by accident.
  */
-export function nextBills(typed: BillsFormInput, refusedProviderIds: string[]): BillsFormInput {
+export function nextBills(typed: BillsFormInput, refused: ProviderCategory[]): BillsFormInput {
   const services = { ...typed.services };
   HOME_SERVICES.forEach((category) => {
     const bill = services[category];
-    services[category] = refusedProviderIds.includes(bill.providerId) ? bill : { ...bill, amount: '' };
+    services[category] = refused.includes(category) ? bill : { ...bill, amount: '' };
   });
-  return { ...typed, services };
+  const other = refused.includes('OTHER') ? typed.other : { ...typed.other, amount: '' };
+  return { ...typed, services, other };
 }

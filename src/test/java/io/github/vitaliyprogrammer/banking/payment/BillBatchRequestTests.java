@@ -15,9 +15,9 @@ class BillBatchRequestTests {
 
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
-    private final Bill water = new Bill(UUID.randomUUID(), "4410012345", new BigDecimal("120.00"));
+    private final Bill water = new Bill(UUID.randomUUID(), "4410012345", new BigDecimal("120.00"), null, null);
 
-    private final Bill gas = new Bill(UUID.randomUUID(), "4410012345", new BigDecimal("300.00"));
+    private final Bill gas = new Bill(UUID.randomUUID(), "4410012345", new BigDecimal("300.00"), null, null);
 
     @Test
     void theSameProviderTwiceIsRefused() {
@@ -28,7 +28,7 @@ class BillBatchRequestTests {
     @Test
     void atLeastOneBillWithAValidAmountIsNeeded() {
         assertThat(invalidFields()).containsExactly("bills");
-        assertThat(invalidFields(new Bill(UUID.randomUUID(), "4410012345", new BigDecimal("0.99"))))
+        assertThat(invalidFields(new Bill(UUID.randomUUID(), "4410012345", new BigDecimal("0.99"), null, null)))
                 .containsExactly("bills[0].amount");
     }
 

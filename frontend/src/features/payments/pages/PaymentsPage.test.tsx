@@ -12,13 +12,19 @@ const PROVIDERS = [
   { id: 'prov-gas', code: 'gas-network', name: 'Газмережа', category: 'GAS' },
   { id: 'prov-heat', code: 'heat-supply', name: 'Теплопостач', category: 'HEATING' },
   { id: 'prov-net', code: 'fiber-net', name: 'ОптикаНет', category: 'INTERNET' },
+  { id: 'prov-tv', code: 'city-tv', name: 'Міське телебачення', category: 'TV' },
+  { id: 'prov-waste', code: 'clean-city', name: 'Чисте місто', category: 'WASTE' },
+  { id: 'prov-meters', code: 'meter-service', name: 'Сервіс лічильників', category: 'METERS' },
+  { id: 'prov-other', code: 'other-uah', name: 'Інше підприємство', category: 'OTHER' },
   { id: 'prov-mobile', code: 'mobile-one', name: 'Мобільний Один', category: 'MOBILE' },
-];
+  { id: 'prov-power-eur', code: 'euro-strom', name: 'Euro Strom', category: 'ELECTRICITY', currency: 'EUR' },
+].map((provider) => ({ currency: 'UAH', ...provider }));
 
 const TWO_CARDS = [
   ...CARDS,
   { ...CARDS[0], id: 'card-2', type: 'VIRTUAL', maskedNumber: '**** **** **** 7311' },
   { ...CARDS[0], id: 'card-3', type: 'STUDENT', status: 'BLOCKED', maskedNumber: '**** **** **** 9000' },
+  { ...CARDS[0], id: 'card-eur', accountId: 'acc-eur', type: 'STUDENT', maskedNumber: '**** **** **** 5005' },
 ];
 
 interface SentBatch {
@@ -120,14 +126,17 @@ describe('PaymentsPage', () => {
     await fillBill('Газ', 'Газмережа', '100');
     await fillBill('Опалення', 'Теплопостач', '100');
     await fillBill('Інтернет', 'ОптикаНет', '100');
-    expect(await screen.findByText(/^505,00\s₴$/)).toBeInTheDocument();
+    await fillBill('Телебачення', 'Міське телебачення', '100');
+    await fillBill('Вивіз сміття', 'Чисте місто', '100');
+    await fillBill('Обслуговування лічильників', 'Сервіс лічильників', '100');
+    expect(await screen.findByText(/^808,00\s₴$/)).toBeInTheDocument();
     await pay();
 
     expect(await screen.findByText('Усі послуги оплачено')).toBeInTheDocument();
     expect(screen.getByText('Петренко Іван')).toBeInTheDocument();
     expect(screen.getByText('Львів, вул. Зелена, 5, кв. 12')).toBeInTheDocument();
     expect(screen.getByText(/7311/)).toBeInTheDocument();
-    expect(screen.getAllByText(/оплачено$/, { selector: 'li span' })).toHaveLength(5);
+    expect(screen.getAllByText(/оплачено$/, { selector: 'li span' })).toHaveLength(8);
     expect(bank.sent).toHaveLength(1);
     expect(bank.sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(bank.sent[0]?.body).toEqual({
@@ -137,11 +146,68 @@ describe('PaymentsPage', () => {
       address: 'вул. Зелена, 5',
       apartment: '12',
       fromCardId: 'card-2',
-      bills: ['prov-power-2', 'prov-water', 'prov-gas', 'prov-heat', 'prov-net'].map((providerId) => ({
-        providerId,
+      bills: [
+        'prov-power-2',
+        'prov-water',
+        'prov-gas',
+        'prov-heat',
+        'prov-net',
+        'prov-tv',
+        'prov-waste',
+        'prov-meters',
+      ].map((providerId) => ({ providerId, accountNumber: '4410012345', amount: 100 })),
+    });
+  });
+
+  it('pays a service missing from the list under the names the client gives', async () => {
+    const bank = mockBillsBank();
+    renderApp('/payments', { loggedIn: true });
+
+    await fillHome();
+    await userEvent.type(service('Інша послуга').getByLabelText('Сума'), '450');
+    await pay();
+    await vi.waitFor(() =>
+      expect(service('Інша послуга').getByLabelText('За що платите')).toHaveAttribute('aria-invalid', 'true'),
+    );
+    expect(service('Інша послуга').getByLabelText('Кому')).toHaveAttribute('aria-invalid', 'true');
+    expect(bank.sent).toHaveLength(0);
+
+    await userEvent.type(service('Інша послуга').getByLabelText('За що платите'), 'Охорона');
+    await userEvent.type(service('Інша послуга').getByLabelText('Кому'), 'ТОВ Щит');
+    await pay();
+
+    expect(await screen.findByText('Усі послуги оплачено')).toBeInTheDocument();
+    expect(screen.getByText('Охорона')).toBeInTheDocument();
+    expect(screen.getByText(/ТОВ Щит, 4410012345/)).toBeInTheDocument();
+    expect((bank.sent[0]?.body as SentBatch).bills).toEqual([
+      {
+        providerId: 'prov-other',
         accountNumber: '4410012345',
-        amount: 100,
-      })),
+        amount: 450,
+        serviceName: 'Охорона',
+        companyName: 'ТОВ Щит',
+      },
+    ]);
+  });
+
+  it('offers the companies of the card’s currency and keeps what is typed when the card changes', async () => {
+    const bank = mockBillsBank();
+    renderApp('/payments', { loggedIn: true });
+
+    await fillHome();
+    await fillBill('Електроенергія', 'Міське світло', '50');
+    await userEvent.click(screen.getByRole('radio', { name: /5005/ }));
+
+    expect(screen.getByLabelText('Місто')).toHaveValue('Львів');
+    expect(service('Електроенергія').getByLabelText('Підприємство')).toHaveValue('');
+    expect(service('Електроенергія').getByLabelText('Сума')).toHaveValue('50');
+    await userEvent.selectOptions(service('Електроенергія').getByLabelText('Підприємство'), 'Euro Strom');
+    await pay();
+
+    expect(await screen.findByText('Усі послуги оплачено')).toBeInTheDocument();
+    expect(bank.sent[0]?.body).toMatchObject({
+      fromCardId: 'card-eur',
+      bills: [{ providerId: 'prov-power-eur', accountNumber: '4410012345', amount: 50 }],
     });
   });
 

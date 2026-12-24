@@ -156,7 +156,7 @@ export const CASHBACK = {
   monthlyCap: 500,
   remaining: 456.7,
   paidOut: false,
-  rates: { MOBILE: 5, INTERNET: 3, ELECTRICITY: 1, WATER: 1, GAS: 1, HEATING: 1 },
+  rates: { MOBILE: 5, INTERNET: 3, ELECTRICITY: 1, WATER: 1, GAS: 1, HEATING: 1, TV: 1, WASTE: 1, METERS: 1 },
   items: [],
 };
 

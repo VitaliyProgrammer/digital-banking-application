@@ -324,6 +324,27 @@ export const en: Messages = {
       note: 'Interest is counted every day on the balance at the end of the day and comes into the jar once a month.',
     },
   },
+  cashback: {
+    earlier: 'Previous month',
+    later: 'Next month',
+    payout: 'Payout on {{date}}',
+    paid: 'Paid on {{date}}',
+    waiting: 'Not paid yet',
+    nothing: 'There was no payout',
+    remaining: '{{amount}} more can be earned this month',
+    capReached: 'The limit of this month is used up. Cashback starts again next month.',
+    loadFailed: 'The cashback could not be loaded. Refresh the page.',
+    items: {
+      title: 'What it was earned for',
+      empty: 'No cashback this month. It appears after you pay for mobile, internet or utilities.',
+      from: '{{rate}}% of {{amount}}',
+    },
+    rates: {
+      title: 'How much comes back',
+      note: 'Cashback is earned as soon as a payment is completed and comes on the 1st to the account you paid from.',
+      pay: 'Pay a bill',
+    },
+  },
   exchange: {
     title: 'New exchange',
     to: 'What you buy',

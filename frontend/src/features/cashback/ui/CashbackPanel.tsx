@@ -6,6 +6,7 @@ import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import { useCurrentCashback } from '../model/queries';
 import styles from './CashbackPanel.module.css';
+import { CashbackProgress } from './CashbackProgress';
 
 const CASHBACK_PILLS = [
   {
@@ -40,8 +41,6 @@ export function CashbackPanel() {
   }
 
   const data = cashback.data;
-  const percent =
-    data && data.monthlyCap > 0 ? Math.min(100, Math.round((data.earned / data.monthlyCap) * 100)) : 0;
 
   return (
     <Panel className={styles.panel}>
@@ -62,9 +61,7 @@ export function CashbackPanel() {
               })}
             </span>
           </p>
-          <div className={styles.progress} role="img" aria-label={t('home.cashback.progress', { percent })}>
-            <div className={styles.progressFill} style={{ width: `${percent}%` }} />
-          </div>
+          <CashbackProgress cashback={data} />
           <div className={styles.pills}>
             {CASHBACK_PILLS.map(({ key, categories, colors }) => {
               const rate = categories

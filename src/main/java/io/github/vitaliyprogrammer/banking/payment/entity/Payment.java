@@ -71,6 +71,13 @@ public class Payment {
 
     private String providerAccountNumber;
 
+    /** Set for bills paid together: they share the payer, the address and the receipt. */
+    private UUID batchId;
+
+    private String payerName;
+
+    private String payerAddress;
+
     private UUID holdTransactionId;
 
     private int attempts;
@@ -144,6 +151,13 @@ public class Payment {
         payment.providerId = providerId;
         payment.providerAccountNumber = providerAccountNumber;
         return payment;
+    }
+
+    public void joinBatch(UUID batchId, String payerName, String payerAddress) {
+
+        this.batchId = batchId;
+        this.payerName = payerName;
+        this.payerAddress = payerAddress;
     }
 
     /** {@code amount} is what leaves in the source currency; {@code creditedAmount} is what arrives in the other. */

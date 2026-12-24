@@ -7,19 +7,17 @@ import { shortIban } from '@/shared/lib/iban';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { useProviders } from '../model/billPayments';
-import { BillPaymentDone } from '../ui/BillPaymentDone';
-import { BillPaymentForm, type BillPaymentResult } from '../ui/BillPaymentForm';
-import { ProviderPicker } from '../ui/ProviderPicker';
 import type { TransferSource } from '../ui/SourcePicker';
+import { BillsDone } from '../ui/BillsDone';
+import { BillsForm, type BillsResult } from '../ui/BillsForm';
 import styles from './PaymentPages.module.css';
 
-/** Utilities, internet and mobile. Providers are paid in hryvnia, so always from the hryvnia account. */
+/** Utilities, internet and mobile in one form. Providers are paid in hryvnia, so always from the hryvnia account. */
 export function PaymentsPage() {
   const { t } = useTranslation();
   const accounts = useAccounts();
   const providers = useProviders();
-  const [providerId, setProviderId] = useState<string | null>(null);
-  const [result, setResult] = useState<BillPaymentResult | null>(null);
+  const [result, setResult] = useState<BillsResult | null>(null);
 
   if (accounts.isError || providers.isError) {
     return (
@@ -34,7 +32,6 @@ export function PaymentsPage() {
   }
 
   const account = clientAccountsByCurrency(accounts.data).UAH;
-  const provider = providers.data.find((item) => item.id === providerId) ?? providers.data[0];
   const source: TransferSource | null =
     account?.status === 'ACTIVE'
       ? {
@@ -53,15 +50,17 @@ export function PaymentsPage() {
         <PanelTitle>{t('payments.title')}</PanelTitle>
 
         {!source && <PanelMessage>{t('payments.noAccount')}</PanelMessage>}
-        {source && !provider && <PanelMessage>{t('payments.noProviders')}</PanelMessage>}
-        {source && result && (
-          <BillPaymentDone result={result} source={source} onAnother={() => setResult(null)} />
+        {source && providers.data.length === 0 && <PanelMessage>{t('payments.noProviders')}</PanelMessage>}
+        {source && providers.data.length > 0 && !result && (
+          <BillsForm providers={providers.data} source={source} onDone={setResult} />
         )}
-        {source && provider && !result && (
-          <>
-            <ProviderPicker providers={providers.data} value={provider.id} onChange={setProviderId} />
-            <BillPaymentForm key={provider.id} provider={provider} source={source} onDone={setResult} />
-          </>
+        {source && result && (
+          <BillsDone
+            result={result}
+            providers={providers.data}
+            source={source}
+            onAnother={() => setResult(null)}
+          />
         )}
       </Panel>
 

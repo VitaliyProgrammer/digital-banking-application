@@ -15,8 +15,8 @@ import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategory;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
-import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto.Row;
+import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto;
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptFileDto;
 import io.github.vitaliyprogrammer.banking.receipt.exception.ReceiptEmailFailedException;
 import io.github.vitaliyprogrammer.banking.receipt.exception.ReceiptNotAvailableException;
@@ -30,9 +30,11 @@ import java.time.Clock;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.MailException;
@@ -85,7 +87,9 @@ public class ReceiptServiceImpl implements ReceiptService {
             throw new ReceiptNotAvailableException();
         }
 
-        ReceiptDocumentDto document = describe(userService.getById(userId), payment, issueNumber(payment));
+        ReceiptDocumentDto document = payment.batchId() != null
+                ? billBatch(paymentService.getBatch(userId, payment.batchId()))
+                : describe(userService.getById(userId), payment, issueNumber(payment));
 
         return new ReceiptFileDto(document.receiptNumber() + ".pdf", receiptPdfRenderer.render(document));
     }
@@ -216,6 +220,49 @@ public class ReceiptServiceImpl implements ReceiptService {
                 debited(payment), null, operation(provider.category()), rows, payment);
     }
 
+    /**
+     * One receipt for bills paid together: only the services that were really paid. It waits until every provider
+     * has answered, otherwise the same receipt number would show two services today and three tomorrow.
+     */
+    private ReceiptDocumentDto billBatch(List<PaymentResponseDto> batch) {
+
+        if (batch.stream().anyMatch(bill -> bill.completedAt() == null)) {
+            throw new ReceiptNotAvailableException();
+        }
+
+        List<PaymentResponseDto> paid = batch.stream()
+                .filter(bill -> bill.status() == PaymentStatus.COMPLETED)
+                .toList();
+        // The number belongs to the first paid bill, so whichever of them is asked about, the number is the same.
+        PaymentResponseDto first = paid.getFirst();
+        PaymentResponseDto last = paid.stream().max(Comparator.comparing(PaymentResponseDto::completedAt)).orElseThrow();
+        BigDecimal amount = sum(paid, PaymentResponseDto::amount);
+        BigDecimal fee = sum(paid, PaymentResponseDto::fee);
+
+        List<Row> rows = new ArrayList<>();
+        rows.add(Row.of("Платник", first.payerName()));
+        rows.add(Row.of("Адреса", first.payerAddress()));
+        rows.add(Row.of("Рахунок списання", iban(accountService.getAccountReference(first.fromAccountId()).number())));
+        for (PaymentResponseDto bill : paid) {
+            ProviderResponseDto provider = paymentService.getProvider(bill.providerId());
+            rows.add(Row.of(service(provider.category()), money(bill.amount(), bill.currency()),
+                    provider.name() + ", " + bill.providerAccountNumber()));
+        }
+        rows.add(Row.of("Сума", money(amount, first.currency())));
+        rows.add(Row.of("Комісія", money(fee, first.currency())));
+        rows.add(Row.total("Разом списано", money(amount.add(fee), first.currency())));
+        rows.add(dateRow(last));
+
+        return new ReceiptDocumentDto(issueNumber(first), "Квитанція про оплату",
+                MINUS + money(amount.add(fee), first.currency()), null, "Оплачено послуг: " + paid.size(), rows,
+                "ID групи платежів", first.batchId().toString());
+    }
+
+    private static BigDecimal sum(List<PaymentResponseDto> payments, Function<PaymentResponseDto, BigDecimal> part) {
+
+        return payments.stream().map(part).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     private ReceiptDocumentDto taxPayment(UserResponseDto payer, PaymentResponseDto payment, String receiptNumber) {
 
         AccountReferenceDto from = accountService.getAccountReference(payment.fromAccountId());
@@ -270,7 +317,7 @@ public class ReceiptServiceImpl implements ReceiptService {
                                                String operation, List<Row> rows, PaymentResponseDto payment) {
 
         return new ReceiptDocumentDto(receiptNumber, title, amount, secondAmount, operation, rows,
-                payment.ledgerTransactionId().toString());
+                "ID транзакції", payment.ledgerTransactionId().toString());
     }
 
     private static Row dateRow(PaymentResponseDto payment) {
@@ -328,6 +375,19 @@ public class ReceiptServiceImpl implements ReceiptService {
             case UAH -> "гривневий рахунок";
             case USD -> "доларовий рахунок";
             case EUR -> "євровий рахунок";
+        };
+    }
+
+    /** Short enough for the label column of the receipt. */
+    private static String service(ProviderCategory category) {
+
+        return switch (category) {
+            case ELECTRICITY -> "Електроенергія";
+            case WATER -> "Вода";
+            case GAS -> "Газ";
+            case HEATING -> "Опалення";
+            case INTERNET -> "Інтернет";
+            case MOBILE -> "Мобільний";
         };
     }
 

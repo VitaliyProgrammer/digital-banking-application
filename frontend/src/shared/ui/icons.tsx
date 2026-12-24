@@ -131,9 +131,12 @@ export const FlameIcon = () => (
   </Icon>
 );
 
+/** A radiator on its feet with the warmth rising from it; a little larger, it has more lines than the others. */
 export const HeatingIcon = () => (
-  <Icon strokeWidth={2}>
-    <path d="M5 7v12M10 7v12M15 7v12M20 7v12M3 10h19M3 16h19" />
+  <Icon size={22} strokeWidth={2}>
+    <path d="M7 7.5c-1.6-1.5 1.6-2.7 0-5.5M12 7.5c-1.6-1.5 1.6-2.7 0-5.5M17 7.5c-1.6-1.5 1.6-2.7 0-5.5" />
+    <rect x="3" y="11" width="18" height="9" rx="2.5" />
+    <path d="M7.5 11v9M12 11v9M16.5 11v9M6 20v2M18 20v2" />
   </Icon>
 );
 

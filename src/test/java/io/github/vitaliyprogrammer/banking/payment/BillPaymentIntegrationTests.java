@@ -8,20 +8,25 @@ import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.vitaliyprogrammer.banking.IntegrationTest;
 import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountRequestDto;
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
+import io.github.vitaliyprogrammer.banking.account.exception.InsufficientFundsException;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.payment.configuration.ProviderProperties;
+import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
+import io.github.vitaliyprogrammer.banking.payment.exception.IdempotencyKeyReusedException;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.BillPaymentProcessor;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -90,6 +95,38 @@ class BillPaymentIntegrationTests extends IntegrationTest {
         assertThat(quote.total()).isEqualByComparingTo("301.50");
         assertThat(small.fee()).as("0.25 is below the minimum").isEqualByComparingTo("1.00");
         assertThat(payElectricity("300.00").fee()).isEqualByComparingTo(quote.fee());
+    }
+
+    @Test
+    void severalBillsArePaidWithOnePayerAndOnceHoweverOftenTheRequestIsRepeated() {
+        BillBatchRequestDto request = batch("300.00", "200.00");
+        String key = newKey();
+
+        List<PaymentResponseDto> payments = paymentService.payBills(clientId, key, request);
+        List<PaymentResponseDto> repeated = paymentService.payBills(clientId, key, request);
+
+        assertThat(payments).hasSize(2).allSatisfy(payment -> {
+            assertThat(payment.status()).isEqualTo(PaymentStatus.PROCESSING);
+            assertThat(payment.providerAccountNumber()).isEqualTo("4410012345");
+            assertThat(payment.payerName()).isEqualTo("Коваль Олена");
+            assertThat(payment.payerAddress()).isEqualTo("Львів, вул. Зелена, 5, кв. 12");
+        });
+        assertThat(payments).extracting(PaymentResponseDto::batchId).doesNotContainNull().containsOnly(payments.getFirst().batchId());
+        assertThat(repeated).extracting(PaymentResponseDto::id)
+                .containsExactlyElementsOf(payments.stream().map(PaymentResponseDto::id).toList());
+        // 300.00 + 1.50 and 200.00 + 1.00, held once.
+        assertThat(balanceOf(clientAccount)).isEqualByComparingTo("497.50");
+        assertThatThrownBy(() -> paymentService.payBills(clientId, key, batch("300.00", "201.00")))
+                .isInstanceOf(IdempotencyKeyReusedException.class);
+    }
+
+    @Test
+    void whenTheMoneyIsNotEnoughForEveryBillNoneIsPaid() {
+        // The first one alone would fit into 1000.00.
+        assertThatThrownBy(() -> paymentService.payBills(clientId, newKey(), batch("600.00", "500.00")))
+                .isInstanceOf(InsufficientFundsException.class);
+
+        assertThat(balanceOf(clientAccount)).isEqualByComparingTo("1000.00");
     }
 
     @Test
@@ -176,5 +213,12 @@ class BillPaymentIntegrationTests extends IntegrationTest {
 
     private static String newKey() {
         return UUID.randomUUID().toString();
+    }
+
+    private BillBatchRequestDto batch(String electricity, String water) {
+        UUID waterProvider = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'city-water'", UUID.class);
+        return new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5, кв. 12", clientAccount,
+                List.of(new BillBatchRequestDto.Bill(electricityProvider(), "4410012345", new BigDecimal(electricity)),
+                        new BillBatchRequestDto.Bill(waterProvider, "4410012345", new BigDecimal(water))));
     }
 }

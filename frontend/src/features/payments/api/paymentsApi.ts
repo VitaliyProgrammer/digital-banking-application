@@ -43,12 +43,15 @@ export interface Provider {
   category: ProviderCategory;
 }
 
-export interface BillPaymentRequest {
-  providerId: string;
-  /** The personal account at the provider, or a phone number for a mobile operator. */
-  accountNumber: string;
+/** Several bills of one home: the payer and the address are given once. */
+export interface BillBatchRequest {
+  firstName: string;
+  lastName: string;
+  city: string;
+  address: string;
   fromAccountId: string;
-  amount: number;
+  /** The number is the personal account at the provider, or a phone number for a mobile operator. */
+  bills: { providerId: string; accountNumber: string; amount: number }[];
 }
 
 /** Into a jar or out of it; the names are the bank's paths. */
@@ -113,9 +116,14 @@ export const paymentsApi = {
       headers: withKey(idempotencyKey),
     }),
 
-  /** The bank answers at once with PROCESSING; the result is asked for with `payment`. */
-  payBill: (bill: BillPaymentRequest, idempotencyKey: string) =>
-    request<Payment>('/bill-payments', { method: 'POST', body: bill, headers: withKey(idempotencyKey) }),
+  /** The money of every bill is held together, or none is paid. The payments come in the order of the bills,
+   * still PROCESSING; the results are asked for with `payment`. */
+  payBills: (batch: BillBatchRequest, idempotencyKey: string) =>
+    request<Payment[]>('/bill-payments/batch', {
+      method: 'POST',
+      body: batch,
+      headers: withKey(idempotencyKey),
+    }),
 
   billFee: (providerId: string, amount: number) =>
     request<FeeQuote>(`/bill-payments/fee?${new URLSearchParams({ providerId, amount: String(amount) })}`),

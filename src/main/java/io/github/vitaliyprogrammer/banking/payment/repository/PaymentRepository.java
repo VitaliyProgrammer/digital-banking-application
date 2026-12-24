@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
+    List<Payment> findAllByBatchIdAndInitiatorIdOrderByCreatedAtAscIdAsc(UUID batchId, UUID initiatorId);
+
     Optional<Payment> findByInitiatorIdAndIdempotencyKey(UUID initiatorId, String idempotencyKey);
 
     Optional<Payment> findByIdAndInitiatorId(UUID id, UUID initiatorId);

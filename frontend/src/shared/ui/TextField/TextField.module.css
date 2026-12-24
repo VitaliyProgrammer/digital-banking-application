@@ -20,7 +20,7 @@
   padding: 0 16px;
   border: 0;
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--field-background, var(--color-surface));
   box-shadow: var(--field-ring);
   font: 500 17px var(--font-sans);
   color: var(--color-text);

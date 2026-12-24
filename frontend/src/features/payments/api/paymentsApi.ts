@@ -45,6 +45,8 @@ export interface Provider {
   category: ProviderCategory;
   /** Only a card in the same currency can pay it. */
   currency: Currency;
+  /** Any company missing from the list: the client types its name. */
+  namedByClient: boolean;
 }
 
 export interface BillPaymentRequest {
@@ -69,8 +71,9 @@ export interface BillBatchRequest {
     providerId: string;
     accountNumber: string;
     amount: number;
-    /** What is paid and to whom, only for the OTHER category. */
+    /** What is paid, only for the OTHER category. */
     serviceName?: string;
+    /** Who is paid, only for a provider named by the client. */
     companyName?: string;
   }[];
 }

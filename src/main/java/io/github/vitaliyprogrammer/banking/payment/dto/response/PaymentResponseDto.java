@@ -24,7 +24,7 @@ public record PaymentResponseDto(
         UUID batchId,
         String payerName,
         String payerAddress,
-        /* Only for an OTHER bill, in the words of the client. */
+        /* In the words of the client: the service only for an OTHER bill, the company when it is not in the list. */
         String serviceName,
         String companyName,
         Currency currency,

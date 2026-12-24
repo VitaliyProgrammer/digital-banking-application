@@ -15,10 +15,11 @@ const PROVIDERS = [
   { id: 'prov-tv', code: 'city-tv', name: 'Міське телебачення', category: 'TV' },
   { id: 'prov-waste', code: 'clean-city', name: 'Чисте місто', category: 'WASTE' },
   { id: 'prov-meters', code: 'meter-service', name: 'Сервіс лічильників', category: 'METERS' },
-  { id: 'prov-other', code: 'other-uah', name: 'Інше підприємство', category: 'OTHER' },
+  { id: 'prov-other', code: 'other-uah', name: 'Інше підприємство', category: 'OTHER', namedByClient: true },
+  { id: 'prov-own-water', code: 'own-water-uah', name: 'Інше', category: 'WATER', namedByClient: true },
   { id: 'prov-mobile', code: 'mobile-one', name: 'Мобільний Один', category: 'MOBILE' },
   { id: 'prov-power-eur', code: 'euro-strom', name: 'Euro Strom', category: 'ELECTRICITY', currency: 'EUR' },
-].map((provider) => ({ currency: 'UAH', ...provider }));
+].map((provider) => ({ currency: 'UAH', namedByClient: false, ...provider }));
 
 const TWO_CARDS = [
   ...CARDS,
@@ -90,8 +91,11 @@ async function type(label: string, text: string) {
   await userEvent.type(screen.getByLabelText(label), text);
 }
 
-async function fillHome() {
-  await screen.findByLabelText('Місто');
+/** The home is asked for only when there is something to pay. */
+async function fillHome(...services: string[]) {
+  for (const name of services) {
+    await userEvent.click(await screen.findByRole('button', { name }));
+  }
   await type('Місто', 'Львів');
   await type('Вулиця і будинок', 'вул. Зелена, 5');
   await type('Квартира', '12');
@@ -101,18 +105,28 @@ async function fillHome() {
 const service = (name: string) => within(screen.getByRole('group', { name }));
 
 async function fillBill(name: string, company: string, amount: string) {
-  await userEvent.selectOptions(service(name).getByLabelText('Підприємство'), company);
+  await userEvent.click(service(name).getByRole('combobox', { name: 'Підприємство' }));
+  await userEvent.click(service(name).getByRole('option', { name: company }));
   await userEvent.type(service(name).getByLabelText('Сума'), amount);
 }
 
-const pay = () => userEvent.click(screen.getByRole('button', { name: 'Оплатити все разом' }));
+const pay = () => userEvent.click(screen.getByRole('button', { name: /^Оплатити/ }));
 
 describe('PaymentsPage', () => {
   it('pays all the services with the chosen card, the address and the account typed one time', async () => {
     const bank = mockBillsBank();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
+    await fillHome(
+      'Електроенергія',
+      'Вода',
+      'Газ',
+      'Опалення',
+      'Інтернет',
+      'Телебачення',
+      'Вивіз сміття',
+      'Обслуговування лічильників',
+    );
     // The name comes from the profile; mobile has its own form.
     expect(screen.getByLabelText('Прізвище')).toHaveValue('Петренко');
     expect(screen.queryByRole('group', { name: 'Мобільний' })).not.toBeInTheDocument();
@@ -163,17 +177,20 @@ describe('PaymentsPage', () => {
     const bank = mockBillsBank();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
+    await fillHome('Інша послуга');
     await userEvent.type(service('Інша послуга').getByLabelText('Сума'), '450');
     await pay();
     await vi.waitFor(() =>
-      expect(service('Інша послуга').getByLabelText('За що платите')).toHaveAttribute('aria-invalid', 'true'),
+      expect(service('Інша послуга').getByLabelText('Назва послуги')).toHaveAttribute('aria-invalid', 'true'),
     );
-    expect(service('Інша послуга').getByLabelText('Кому')).toHaveAttribute('aria-invalid', 'true');
+    expect(service('Інша послуга').getByRole('combobox', { name: 'Кому' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
     expect(bank.sent).toHaveLength(0);
 
-    await userEvent.type(service('Інша послуга').getByLabelText('За що платите'), 'Охорона');
-    await userEvent.type(service('Інша послуга').getByLabelText('Кому'), 'ТОВ Щит');
+    await userEvent.type(service('Інша послуга').getByLabelText('Назва послуги'), 'Охорона');
+    await userEvent.type(service('Інша послуга').getByRole('combobox', { name: 'Кому' }), 'ТОВ Щит');
     await pay();
 
     expect(await screen.findByText('Усі послуги оплачено')).toBeInTheDocument();
@@ -190,18 +207,42 @@ describe('PaymentsPage', () => {
     ]);
   });
 
+  it('pays a company typed by hand when the list does not have it', async () => {
+    const bank = mockBillsBank();
+    renderApp('/payments', { loggedIn: true });
+
+    await fillHome('Вода');
+    await userEvent.type(service('Вода').getByRole('combobox', { name: 'Підприємство' }), 'Водоканал Стрий');
+    expect(service('Вода').getByText(/кешбек не нараховується/)).toBeInTheDocument();
+    await userEvent.type(service('Вода').getByLabelText('Сума'), '90');
+    await pay();
+
+    expect(await screen.findByText(/Водоканал Стрий, 4410012345/)).toBeInTheDocument();
+    expect((bank.sent[0]?.body as SentBatch).bills).toEqual([
+      {
+        providerId: 'prov-own-water',
+        accountNumber: '4410012345',
+        amount: 90,
+        companyName: 'Водоканал Стрий',
+      },
+    ]);
+  });
+
   it('offers the companies of the card’s currency and keeps what is typed when the card changes', async () => {
     const bank = mockBillsBank();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
+    await fillHome('Електроенергія');
     await fillBill('Електроенергія', 'Міське світло', '50');
     await userEvent.click(screen.getByRole('radio', { name: /5005/ }));
 
     expect(screen.getByLabelText('Місто')).toHaveValue('Львів');
-    expect(service('Електроенергія').getByLabelText('Підприємство')).toHaveValue('');
+    expect(service('Електроенергія').getByRole('combobox', { name: 'Підприємство' })).toHaveValue('');
     expect(service('Електроенергія').getByLabelText('Сума')).toHaveValue('50');
-    await userEvent.selectOptions(service('Електроенергія').getByLabelText('Підприємство'), 'Euro Strom');
+    await userEvent.type(
+      service('Електроенергія').getByRole('combobox', { name: 'Підприємство' }),
+      'euro{ArrowDown}{Enter}',
+    );
     await pay();
 
     expect(await screen.findByText('Усі послуги оплачено')).toBeInTheDocument();
@@ -211,7 +252,7 @@ describe('PaymentsPage', () => {
     });
   });
 
-  it('pays only the services with a sum and downloads one receipt for them', async () => {
+  it('pays the chosen services and downloads one receipt for them', async () => {
     const bank = mockBillsBank();
     const downloads: string[] = [];
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
@@ -221,7 +262,7 @@ describe('PaymentsPage', () => {
     URL.revokeObjectURL = vi.fn();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
+    await fillHome('Вода', 'Газ');
     await fillBill('Вода', 'Міська вода', '120');
     await fillBill('Газ', 'Газмережа', '300,50');
     await pay();
@@ -237,17 +278,21 @@ describe('PaymentsPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('asks for the company of a service that has a sum', async () => {
+  it('asks for the company and the sum of every chosen service', async () => {
     const bank = mockBillsBank();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
+    await fillHome('Вода', 'Газ');
     await userEvent.type(service('Вода').getByLabelText('Сума'), '120');
     await pay();
 
-    expect(await screen.findByText('Оберіть підприємство')).toBeInTheDocument();
-    expect(service('Вода').getByLabelText('Підприємство')).toHaveAttribute('aria-invalid', 'true');
-    expect(service('Газ').getByLabelText('Підприємство')).toHaveAttribute('aria-invalid', 'false');
+    expect(await screen.findAllByText('Оберіть або впишіть підприємство')).toHaveLength(2);
+    expect(service('Вода').getByRole('combobox', { name: 'Підприємство' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    expect(service('Вода').getByLabelText('Сума')).toHaveAttribute('aria-invalid', 'false');
+    expect(service('Газ').getByLabelText('Сума')).toHaveAttribute('aria-invalid', 'true');
     expect(bank.sent).toHaveLength(0);
   });
 
@@ -255,7 +300,7 @@ describe('PaymentsPage', () => {
     mockBillsBank({ refused: ['prov-power'] });
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
+    await fillHome('Електроенергія', 'Вода');
     await fillBill('Електроенергія', 'Міське світло', '300');
     await fillBill('Вода', 'Міська вода', '120');
     await pay();
@@ -270,14 +315,15 @@ describe('PaymentsPage', () => {
 
     expect(screen.getByLabelText('Місто')).toHaveValue('Львів');
     expect(service('Електроенергія').getByLabelText('Сума')).toHaveValue('300');
-    expect(service('Вода').getByLabelText('Сума')).toHaveValue('');
+    // The water is paid, so it is not offered again.
+    expect(screen.queryByRole('group', { name: 'Вода' })).not.toBeInTheDocument();
   });
 
   it('shows what the bank says when there is not enough money, and keeps the form', async () => {
     mockBillsBank({ refuseWith: problem(409, 'insufficient-funds', 'Недостатньо коштів на рахунку') });
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
+    await fillHome('Вода');
     await fillBill('Вода', 'Міська вода', '120');
     await pay();
 
@@ -285,15 +331,18 @@ describe('PaymentsPage', () => {
     expect(screen.getByLabelText('Місто')).toHaveValue('Львів');
   });
 
-  it('asks for at least one sum before going to the bank', async () => {
-    const bank = mockBillsBank();
+  it('asks for the home only when there is something to pay, and forgets a service taken away', async () => {
+    mockBillsBank();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome();
-    await pay();
+    await screen.findByRole('button', { name: 'Вода' });
+    expect(screen.queryByLabelText('Місто')).not.toBeInTheDocument();
 
-    expect(await screen.findByText('Введіть суму хоча б за одну послугу')).toBeInTheDocument();
-    expect(bank.sent).toHaveLength(0);
+    await fillHome('Вода');
+    await userEvent.click(screen.getByRole('button', { name: 'Прибрати: Вода' }));
+
+    expect(screen.getByRole('button', { name: 'Вода' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: /^Оплатити/ })).not.toBeInTheDocument();
   });
 
   it('tops up a phone in a form of its own, without an address', async () => {

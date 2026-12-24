@@ -266,3 +266,21 @@
   filter: grayscale(0.9);
   opacity: 0.75;
 }
+
+/* Above the front and not a part of it: the front is dimmed, the padlock is not. It turns away with the front. */
+.lock {
+  display: grid;
+  place-items: center;
+  transform: translateZ(1px);
+}
+
+.lockBadge {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--card-lock-badge);
+  box-shadow: var(--card-lock-badge-shadow);
+  color: var(--color-on-accent);
+}

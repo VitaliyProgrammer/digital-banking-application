@@ -1,7 +1,10 @@
 import type { ProviderCategory } from '@/features/cashback/api/cashbackApi';
-import { HOME_SERVICES, type BillsFormInput } from './billsSchema';
+import type { BillBatchRequest, Provider } from '../api/paymentsApi';
+import type { BillsFormInput, BillsFormOutput, HomeService } from './billsSchema';
 
-const EMPTY_BILL = { providerId: '', amount: '' };
+export function emptyBill(category: HomeService): BillsFormInput['bills'][number] {
+  return { category, serviceName: '', company: '', amount: '' };
+}
 
 export function emptyBills(payer: { firstName: string; lastName: string }): BillsFormInput {
   return {
@@ -11,30 +14,52 @@ export function emptyBills(payer: { firstName: string; lastName: string }): Bill
     address: '',
     apartment: '',
     accountNumber: '',
-    services: {
-      ELECTRICITY: EMPTY_BILL,
-      WATER: EMPTY_BILL,
-      GAS: EMPTY_BILL,
-      HEATING: EMPTY_BILL,
-      INTERNET: EMPTY_BILL,
-      TV: EMPTY_BILL,
-      WASTE: EMPTY_BILL,
-      METERS: EMPTY_BILL,
-    },
-    other: { serviceName: '', companyName: '', amount: '' },
+    bills: [],
   };
 }
 
 /**
- * The next payment starts from the previous one: the payer, the address and the companies stay. The sums stay only
- * for the refused bills, so what is already paid cannot be paid again by accident.
+ * The next payment starts from the previous one. After a refusal only the refused bills are left, so what is already
+ * paid cannot be paid again by accident; after a success all of them stay, but without the sums.
  */
 export function nextBills(typed: BillsFormInput, refused: ProviderCategory[]): BillsFormInput {
-  const services = { ...typed.services };
-  HOME_SERVICES.forEach((category) => {
-    const bill = services[category];
-    services[category] = refused.includes(category) ? bill : { ...bill, amount: '' };
-  });
-  const other = refused.includes('OTHER') ? typed.other : { ...typed.other, amount: '' };
-  return { ...typed, services, other };
+  const bills =
+    refused.length > 0
+      ? typed.bills.filter(({ category }) => refused.includes(category))
+      : typed.bills.map((bill) => ({ ...bill, amount: '' }));
+  return { ...typed, bills };
+}
+
+function sameName(one: string, other: string): boolean {
+  return one.trim().toLowerCase() === other.trim().toLowerCase();
+}
+
+export function companiesOf(providers: Provider[], category: ProviderCategory): Provider[] {
+  return providers.filter((provider) => provider.category === category && !provider.namedByClient);
+}
+
+/** A company from the bank's list, or the bank's entry for "any other" when the client typed one of their own. */
+export function providerOf(
+  providers: Provider[],
+  category: ProviderCategory,
+  company: string,
+): Provider | undefined {
+  return (
+    companiesOf(providers, category).find(({ name }) => sameName(name, company)) ??
+    providers.find((provider) => provider.category === category && provider.namedByClient)
+  );
+}
+
+export function toRequestBill(
+  { category, serviceName, company, amount }: BillsFormOutput['bills'][number],
+  provider: Provider,
+  accountNumber: string,
+): BillBatchRequest['bills'][number] {
+  return {
+    providerId: provider.id,
+    accountNumber,
+    amount,
+    ...(provider.namedByClient && { companyName: company }),
+    ...(category === 'OTHER' && { serviceName }),
+  };
 }

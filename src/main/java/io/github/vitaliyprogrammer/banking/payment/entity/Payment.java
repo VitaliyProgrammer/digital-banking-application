@@ -78,9 +78,10 @@ public class Payment {
 
     private String payerAddress;
 
-    /** Only for a bill of the OTHER category: what is paid and to whom, as the client typed it. */
+    /** Only for a bill of the OTHER category: what is paid, as the client typed it. */
     private String serviceName;
 
+    /** Only when the company is not in the bank's list: who is paid, as the client typed it. */
     private String companyName;
 
     private UUID holdTransactionId;

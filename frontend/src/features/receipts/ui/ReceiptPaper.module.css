@@ -1,0 +1,14 @@
+/* The desk of the PDF goes on around the page, so no frame is seen; a long receipt scrolls inside. */
+.desk {
+  height: min(680px, calc(100dvh - 210px));
+  min-height: 240px;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--receipt-desk);
+}
+
+.paper > canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}

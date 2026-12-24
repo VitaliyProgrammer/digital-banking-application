@@ -4,6 +4,10 @@ import { vi } from 'vitest';
 import { json, mockFetch } from '@/test/fetchMock';
 import { homeAnswer } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
+import { drawPdf } from '../lib/drawPdf';
+
+// jsdom has no canvas to draw on.
+vi.mock('../lib/drawPdf', () => ({ drawPdf: vi.fn() }));
 
 const BILLS = {
   paymentId: 'pay-1',
@@ -60,7 +64,7 @@ describe('ReceiptsPage', () => {
     });
     URL.createObjectURL = vi.fn(() => 'blob:receipt');
     URL.revokeObjectURL = vi.fn();
-    Object.defineProperty(navigator, 'pdfViewerEnabled', { value: true, configurable: true });
+    vi.mocked(drawPdf).mockImplementation(() => Promise.resolve(document.createElement('canvas')));
     // jsdom has the dialog element, but not its methods.
     HTMLDialogElement.prototype.showModal = function () {
       this.open = true;
@@ -98,15 +102,16 @@ describe('ReceiptsPage', () => {
     await userEvent.click(row('Газ').getByRole('button', { name: 'Переглянути' }));
 
     const viewer = within(screen.getByRole('dialog', { name: 'Газ' }));
-    expect((await viewer.findByTitle('Квитанція')).getAttribute('src')).toMatch(/^blob:receipt/);
+    const paper = viewer.getByRole('region', { name: 'Квитанція' });
+    await vi.waitFor(() => expect(paper.querySelector('canvas')).toBeInTheDocument());
     expect(asked).toContain('/payments/pay-2/receipt');
 
     await userEvent.click(viewer.getByRole('button', { name: 'Закрити' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('offers only the download where the browser cannot show a PDF', async () => {
-    Object.defineProperty(navigator, 'pdfViewerEnabled', { value: false, configurable: true });
+  it('offers the download when the receipt cannot be shown', async () => {
+    vi.mocked(drawPdf).mockRejectedValue(new Error('no canvas'));
     mockReceiptsBank();
     renderApp('/receipts', { loggedIn: true });
 
@@ -114,8 +119,7 @@ describe('ReceiptsPage', () => {
     await userEvent.click(row('Газ').getByRole('button', { name: 'Переглянути' }));
 
     const viewer = within(screen.getByRole('dialog', { name: 'Газ' }));
-    expect(viewer.getByText(/не вміє показувати PDF/)).toBeInTheDocument();
-    expect(viewer.queryByTitle('Квитанція')).not.toBeInTheDocument();
+    expect(await viewer.findByText(/Не вдалося показати квитанцію/)).toBeInTheDocument();
     expect(viewer.getByRole('button', { name: 'Завантажити квитанцію' })).toBeInTheDocument();
   });
 

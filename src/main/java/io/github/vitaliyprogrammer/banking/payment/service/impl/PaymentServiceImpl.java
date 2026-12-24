@@ -507,8 +507,9 @@ public class PaymentServiceImpl implements PaymentService {
             throw new CurrencyMismatchException();
         }
 
-        boolean namedByClient = provider.getCategory() == ProviderCategory.OTHER;
-        if (namedByClient && (isBlank(order.serviceName()) || isBlank(order.companyName()))) {
+        boolean namedByClient = provider.isNamedByClient();
+        boolean unlistedService = provider.getCategory() == ProviderCategory.OTHER;
+        if (namedByClient && isBlank(order.companyName()) || unlistedService && isBlank(order.serviceName())) {
             throw new ServiceNameRequiredException();
         }
 
@@ -524,7 +525,7 @@ public class PaymentServiceImpl implements PaymentService {
             payment.joinBatch(order.batchId(), order.payerName(), order.payerAddress());
         }
         if (namedByClient) {
-            payment.nameService(order.serviceName().strip(), company);
+            payment.nameService(unlistedService ? order.serviceName().strip() : null, company);
         }
         paymentRepository.saveAndFlush(payment);
 

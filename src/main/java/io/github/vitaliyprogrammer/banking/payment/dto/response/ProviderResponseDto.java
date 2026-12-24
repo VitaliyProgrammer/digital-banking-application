@@ -11,11 +11,13 @@ public record ProviderResponseDto(
         String name,
         ProviderCategory category,
         /* The card that pays must be in the same currency. */
-        Currency currency
+        Currency currency,
+        /* Pays any company: the bill carries its name in companyName. */
+        boolean namedByClient
 ) {
 
     public static ProviderResponseDto from(Provider provider) {
         return new ProviderResponseDto(provider.getId(), provider.getCode(), provider.getName(), provider.getCategory(),
-                provider.getCurrency());
+                provider.getCurrency(), provider.isNamedByClient());
     }
 }

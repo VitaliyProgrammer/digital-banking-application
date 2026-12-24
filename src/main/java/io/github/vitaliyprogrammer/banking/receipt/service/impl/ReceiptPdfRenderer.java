@@ -2,6 +2,9 @@ package io.github.vitaliyprogrammer.banking.receipt.service.impl;
 
 import io.github.vitaliyprogrammer.banking.receipt.dto.response.ReceiptDocumentDto;
 import java.awt.Color;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.GeneralPath;
+import java.awt.geom.PathIterator;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -27,6 +30,7 @@ import org.apache.pdfbox.pdmodel.graphics.color.PDDeviceRGB;
 import org.apache.pdfbox.pdmodel.graphics.shading.PDShading;
 import org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType2;
 import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
+import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 import org.apache.pdfbox.util.Matrix;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
@@ -103,6 +107,13 @@ public class ReceiptPdfRenderer {
     private static final Color LOGO_WORD = new Color(0x15803D);
 
     private static final Color LOGO_BANK = new Color(0x0F2A44);
+
+    private static final Color LOGO_SHADOW = LOGO_BANK;
+
+    /** Around every letter of the logo: the font has nothing heavier than ExtraBold. */
+    private static final float LOGO_OUTLINE = 0.18f;
+
+    private static final int LOGO_SHADOW_LAYERS = 4;
 
     private static final Color DONE = new Color(0x1D8049);
 
@@ -312,32 +323,127 @@ public class ReceiptPdfRenderer {
             float barGap = 8 * scale;
             float radius = 8 * scale;
             float[] shares = {0.5f, 0.75f, 1f};
+            float textX = CONTENT_X + 3 * barWidth + 2 * barGap + 26 * scale;
+            float spacing = -1.8f * scale;
+            String word = "Taborovets";
+            String bank = "Universal Bank";
+            float wordWidth = width(fonts.logo(), wordSize, word, spacing) - spacing;
+
+            for (int bar = 0; bar < 3; bar++) {
+                float barHeight = height * shares[bar];
+                barShadow(CONTENT_X + bar * (barWidth + barGap), y + height - barHeight, barWidth, barHeight, radius);
+            }
+            textShadow(wordSize, textX, y + wordCap, word, spacing);
+            textShadow(bankSize, textX, y + height, bank, spreadGap(fonts.logo(), bankSize, bank, wordWidth));
+
             for (int bar = 0; bar < 3; bar++) {
                 float barHeight = height * shares[bar];
                 gradientBar(CONTENT_X + bar * (barWidth + barGap), y + height - barHeight, barWidth, barHeight, radius,
                         LOGO_BARS[bar][0], LOGO_BARS[bar][1]);
             }
 
-            float textX = CONTENT_X + 3 * barWidth + 2 * barGap + 26 * scale;
-            float spacing = -1.8f * scale;
-            String word = "Taborovets";
-            text(fonts.logo(), wordSize, LOGO_WORD, textX, y + wordCap, word, spacing);
-            spread(fonts.logo(), bankSize, LOGO_BANK, textX, y + height, "Universal Bank",
-                    width(fonts.logo(), wordSize, word, spacing) - spacing);
+            boldText(wordSize, LOGO_WORD, textX, y + wordCap, word, spacing);
+            boldText(bankSize, LOGO_BANK, textX, y + height, bank, spreadGap(fonts.logo(), bankSize, bank, wordWidth));
 
             return y + height;
         }
 
-        /** Letters placed one by one so that the line is exactly {@code totalWidth} long (like flex space-between). */
-        private void spread(PDFont font, float size, Color color, float x, float baselineY, String value,
-                            float totalWidth) throws IOException {
+        /** The space between letters that makes the line exactly {@code totalWidth} long (like flex space-between). */
+        private float spreadGap(PDFont font, float size, String value, float totalWidth) throws IOException {
 
-            float lettersWidth = width(font, size, value, 0);
-            float gap = (totalWidth - lettersWidth) / (value.length() - 1);
-            for (int i = 0; i < value.length(); i++) {
-                String letter = value.substring(i, i + 1);
-                text(font, size, color, x, baselineY, letter, 0);
-                x += width(font, size, letter, 0) + gap;
+            return (totalWidth - width(font, size, value, 0)) / (value.length() - 1);
+        }
+
+        /** The logo's letters with a thin outline of their own colour, as heavy as on the bank's pages. */
+        private void boldText(float size, Color color, float x, float baselineY, String value, float spacing)
+                throws IOException {
+
+            if (stream == null) {
+                return;
+            }
+
+            stream.saveGraphicsState();
+            stream.setRenderingMode(RenderingMode.FILL_STROKE);
+            stream.setStrokingColor(color);
+            stream.setLineWidth(LOGO_OUTLINE);
+            text(fonts.logo(), size, color, x, baselineY, value, spacing);
+            stream.restoreGraphicsState();
+        }
+
+        /**
+         * PDF has no blur, so a soft shadow is the same shape several times, wider and fainter each time. The letters
+         * are drawn as outlines, not as text: copied from the receipt, the name of the bank appears once.
+         */
+        private void textShadow(float size, float x, float baselineY, String value, float spacing) throws IOException {
+
+            if (stream == null) {
+                return;
+            }
+
+            for (int layer = 1; layer <= LOGO_SHADOW_LAYERS; layer++) {
+                stream.saveGraphicsState();
+                setAlpha(0.07f);
+                stream.setNonStrokingColor(LOGO_SHADOW);
+                stream.setStrokingColor(LOGO_SHADOW);
+                stream.setLineJoinStyle(1);
+                stream.setLineWidth(layer * 0.5f);
+                float letterX = x;
+                for (int i = 0; i < value.length(); i++) {
+                    String letter = value.substring(i, i + 1);
+                    letterPath(letter, size, letterX, pdfY(baselineY + 1.3f));
+                    letterX += width(fonts.logo(), size, letter, 0) + spacing;
+                }
+                stream.fillAndStroke();
+                stream.restoreGraphicsState();
+            }
+        }
+
+        private void letterPath(String letter, float size, float x, float baseline) throws IOException {
+
+            byte[] code = fonts.logo().encode(letter);
+            GeneralPath glyph = ((PDType0Font) fonts.logo()).getNormalizedPath((code[0] & 0xFF) << 8 | code[1] & 0xFF);
+            float scale = size / 1000;
+            float[] to = new float[6];
+            float penX = 0;
+            float penY = 0;
+
+            for (PathIterator path = glyph.getPathIterator(
+                    new AffineTransform(scale, 0, 0, scale, x, baseline)); !path.isDone(); path.next()) {
+                switch (path.currentSegment(to)) {
+                    case PathIterator.SEG_MOVETO -> stream.moveTo(to[0], to[1]);
+                    case PathIterator.SEG_LINETO -> stream.lineTo(to[0], to[1]);
+                    // PDF has only cubic curves; a quadratic one of a TrueType font is written as cubic exactly.
+                    case PathIterator.SEG_QUADTO -> stream.curveTo(
+                            penX + (to[0] - penX) * 2 / 3, penY + (to[1] - penY) * 2 / 3,
+                            to[2] + (to[0] - to[2]) * 2 / 3, to[3] + (to[1] - to[3]) * 2 / 3, to[2], to[3]);
+                    case PathIterator.SEG_CUBICTO -> stream.curveTo(to[0], to[1], to[2], to[3], to[4], to[5]);
+                    default -> stream.closePath();
+                }
+                int end = switch (path.currentSegment(to)) {
+                    case PathIterator.SEG_QUADTO -> 2;
+                    case PathIterator.SEG_CUBICTO -> 4;
+                    default -> 0;
+                };
+                penX = to[end];
+                penY = to[end + 1];
+            }
+        }
+
+        private void barShadow(float x, float topY, float width, float height, float radius) throws IOException {
+
+            if (stream == null) {
+                return;
+            }
+
+            for (int layer = 1; layer <= LOGO_SHADOW_LAYERS; layer++) {
+                float expand = layer * 0.4f;
+                stream.saveGraphicsState();
+                setAlpha(0.1f);
+                stream.setNonStrokingColor(LOGO_WORD);
+                roundedRectPath(x - expand, topY - expand + 1.8f, width + 2 * expand, height + 2 * expand,
+                        radius + expand);
+                stream.fill();
+                stream.restoreGraphicsState();
             }
         }
 

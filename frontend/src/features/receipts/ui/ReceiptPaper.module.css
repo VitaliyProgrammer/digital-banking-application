@@ -2,7 +2,7 @@
 .desk {
   height: min(680px, calc(100dvh - 210px));
   min-height: 240px;
-  overflow-y: auto;
+  overflow: auto;
   border-radius: var(--radius-lg);
   background: var(--receipt-desk);
 }

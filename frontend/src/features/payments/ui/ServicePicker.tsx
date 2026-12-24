@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { CheckIcon } from '@/shared/ui/icons';
+import { GlassCheck } from '@/shared/ui/GlassCheck/GlassCheck';
 import type { HomeService } from '../model/billsSchema';
 import { CategoryIcon } from './CategoryIcon';
 import styles from './ServicePicker.module.css';
@@ -28,11 +28,7 @@ export function ServicePicker({ services, chosen, onToggle }: ServicePickerProps
           >
             <CategoryIcon category={service} size="large" />
             {t(`payments.categories.${service}`)}
-            {isChosen && (
-              <span className={styles.check}>
-                <CheckIcon size={14} />
-              </span>
-            )}
+            {isChosen && <GlassCheck />}
           </button>
         );
       })}

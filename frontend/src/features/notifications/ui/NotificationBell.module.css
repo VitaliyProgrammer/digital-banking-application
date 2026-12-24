@@ -60,7 +60,7 @@
 
 .panelTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -69,7 +69,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-page);
-  font: 700 13.5px var(--font-sans);
+  font: 700 14.5px var(--font-sans);
   color: var(--color-ghost-text);
   cursor: pointer;
 }
@@ -82,7 +82,7 @@
 .state {
   margin: 0;
   padding: 12px 10px 14px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-muted);
 }
 
@@ -120,7 +120,7 @@
 .dot {
   width: 8px;
   height: 8px;
-  margin-top: 6px;
+  margin-top: 7px;
   flex-shrink: 0;
   border-radius: 50%;
 }
@@ -136,18 +136,18 @@
 }
 
 .itemTitle {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .itemBody {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--color-text-soft);
 }
 
 .itemTime {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }

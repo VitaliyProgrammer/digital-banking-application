@@ -1,0 +1,15 @@
+/* The surface shows through under the tint, so the mark reads the same on a pale tile and on a bright card. */
+.check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--glass-check);
+  box-shadow: var(--glass-check-shadow);
+  color: var(--color-brand-dark);
+  backdrop-filter: blur(4px);
+}

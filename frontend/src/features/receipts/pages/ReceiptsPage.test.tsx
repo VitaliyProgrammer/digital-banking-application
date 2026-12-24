@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { json, mockFetch } from '@/test/fetchMock';
@@ -105,6 +105,15 @@ describe('ReceiptsPage', () => {
     const paper = viewer.getByRole('region', { name: 'Квитанція' });
     await vi.waitFor(() => expect(paper.querySelector('canvas')).toBeInTheDocument());
     expect(asked).toContain('/payments/pay-2/receipt');
+
+    // A plain wheel scrolls; with Ctrl it enlarges the receipt and not the page.
+    const enlarged = () => paper.querySelector('canvas')?.parentElement?.style.width;
+    expect(fireEvent.wheel(paper, { deltaY: -100 })).toBe(true);
+    expect(enlarged()).toBe('');
+    expect(fireEvent.wheel(paper, { deltaY: -100, ctrlKey: true })).toBe(false);
+    expect(parseFloat(enlarged() ?? '')).toBeGreaterThan(110);
+    fireEvent.wheel(paper, { deltaY: 1000, ctrlKey: true });
+    expect(enlarged()).toBe('100%');
 
     await userEvent.click(viewer.getByRole('button', { name: 'Закрити' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

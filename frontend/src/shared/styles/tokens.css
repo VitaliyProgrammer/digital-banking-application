@@ -96,12 +96,18 @@
   --card-mini-shadow:
     0 14px 18px -10px rgba(0, 0, 0, 0.42), 0 4px 7px -3px rgba(0, 0, 0, 0.22),
     inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.14);
-  /* The mark on a chosen service */
-  --glass-check: linear-gradient(160deg, rgba(74, 222, 128, 0.5), rgba(22, 163, 74, 0.28));
-  --glass-check-icon: #14532d;
+  /* The mark on a chosen tile or card: glass in the colour of the theme, so no theme sets it again */
+  --glass-check:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-indicator) 34%, transparent),
+      color-mix(in srgb, var(--color-indicator) 52%, transparent)
+    ),
+    color-mix(in srgb, var(--color-surface) 82%, transparent);
   --glass-check-shadow:
-    0 4px 8px -3px rgba(21, 128, 61, 0.5), inset 0 0 0 1px rgba(21, 128, 61, 0.35),
-    inset 0 2px 2px rgba(255, 255, 255, 0.75);
+    0 4px 8px -3px color-mix(in srgb, var(--color-indicator) 55%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-indicator) 50%, transparent),
+    inset 0 2px 2px rgba(255, 255, 255, 0.5);
   /* The padlock on a blocked card */
   --card-lock-badge: linear-gradient(160deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.9));
   --card-lock-badge-shadow:
@@ -160,8 +166,8 @@
   --logo-bar-high: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
   --logo-bar-high-on-dark: linear-gradient(180deg, #bbf7d0 0%, #4ade80 100%);
   --logo-name: #15803d;
-  --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.45);
-  --logo-text-shadow: 0 2px 3px rgba(15, 42, 68, 0.38);
+  --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.16);
+  --logo-text-shadow: 0 1px 2px rgba(15, 42, 68, 0.22);
 
   /* Typography */
   --font-sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
@@ -298,10 +304,6 @@
   --service-meters: #2a3542;
   --service-meters-text: #cbd5e1;
 
-  --glass-check-icon: #dcfce7;
-  --glass-check-shadow:
-    0 4px 8px -3px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(134, 239, 172, 0.45),
-    inset 0 2px 2px rgba(255, 255, 255, 0.3);
   --outcome-success: #17402b;
   --outcome-success-icon: #bbf7d0;
 
@@ -309,8 +311,8 @@
   --scrollbar-thumb-hover: #409f67;
 
   --logo-name: #4ade80;
-  --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.6);
-  --logo-text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+  --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+  --logo-text-shadow: none;
 
   --shadow-panel: 0 20px 40px -28px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--color-border-panel);
   --shadow-control: 0 6px 14px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--color-border-control);

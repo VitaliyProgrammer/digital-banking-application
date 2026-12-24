@@ -540,6 +540,8 @@ export const en: Messages = {
     title: 'All receipts',
     subtitle: 'The bank keeps the receipt of every payment. View or download it at any time',
     kind: 'Kind of payment',
+    card: 'Card',
+    allCards: 'All cards',
     kinds: {
       ALL: 'All',
       BILLS: 'Services',

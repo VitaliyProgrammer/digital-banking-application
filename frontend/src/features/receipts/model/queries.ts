@@ -1,14 +1,14 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { saveFile } from '@/shared/lib/saveFile';
-import { receiptsApi, type ReceiptKind } from '../api/receiptsApi';
+import { receiptsApi, type ReceiptFilter } from '../api/receiptsApi';
 
 const RECEIPTS_PAGE_SIZE = 20;
 
 /** Under 'receipts', so every new payment refreshes the history. */
-export function useReceipts(kind: ReceiptKind | undefined) {
+export function useReceipts(filter: ReceiptFilter) {
   return useInfiniteQuery({
-    queryKey: ['receipts', kind ?? 'ALL'],
-    queryFn: ({ pageParam }) => receiptsApi.list(kind, pageParam, RECEIPTS_PAGE_SIZE),
+    queryKey: ['receipts', filter],
+    queryFn: ({ pageParam }) => receiptsApi.list(filter, pageParam, RECEIPTS_PAGE_SIZE),
     initialPageParam: 0,
     getNextPageParam: (last) => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
     select: (data) => data.pages.flatMap((page) => page.content),

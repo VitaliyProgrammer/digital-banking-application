@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { json, mockFetch } from '@/test/fetchMock';
-import { homeAnswer } from '@/test/homeFixtures';
+import { CARDS, homeAnswer } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
 import { drawPdf } from '../lib/drawPdf';
 
@@ -28,15 +28,27 @@ const TRANSFER = {
   completedAt: '2026-11-16T10:00:00Z',
 };
 
+const CLOSED_CARD = {
+  ...CARDS[0],
+  id: 'card-old',
+  type: 'VIRTUAL',
+  status: 'CLOSED',
+  maskedNumber: '**** **** **** 7310',
+};
+
 function mockReceiptsBank() {
   const asked: string[] = [];
   mockFetch(({ url }) => {
     asked.push(url);
     if (url === '/users/me') return json(TEST_USER);
+    if (url === '/cards') return json([...CARDS, CLOSED_CARD]);
     if (url.startsWith('/receipts?')) {
       const params = new URLSearchParams(url.split('?')[1]);
       const page = Number(params.get('page'));
       const kind = params.get('kind');
+      if (params.get('cardId') === 'card-old') {
+        return json({ content: kind ? [] : [GAS], page, size: 20, totalElements: 1, totalPages: 1 });
+      }
       if (kind === 'TAXES') return json({ content: [], page, size: 20, totalElements: 0, totalPages: 0 });
       const content = kind === 'TRANSFERS' ? [TRANSFER] : [[BILLS, GAS], [TRANSFER]][page];
       return json({ content, page, size: 20, totalElements: 3, totalPages: kind ? 1 : 2 });
@@ -130,6 +142,25 @@ describe('ReceiptsPage', () => {
     const viewer = within(screen.getByRole('dialog', { name: 'Газ' }));
     expect(await viewer.findByText(/Не вдалося показати квитанцію/)).toBeInTheDocument();
     expect(viewer.getByRole('button', { name: 'Завантажити квитанцію' })).toBeInTheDocument();
+  });
+
+  it('shows the receipts of one card, also a closed one, together with the kind', async () => {
+    mockReceiptsBank();
+    renderApp('/receipts', { loggedIn: true });
+
+    expect(await screen.findByText(/Електроенергія, Вода/)).toBeInTheDocument();
+    const card = await screen.findByRole('combobox', { name: 'Картка' });
+    await userEvent.selectOptions(card, 'Віртуальна картка •• 7310 · UAH · Закрита');
+
+    expect(await screen.findByText(/Газмережа, 441/)).toBeInTheDocument();
+    expect(screen.queryByText(/Електроенергія, Вода/)).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Перекази' }));
+    expect(await screen.findByText('Таких квитанцій ще немає.')).toBeInTheDocument();
+    expect(card).toHaveValue('card-old');
+
+    await userEvent.selectOptions(card, 'Усі картки');
+    expect(await screen.findByText(/За каву/)).toBeInTheDocument();
   });
 
   it('filters by the kind of the payment', async () => {

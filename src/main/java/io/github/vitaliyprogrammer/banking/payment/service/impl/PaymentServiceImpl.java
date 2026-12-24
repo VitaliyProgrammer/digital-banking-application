@@ -311,9 +311,12 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     @Transactional(readOnly = true)
     public PageResponseDto<List<PaymentResponseDto>> getReceiptGroups(UUID userId, Set<PaymentType> types,
-                                                                      int page, int size) {
+                                                                      UUID cardId, int page, int size) {
 
-        Page<UUID> groups = paymentRepository.findReceiptGroups(userId, types, PageRequest.of(page, size));
+        // A blocked or closed card keeps its history; someone else's card is 404.
+        UUID cardAccountId = cardId == null ? null : cardService.getOwnedCardReference(userId, cardId).accountId();
+        Page<UUID> groups = paymentRepository.findReceiptGroups(userId, types, cardId, cardAccountId,
+                PageRequest.of(page, size));
         Map<UUID, List<PaymentResponseDto>> payments = paymentRepository
                 .findCompletedOfGroups(userId, groups.getContent()).stream()
                 .map(PaymentResponseDto::from)

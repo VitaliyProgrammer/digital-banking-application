@@ -11,8 +11,8 @@ public interface ReceiptService {
     /** PDF receipt of a completed payment of this user. Someone else's payment is 404. */
     ReceiptFileDto getReceipt(UUID userId, UUID paymentId);
 
-    /** The history: every payment with a receipt, newest first. {@code kind} is null for all of them. */
-    PageResponseDto<ReceiptSummaryDto> getReceipts(UUID userId, ReceiptKind kind, int page, int size);
+    /** The history: every payment with a receipt, newest first. A null {@code kind} or {@code cardId} means any. */
+    PageResponseDto<ReceiptSummaryDto> getReceipts(UUID userId, ReceiptKind kind, UUID cardId, int page, int size);
 
     /** Sends the same PDF to the user's email as an attachment. */
     void emailReceipt(UUID userId, UUID paymentId);

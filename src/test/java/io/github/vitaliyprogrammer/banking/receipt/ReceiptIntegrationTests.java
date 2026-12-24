@@ -14,6 +14,7 @@ import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
 import io.github.vitaliyprogrammer.banking.card.dto.response.CardResponseDto;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
+import io.github.vitaliyprogrammer.banking.card.exception.CardNotFoundException;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
 import io.github.vitaliyprogrammer.banking.exchange.dto.request.ExchangeQuoteRequestDto;
 import io.github.vitaliyprogrammer.banking.exchange.service.ExchangeQuoteService;
@@ -187,15 +188,43 @@ class ReceiptIntegrationTests extends IntegrationTest {
 
         assertThat(history(null)).allSatisfy(receipt ->
                 assertThat(receiptService.getReceipt(clientId, receipt.paymentId()).content()).isNotEmpty());
-        assertThat(receiptService.getReceipts(clientId, null, 1, 2)).satisfies(second -> {
+        assertThat(receiptService.getReceipts(clientId, null, null, 1, 2)).satisfies(second -> {
             assertThat(second.totalElements()).isEqualTo(3);
             assertThat(second.content()).extracting(ReceiptSummaryDto::type).containsExactly(PaymentType.TOP_UP);
         });
-        assertThat(receiptService.getReceipts(createUser(), null, 0, 20).content()).isEmpty();
+        assertThat(receiptService.getReceipts(createUser(), null, null, 0, 20).content()).isEmpty();
     }
 
     private List<ReceiptSummaryDto> history(ReceiptKind kind) {
-        return receiptService.getReceipts(clientId, kind, 0, 20).content();
+        return receiptService.getReceipts(clientId, kind, null, 0, 20).content();
+    }
+
+    @Test
+    void everyCardHasAHistoryOfItsOwn() {
+        wireMock.stubFor(post(urlPathMatching("/.+/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
+        PaymentResponseDto bill = payBill("city-power", "4410012345", "100.00");
+        billPaymentProcessor.processPending();
+        PaymentResponseDto fromVirtual = cardTransfer();
+        UUID virtual = cardService.getCards(clientId).stream()
+                .filter(it -> it.type() == CardType.VIRTUAL).findFirst().orElseThrow().id();
+
+        assertThat(historyOf(card)).extracting(ReceiptSummaryDto::type)
+                .containsExactly(PaymentType.BILL_PAYMENT, PaymentType.TOP_UP);
+        assertThat(historyOf(card).getFirst().paymentId()).isEqualTo(bill.id());
+        assertThat(historyOf(virtual)).extracting(ReceiptSummaryDto::type)
+                .containsExactly(PaymentType.CARD_TRANSFER, PaymentType.TOP_UP);
+        assertThat(receiptService.getReceipts(clientId, ReceiptKind.TRANSFERS, virtual, 0, 20).content())
+                .extracting(ReceiptSummaryDto::paymentId).containsExactly(fromVirtual.id());
+
+        cardService.close(clientId, virtual);
+        assertThat(historyOf(virtual)).as("a closed card keeps its receipts").hasSize(2);
+        UUID stranger = createUser();
+        assertThatThrownBy(() -> receiptService.getReceipts(stranger, null, card, 0, 20))
+                .isInstanceOf(CardNotFoundException.class);
+    }
+
+    private List<ReceiptSummaryDto> historyOf(UUID cardId) {
+        return receiptService.getReceipts(clientId, null, cardId, 0, 20).content();
     }
 
     @Test

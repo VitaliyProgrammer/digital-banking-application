@@ -102,10 +102,12 @@ public class ReceiptServiceImpl implements ReceiptService {
     }
 
     @Override
-    public PageResponseDto<ReceiptSummaryDto> getReceipts(UUID userId, ReceiptKind kind, int page, int size) {
+    public PageResponseDto<ReceiptSummaryDto> getReceipts(UUID userId, ReceiptKind kind, UUID cardId, int page,
+                                                          int size) {
 
         Set<PaymentType> types = kind == null ? EnumSet.allOf(PaymentType.class) : kind.getPaymentTypes();
-        PageResponseDto<List<PaymentResponseDto>> groups = paymentService.getReceiptGroups(userId, types, page, size);
+        PageResponseDto<List<PaymentResponseDto>> groups = paymentService.getReceiptGroups(userId, types, cardId,
+                page, size);
 
         // One question about each provider of the page, however many bills went to it.
         Map<UUID, ProviderCategory> categories = new HashMap<>();

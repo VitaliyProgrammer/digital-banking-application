@@ -5,12 +5,12 @@ import { useSearchParams } from 'react-router';
 import type { Account } from '@/features/accounts/api/accountsApi';
 import { ACCOUNT_CURRENCIES, clientAccountsByCurrency } from '@/features/accounts/model/clientAccounts';
 import { useAccounts } from '@/features/accounts/model/queries';
-import type { Card } from '@/features/cards/api/cardsApi';
 import { useCards } from '@/features/cards/model/queries';
 import { shortIban } from '@/shared/lib/iban';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
+import { cardSources } from '../model/cardSources';
 import type { TransferKind } from '../model/transfers';
 import { OwnRequisites } from '../ui/OwnRequisites';
 import type { TransferSource } from '../ui/SourcePicker';
@@ -31,26 +31,6 @@ function accountSources(accounts: Account[], t: TFunction): TransferSource[] {
     balance: account.balance,
     spendable: account.balance,
   }));
-}
-
-/** Only a working card pays; a card payment may also spend the credit limit of its account. */
-function cardSources(cards: Card[], accounts: Account[], t: TFunction): TransferSource[] {
-  return cards.flatMap((card) => {
-    const account = accounts.find((item) => item.id === card.accountId);
-    if (card.status !== 'ACTIVE' || !account) {
-      return [];
-    }
-    return [
-      {
-        id: card.id,
-        name: t(`cards.types.${card.type}`),
-        number: `•• ${card.maskedNumber.slice(-4)}`,
-        currency: account.currency,
-        balance: account.balance,
-        spendable: account.balance + (account.creditLimit ?? 0),
-      },
-    ];
-  });
 }
 
 /**

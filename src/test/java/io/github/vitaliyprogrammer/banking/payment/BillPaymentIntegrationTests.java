@@ -12,6 +12,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.vitaliyprogrammer.banking.IntegrationTest;
 import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountRequestDto;
+import io.github.vitaliyprogrammer.banking.card.exception.CardNotUsableException;
+import io.github.vitaliyprogrammer.banking.card.exception.CardNotFoundException;
+import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
+import io.github.vitaliyprogrammer.banking.card.service.CardService;
+import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.exception.InsufficientFundsException;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
@@ -57,11 +62,17 @@ class BillPaymentIntegrationTests extends IntegrationTest {
 
     private UUID clientAccount;
 
+    @Autowired
+    private CardService cardService;
+
+    private UUID card;
+
     @BeforeEach
     void clientWithMoney() {
         clientId = createUser();
         clientAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(clientAccount, new BigDecimal("1000.00")));
+        card = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.VIRTUAL)).id();
     }
 
     @Test
@@ -107,17 +118,32 @@ class BillPaymentIntegrationTests extends IntegrationTest {
 
         assertThat(payments).hasSize(2).allSatisfy(payment -> {
             assertThat(payment.status()).isEqualTo(PaymentStatus.PROCESSING);
-            assertThat(payment.providerAccountNumber()).isEqualTo("4410012345");
+            assertThat(payment.fromCardId()).isEqualTo(card);
+            assertThat(payment.fromAccountId()).isEqualTo(clientAccount);
             assertThat(payment.payerName()).isEqualTo("Коваль Олена");
             assertThat(payment.payerAddress()).isEqualTo("Львів, вул. Зелена, 5, кв. 12");
         });
         assertThat(payments).extracting(PaymentResponseDto::batchId).doesNotContainNull().containsOnly(payments.getFirst().batchId());
+        assertThat(payments).extracting(PaymentResponseDto::providerAccountNumber)
+                .containsExactly("4410012345", "7720054321");
         assertThat(repeated).extracting(PaymentResponseDto::id)
                 .containsExactlyElementsOf(payments.stream().map(PaymentResponseDto::id).toList());
         // 300.00 + 1.50 and 200.00 + 1.00, held once.
         assertThat(balanceOf(clientAccount)).isEqualByComparingTo("497.50");
         assertThatThrownBy(() -> paymentService.payBills(clientId, key, batch("300.00", "201.00")))
                 .isInstanceOf(IdempotencyKeyReusedException.class);
+    }
+
+    @Test
+    void aBlockedOrSomeoneElsesCardPaysNothing() {
+        assertThatThrownBy(() -> paymentService.payBills(createUser(), newKey(), batch("300.00", "200.00")))
+                .isInstanceOf(CardNotFoundException.class);
+
+        cardService.block(clientId, card);
+        assertThatThrownBy(() -> paymentService.payBills(clientId, newKey(), batch("300.00", "200.00")))
+                .isInstanceOf(CardNotUsableException.class);
+
+        assertThat(balanceOf(clientAccount)).isEqualByComparingTo("1000.00");
     }
 
     @Test
@@ -189,7 +215,7 @@ class BillPaymentIntegrationTests extends IntegrationTest {
 
     private PaymentResponseDto payElectricity(String amount) {
         return paymentService.payBill(clientId, newKey(), new BillPaymentRequestDto(
-                electricityProvider(), "4410012345", clientAccount, new BigDecimal(amount)));
+                electricityProvider(), "4410012345", card, new BigDecimal(amount)));
     }
 
     private UUID electricityProvider() {
@@ -217,8 +243,8 @@ class BillPaymentIntegrationTests extends IntegrationTest {
 
     private BillBatchRequestDto batch(String electricity, String water) {
         UUID waterProvider = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'city-water'", UUID.class);
-        return new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5, кв. 12", clientAccount,
+        return new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", "12", card,
                 List.of(new BillBatchRequestDto.Bill(electricityProvider(), "4410012345", new BigDecimal(electricity)),
-                        new BillBatchRequestDto.Bill(waterProvider, "4410012345", new BigDecimal(water))));
+                        new BillBatchRequestDto.Bill(waterProvider, "7720054321", new BigDecimal(water))));
     }
 }

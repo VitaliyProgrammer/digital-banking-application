@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { ReceiptActions } from '@/features/receipts/ui/ReceiptActions';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { formatMoney, sumMoney } from '@/shared/lib/money';
-import { formatUaPhone } from '@/shared/lib/phone';
 import { Button } from '@/shared/ui/Button/Button';
 import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import type { Payment, Provider } from '../api/paymentsApi';
@@ -27,17 +26,14 @@ function outcomeOf(payments: Payment[]): Outcome {
   return failed > 0 ? 'partial' : 'success';
 }
 
-function numberOf(provider: Provider, accountNumber = ''): string {
-  return provider.category === 'MOBILE' ? formatUaPhone(accountNumber) : accountNumber;
-}
-
 const TONES = { waiting: 'waiting', success: 'success', partial: 'failure', failure: 'failure' } as const;
 
 interface BillsDoneProps {
   result: BillsResult;
   providers: Provider[];
   source: TransferSource;
-  onAnother: () => void;
+  /** With the companies whose bills were refused: those are worth trying again. */
+  onAnother: (refusedProviderIds: string[]) => void;
 }
 
 /** Every bill after "pay": each provider answers for itself, so each has its own result. */
@@ -47,6 +43,16 @@ export function BillsDone({ result, providers, source, onAnother }: BillsDonePro
   const { request } = result;
   const money = (amount: number) => formatMoney(amount, source.currency, currentLanguage());
   const outcome = outcomeOf(payments);
+  const address = [
+    request.city,
+    request.address,
+    request.apartment && t('payments.bills.done.apartment', { number: request.apartment }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const refused = request.bills
+    .filter((_, index) => payments[index]?.status === 'FAILED')
+    .map(({ providerId }) => providerId);
   const paid = payments.find(({ status }) => status === 'COMPLETED');
   // The money of a refused bill is back, so it is not a part of what was paid.
   const charged = outcome === 'failure' ? payments : payments.filter(({ status }) => status !== 'FAILED');
@@ -59,7 +65,7 @@ export function BillsDone({ result, providers, source, onAnother }: BillsDonePro
       note={outcome === 'success' ? undefined : t(`payments.bills.done.notes.${outcome}`)}
       facts={[
         { label: t('payments.bills.done.payer'), value: `${request.lastName} ${request.firstName}` },
-        { label: t('payments.bills.address'), value: `${request.city}, ${request.address}` },
+        { label: t('payments.bills.done.address'), value: address },
         { label: t('transfers.done.from'), value: <SourceName source={source} /> },
         { label: t('transfers.fee.fee'), value: money(sumMoney(charged.map(({ fee }) => fee))) },
       ]}
@@ -75,9 +81,10 @@ export function BillsDone({ result, providers, source, onAnother }: BillsDonePro
                   <span className={styles.text}>
                     <span className={styles.name}>{t(`payments.categories.${provider.category}`)}</span>
                     <span className={styles.status}>
-                      {numberOf(provider, request.bills[index]?.accountNumber)} ·{' '}
+                      {provider.name}, {request.bills[index]?.accountNumber} ·{' '}
                       {t(`payments.bills.done.statuses.${payment.status}`)}
                     </span>
+                    {payment.failureReason && <span className={styles.reason}>{payment.failureReason}</span>}
                   </span>
                   <span className={styles.amount}>{money(payment.amount)}</span>
                 </div>
@@ -91,7 +98,9 @@ export function BillsDone({ result, providers, source, onAnother }: BillsDonePro
       {outcome !== 'waiting' && paid && <ReceiptActions paymentId={paid.id} />}
 
       <PaymentOutcomeButtons>
-        <Button onClick={onAnother}>{t('payments.bills.done.another')}</Button>
+        <Button onClick={() => onAnother(refused)}>
+          {t(refused.length > 0 ? 'payments.bills.done.retry' : 'payments.bills.done.another')}
+        </Button>
         <ButtonLink variant="soft" to={`/accounts?currency=${source.currency}`}>
           {t('transfers.done.toAccount')}
         </ButtonLink>

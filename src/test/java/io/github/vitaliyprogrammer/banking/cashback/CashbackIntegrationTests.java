@@ -7,6 +7,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.vitaliyprogrammer.banking.IntegrationTest;
 import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountRequestDto;
+import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
+import io.github.vitaliyprogrammer.banking.card.service.CardService;
+import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.cashback.dto.response.CashbackResponseDto;
@@ -43,11 +46,16 @@ class CashbackIntegrationTests extends IntegrationTest {
     @Autowired
     private BillPaymentProcessor billPaymentProcessor;
 
+    @Autowired
+    private CardService cardService;
+
     private final YearMonth thisMonth = YearMonth.now(ZoneId.of("Europe/Kyiv"));
 
     private UUID clientId;
 
     private UUID account;
+
+    private UUID card;
 
     @BeforeEach
     void clientWithMoney() {
@@ -55,6 +63,7 @@ class CashbackIntegrationTests extends IntegrationTest {
         account = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.topUp(clientId, UUID.randomUUID().toString(),
                 new TopUpRequestDto(account, new BigDecimal("50000.00")));
+        card = cardService.issue(clientId, new IssueCardRequestDto(account, CardType.VIRTUAL)).id();
     }
 
     @Test
@@ -108,7 +117,7 @@ class CashbackIntegrationTests extends IntegrationTest {
         UUID providerId = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = ?", UUID.class,
                 providerCode);
         paymentService.payBill(clientId, UUID.randomUUID().toString(),
-                new BillPaymentRequestDto(providerId, accountNumber, account, new BigDecimal(amount)));
+                new BillPaymentRequestDto(providerId, accountNumber, card, new BigDecimal(amount)));
     }
 
     private void acceptAndProcess() {

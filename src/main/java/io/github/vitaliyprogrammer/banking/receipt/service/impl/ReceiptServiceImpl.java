@@ -203,13 +203,12 @@ public class ReceiptServiceImpl implements ReceiptService {
     private ReceiptDocumentDto billPayment(PaymentResponseDto payment, String receiptNumber) {
 
         ProviderResponseDto provider = paymentService.getProvider(payment.providerId());
-        AccountReferenceDto from = accountService.getAccountReference(payment.fromAccountId());
         boolean mobile = provider.category() == ProviderCategory.MOBILE;
 
         List<Row> rows = new ArrayList<>();
         rows.add(Row.of(mobile ? "Оператор" : "Отримувач", provider.name()));
         rows.add(Row.of(mobile ? "Номер телефону" : "Особовий рахунок", payment.providerAccountNumber()));
-        rows.add(Row.of("Рахунок списання", iban(from.number())));
+        rows.add(billSource(payment));
         rows.add(Row.of("Сума", money(payment.amount(), payment.currency())));
         rows.add(Row.of("Комісія", money(payment.fee(), payment.currency())));
         rows.add(Row.total("Разом списано", money(payment.amount().add(payment.fee()), payment.currency())));
@@ -242,7 +241,7 @@ public class ReceiptServiceImpl implements ReceiptService {
         List<Row> rows = new ArrayList<>();
         rows.add(Row.of("Платник", first.payerName()));
         rows.add(Row.of("Адреса", first.payerAddress()));
-        rows.add(Row.of("Рахунок списання", iban(accountService.getAccountReference(first.fromAccountId()).number())));
+        rows.add(billSource(first));
         for (PaymentResponseDto bill : paid) {
             ProviderResponseDto provider = paymentService.getProvider(bill.providerId());
             rows.add(Row.of(service(provider.category()), money(bill.amount(), bill.currency()),
@@ -256,6 +255,16 @@ public class ReceiptServiceImpl implements ReceiptService {
         return new ReceiptDocumentDto(issueNumber(first), "Квитанція про оплату",
                 MINUS + money(amount.add(fee), first.currency()), null, "Оплачено послуг: " + paid.size(), rows,
                 "ID групи платежів", first.batchId().toString());
+    }
+
+    /** Bills paid before the client could choose a card have only an account. */
+    private Row billSource(PaymentResponseDto bill) {
+
+        String iban = iban(accountService.getAccountReference(bill.fromAccountId()).number());
+
+        return bill.fromCardId() == null
+                ? Row.of("Рахунок списання", iban)
+                : Row.of("Картка", "•••• " + cardService.getCardReference(bill.fromCardId()).lastFour(), iban);
     }
 
     private static BigDecimal sum(List<PaymentResponseDto> payments, Function<PaymentResponseDto, BigDecimal> part) {

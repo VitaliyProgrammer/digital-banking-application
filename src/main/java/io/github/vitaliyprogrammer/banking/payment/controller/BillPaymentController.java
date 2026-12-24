@@ -68,7 +68,7 @@ public class BillPaymentController {
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Pay a bill",
-            description = "Holds the money and answers at once with status PROCESSING. The bank then pays the "
+            description = "Holds the money on the account of the card and answers at once with status PROCESSING. The bank then pays the "
                     + "provider in the background: COMPLETED, or FAILED with the money returned. "
                     + "Check the result with GET /payments/{paymentId}")
     public PaymentResponseDto payBill(@CurrentUserId UUID userId,
@@ -82,7 +82,7 @@ public class BillPaymentController {
     @PostMapping("/batch")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Pay several bills at once",
-            description = "One payer and address for all of them. The money of every bill is held "
+            description = "One card, payer and address for all of them. The money of every bill is held "
                     + "together: if it is not enough for all, none is paid. Then every bill is a payment of its own, "
                     + "with its own status. The receipt is one for the whole batch: ask for it with any completed payment")
     public List<PaymentResponseDto> payBills(@CurrentUserId UUID userId,

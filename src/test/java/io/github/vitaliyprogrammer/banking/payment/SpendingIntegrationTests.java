@@ -72,9 +72,10 @@ class SpendingIntegrationTests extends IntegrationTest {
                 new SavingsTransferRequestDto(clientAccount, new BigDecimal("500.00")));
 
         wireMock.stubFor(post(urlPathEqualTo("/city-power/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
+        UUID card = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.VIRTUAL)).id();
         UUID electricity = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'city-power'", UUID.class);
         paymentService.payBill(clientId, newKey(),
-                new BillPaymentRequestDto(electricity, "4410012345", clientAccount, new BigDecimal("300.00")));
+                new BillPaymentRequestDto(electricity, "4410012345", card, new BigDecimal("300.00")));
         billPaymentProcessor.processPending();
 
         LocalDate today = LocalDate.now(clock.withZone(ZoneId.of("Europe/Kyiv")));
@@ -85,6 +86,10 @@ class SpendingIntegrationTests extends IntegrationTest {
                 new CategoryTotal(SpendingCategory.SAVINGS, new BigDecimal("500.00")),
                 new CategoryTotal(SpendingCategory.UTILITIES, new BigDecimal("300.00")));
         assertThat(spending.total()).isEqualByComparingTo("1800.00");
+
+        assertThat(paymentService.getCardSpending(clientId, card, today, today).categories())
+                .as("the bill is the only thing paid with the card itself")
+                .containsExactly(new CategoryTotal(SpendingCategory.UTILITIES, new BigDecimal("300.00")));
 
         SpendingResponseDto yesterday = paymentService.getSpending(clientId, today.minusDays(1), today.minusDays(1));
         assertThat(yesterday.categories()).isEmpty();

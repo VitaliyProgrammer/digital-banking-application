@@ -19,18 +19,20 @@ export interface TransferSource {
 }
 
 interface SourcePickerProps {
+  /** "Звідки" when there is nothing more exact to say. */
+  legend?: string;
   sources: TransferSource[];
   value: string;
   onChange: (sourceId: string) => void;
 }
 
-export function SourcePicker({ sources, value, onChange }: SourcePickerProps) {
+export function SourcePicker({ legend, sources, value, onChange }: SourcePickerProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
 
   return (
     <fieldset className={styles.group}>
-      <legend className={styles.legend}>{t('transfers.from')}</legend>
+      <legend className={styles.legend}>{legend ?? t('transfers.from')}</legend>
       <div className={styles.options}>
         {sources.map((source) => (
           <label key={source.id} className={cn(styles.option, source.id === value && styles.chosen)}>

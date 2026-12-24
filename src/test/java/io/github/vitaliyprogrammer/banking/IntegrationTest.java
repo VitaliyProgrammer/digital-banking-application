@@ -82,6 +82,8 @@ public abstract class IntegrationTest {
     void forgetOtherTestsSetup() {
         wireMock.resetAll();
         mailServer.acceptEverything();
+        // The bank offers no home companies of its own now, but it can: tests pay them under their short codes.
+        jdbcTemplate.update("UPDATE providers SET active = TRUE");
     }
 
     private static WireMockServer startWireMock() {

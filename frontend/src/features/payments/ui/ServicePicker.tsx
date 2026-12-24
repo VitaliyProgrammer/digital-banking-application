@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/shared/lib/cn';
 import { CheckIcon } from '@/shared/ui/icons';
 import type { HomeService } from '../model/billsSchema';
 import { CategoryIcon } from './CategoryIcon';
@@ -23,7 +22,7 @@ export function ServicePicker({ services, chosen, onToggle }: ServicePickerProps
           <button
             key={service}
             type="button"
-            className={cn(styles.tile, isChosen && styles.chosen)}
+            className={styles.tile}
             aria-pressed={isChosen}
             onClick={() => onToggle(service)}
           >
@@ -31,7 +30,7 @@ export function ServicePicker({ services, chosen, onToggle }: ServicePickerProps
             {t(`payments.categories.${service}`)}
             {isChosen && (
               <span className={styles.check}>
-                <CheckIcon size={12} />
+                <CheckIcon size={14} />
               </span>
             )}
           </button>

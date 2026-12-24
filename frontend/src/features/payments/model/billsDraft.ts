@@ -1,9 +1,9 @@
 import type { ProviderCategory } from '@/features/cashback/api/cashbackApi';
-import type { BillBatchRequest, Provider } from '../api/paymentsApi';
+import type { BillBatchRequest, PaidCompany, Provider } from '../api/paymentsApi';
 import type { BillsFormInput, BillsFormOutput, HomeService } from './billsSchema';
 
-export function emptyBill(category: HomeService): BillsFormInput['bills'][number] {
-  return { category, serviceName: '', company: '', amount: '' };
+export function emptyBill(category: HomeService, company = ''): BillsFormInput['bills'][number] {
+  return { category, serviceName: '', company, amount: '' };
 }
 
 export function emptyBills(payer: { firstName: string; lastName: string }): BillsFormInput {
@@ -30,24 +30,20 @@ export function nextBills(typed: BillsFormInput, refused: ProviderCategory[]): B
   return { ...typed, bills };
 }
 
-function sameName(one: string, other: string): boolean {
-  return one.trim().toLowerCase() === other.trim().toLowerCase();
+/** The bank's entry for any company of this service: the client says which one. */
+export function providerOf(providers: Provider[], category: ProviderCategory): Provider | undefined {
+  return providers.find((provider) => provider.category === category && provider.namedByClient);
 }
 
-export function companiesOf(providers: Provider[], category: ProviderCategory): Provider[] {
-  return providers.filter((provider) => provider.category === category && !provider.namedByClient);
-}
-
-/** A company from the bank's list, or the bank's entry for "any other" when the client typed one of their own. */
-export function providerOf(
-  providers: Provider[],
+/** The names typed before for this service, the last one first, each once. */
+export function savedNames(
+  saved: PaidCompany[],
   category: ProviderCategory,
-  company: string,
-): Provider | undefined {
-  return (
-    companiesOf(providers, category).find(({ name }) => sameName(name, company)) ??
-    providers.find((provider) => provider.category === category && provider.namedByClient)
-  );
+  field: 'companyName' | 'serviceName',
+): string[] {
+  return [
+    ...new Set(saved.filter((item) => item.category === category).flatMap((item) => item[field] ?? [])),
+  ];
 }
 
 export function toRequestBill(
@@ -59,7 +55,7 @@ export function toRequestBill(
     providerId: provider.id,
     accountNumber,
     amount,
-    ...(provider.namedByClient && { companyName: company }),
+    companyName: company,
     ...(category === 'OTHER' && { serviceName }),
   };
 }

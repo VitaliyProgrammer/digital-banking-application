@@ -85,15 +85,19 @@ class CashbackIntegrationTests extends IntegrationTest {
     }
 
     @Test
-    void aCompanyTypedByTheClientEarnsNoCashback() {
+    void aTypedCompanyEarnsTheRateOfItsServiceAndAnUnknownServiceNothing() {
         UUID ownWater = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'own-water-uah'", UUID.class);
+        UUID other = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'other-uah'", UUID.class);
         paymentService.payBills(clientId, UUID.randomUUID().toString(), new BillBatchRequestDto("Олена", "Коваль",
-                "Львів", "вул. Зелена, 5", null, card, List.of(new BillBatchRequestDto.Bill(
-                ownWater, "4410012345", new BigDecimal("1000.00"), null, "Водоканал Стрий"))));
+                "Львів", "вул. Зелена, 5", null, card, List.of(
+                new BillBatchRequestDto.Bill(ownWater, "4410012345", new BigDecimal("1000.00"), null, "Водоканал Стрий"),
+                new BillBatchRequestDto.Bill(other, "4410012345", new BigDecimal("1000.00"), "Охорона", "ТОВ Щит"))));
 
         acceptAndProcess();
 
-        assertThat(cashbackService.getCashback(clientId, thisMonth).items()).isEmpty();
+        CashbackResponseDto cashback = cashbackService.getCashback(clientId, thisMonth);
+        assertThat(cashback.items()).hasSize(1);
+        assertThat(cashback.earned()).isEqualByComparingTo("10.00");       // 1% of 1000
     }
 
     @Test

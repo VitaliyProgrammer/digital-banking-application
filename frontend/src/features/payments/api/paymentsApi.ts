@@ -49,6 +49,15 @@ export interface Provider {
   namedByClient: boolean;
 }
 
+/** A company the client typed in an earlier bill. */
+export interface PaidCompany {
+  category: ProviderCategory;
+  currency: Currency;
+  /** Only for OTHER. */
+  serviceName: string | null;
+  companyName: string;
+}
+
 export interface BillPaymentRequest {
   providerId: string;
   /** The personal account at the provider, or a phone number for a mobile operator. */
@@ -146,6 +155,9 @@ export const paymentsApi = {
 
   /** The money of every bill is held together, or none is paid. The payments come in the order of the bills,
    * still PROCESSING; the results are asked for with `payment`. */
+  /** The last one paid first. */
+  paidCompanies: () => request<PaidCompany[]>('/bill-payments/companies'),
+
   payBills: (batch: BillBatchRequest, idempotencyKey: string) =>
     request<Payment[]>('/bill-payments/batch', {
       method: 'POST',

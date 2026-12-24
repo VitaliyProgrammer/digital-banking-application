@@ -13,8 +13,9 @@ import { CategoryIcon } from './CategoryIcon';
 interface BillRowProps {
   index: number;
   category: HomeService;
-  /** The names of the companies the card can pay for this service. */
+  /** Typed in earlier bills. */
   companies: string[];
+  serviceNames: string[];
   currency: Currency;
   control: Control<BillsFormInput, unknown, BillsFormOutput>;
   register: UseFormRegister<BillsFormInput>;
@@ -27,6 +28,7 @@ export function BillRow({
   index,
   category,
   companies,
+  serviceNames,
   currency,
   control,
   register,
@@ -38,8 +40,6 @@ export function BillRow({
   const name = t(`payments.categories.${category}`);
   const error = errors.bills?.[index];
   const isOther = category === 'OTHER';
-  const isListed = (company: string) =>
-    companies.some((listed) => listed.toLowerCase().includes(company.trim().toLowerCase()));
 
   return (
     <div className={styles.bill} role="group" aria-label={name}>
@@ -49,12 +49,21 @@ export function BillRow({
       </div>
       <div className={cn(styles.fields, isOther && styles.other)}>
         {isOther && (
-          <TextField
-            label={t('payments.bills.otherService')}
-            placeholder={t('payments.bills.otherServiceExample')}
-            autoComplete="off"
-            error={fieldErrorText(error?.serviceName)}
-            {...register(`bills.${index}.serviceName`)}
+          <Controller
+            control={control}
+            name={`bills.${index}.serviceName`}
+            render={({ field: { ref, value, onChange, onBlur } }) => (
+              <ComboField
+                ref={ref}
+                label={t('payments.bills.otherService')}
+                placeholder={t('payments.bills.otherServiceExample')}
+                options={serviceNames}
+                value={value}
+                onChange={onChange}
+                onBlur={onBlur}
+                error={fieldErrorText(error?.serviceName)}
+              />
+            )}
           />
         )}
         <Controller
@@ -64,18 +73,18 @@ export function BillRow({
             <ComboField
               ref={ref}
               label={t(isOther ? 'payments.bills.otherCompany' : 'payments.company')}
-              placeholder={t(isOther ? 'payments.bills.otherCompanyExample' : 'payments.chooseCompany')}
+              placeholder={t(
+                isOther ? 'payments.bills.otherCompanyExample' : 'payments.bills.companyExample',
+              )}
               options={companies}
               value={value}
               onChange={onChange}
               onBlur={onBlur}
               error={fieldErrorText(error?.company)}
-              hint={!isOther && !isListed(value) ? t('payments.bills.ownCompany') : undefined}
             />
           )}
         />
         <TextField
-          className={styles.amount}
           label={t('payments.amount')}
           inputMode="decimal"
           autoComplete="off"

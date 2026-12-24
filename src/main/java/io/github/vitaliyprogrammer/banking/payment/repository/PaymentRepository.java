@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.payment.repository;
 
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
 import io.github.vitaliyprogrammer.banking.payment.entity.Payment;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
 import jakarta.persistence.LockModeType;
@@ -42,6 +43,16 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Payment p where p.id = :id")
     Optional<Payment> findByIdForUpdate(UUID id);
+
+    @Query("""
+            select new io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto(
+                provider.category, p.currency, p.serviceName, p.companyName)
+            from Payment p join Provider provider on provider.id = p.providerId
+            where p.initiatorId = :userId and p.companyName is not null and p.status <> FAILED
+            group by provider.category, p.currency, p.serviceName, p.companyName
+            order by max(p.createdAt) desc
+            """)
+    List<PaidCompanyDto> findPaidCompanies(UUID userId);
 
     /**
      * What a receipt is given for, newest first: the id of a payment, or of a batch for bills paid together. A batch

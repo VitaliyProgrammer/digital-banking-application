@@ -31,6 +31,7 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.SavingsTransferRe
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
@@ -271,6 +272,13 @@ public class PaymentServiceImpl implements PaymentService {
         return providerRepository.findAllByActiveTrueOrderByCategoryAscNameAsc().stream()
                 .map(ProviderResponseDto::from)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaidCompanyDto> getPaidCompanies(UUID userId) {
+
+        return paymentRepository.findPaidCompanies(userId);
     }
 
     @Override

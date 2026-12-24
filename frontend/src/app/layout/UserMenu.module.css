@@ -48,7 +48,7 @@
 }
 
 .email {
-  font-size: 14.5px;
+  font-size: 15.5px;
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
@@ -62,20 +62,20 @@
 }
 
 .label {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--color-text-secondary);
 }
 
 .confirmed {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--color-positive);
 }
 
 .since {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-muted);
 }
 
@@ -101,7 +101,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  font: 700 15px var(--font-sans);
+  font: 700 16px var(--font-sans);
   color: var(--color-text);
   text-align: left;
   cursor: pointer;
@@ -115,7 +115,7 @@
 .failed {
   margin: 0;
   padding: 10px;
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--color-positive);
 }

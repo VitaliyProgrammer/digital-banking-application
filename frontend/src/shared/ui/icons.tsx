@@ -60,6 +60,18 @@ export const LockIcon = () => (
   </Icon>
 );
 
+/** The large padlock over a blocked card. */
+export const PadlockIcon = () => (
+  <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+    <path d="M13 19v-6a8 8 0 0 1 16 0v6" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
+    <path
+      fillRule="evenodd"
+      d="M13 17.500h16a5 5 0 0 1 5 5V32a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5v-9.500a5 5 0 0 1 5-5Zm8 5.500a2.8 2.8 0 0 0-1.400 5.200V31a1.400 1.400 0 0 0 2.8 0v-2.800A2.8 2.8 0 0 0 21 23Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
 export const PinIcon = () => (
   <Icon size={15} strokeWidth={2.2}>
     <circle cx="6" cy="12" r="1.6" />

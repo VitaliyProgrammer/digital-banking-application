@@ -61,13 +61,14 @@ public class CashbackServiceImpl implements CashbackService {
     /**
      * BEFORE_COMMIT: runs inside the payment's own transaction, right before it commits. The cashback row and the
      * completed payment are saved together or not at all, so cashback is never earned for a payment that rolled back.
-     * The cap is UAH, so only UAH payments earn cashback (all providers today bill in UAH).
+     * The cap is UAH, so only UAH payments earn cashback. A company typed by the client earns none: it can be anybody,
+     * also a friend who sends the money back.
      */
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void onBillPaymentCompleted(BillPaymentCompletedEvent event) {
 
         BigDecimal rate = properties.rate(event.category());
-        if (rate.signum() <= 0 || event.currency() != Currency.UAH) {
+        if (rate.signum() <= 0 || event.companyNamedByClient() || event.currency() != Currency.UAH) {
             return;
         }
 

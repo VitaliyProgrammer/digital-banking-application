@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import type { Currency } from '@/shared/lib/money';
+import { PadlockIcon } from '@/shared/ui/icons';
 import type { Card } from '../api/cardsApi';
 import { CARD_DETAILS_VISIBLE_MS, useCardDetails } from '../model/queries';
 import styles from './BankCard.module.css';
@@ -58,6 +59,14 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
             holderName={holderName}
           />
         </span>
+
+        {(card.status === 'BLOCKED' || card.status === 'PIN_LOCKED') && (
+          <span className={cn(styles.face, styles.lock)} aria-hidden="true">
+            <span className={styles.lockBadge}>
+              <PadlockIcon />
+            </span>
+          </span>
+        )}
 
         <span className={cn(styles.face, styles.back)} aria-hidden={!flipped}>
           <span className={styles.stripe} />

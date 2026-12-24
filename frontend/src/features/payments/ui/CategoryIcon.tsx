@@ -15,20 +15,28 @@ import {
 } from '@/shared/ui/icons';
 import styles from './CategoryIcon.module.css';
 
-const LOOKS: Record<ProviderCategory, { icon: ReactNode; tone: 'utilities' | 'internet' | 'mobile' }> = {
-  ELECTRICITY: { icon: <BoltIcon />, tone: 'utilities' },
-  WATER: { icon: <DropIcon />, tone: 'utilities' },
-  GAS: { icon: <FlameIcon />, tone: 'utilities' },
-  HEATING: { icon: <HeatingIcon />, tone: 'utilities' },
-  INTERNET: { icon: <WifiIcon />, tone: 'internet' },
-  TV: { icon: <TvIcon />, tone: 'utilities' },
-  WASTE: { icon: <WasteIcon />, tone: 'utilities' },
-  METERS: { icon: <MeterIcon />, tone: 'utilities' },
-  OTHER: { icon: <HomeServiceIcon />, tone: 'utilities' },
-  MOBILE: { icon: <PhoneIcon />, tone: 'mobile' },
+const ICONS: Record<ProviderCategory, ReactNode> = {
+  ELECTRICITY: <BoltIcon />,
+  WATER: <DropIcon />,
+  GAS: <FlameIcon />,
+  HEATING: <HeatingIcon />,
+  INTERNET: <WifiIcon />,
+  TV: <TvIcon />,
+  WASTE: <WasteIcon />,
+  METERS: <MeterIcon />,
+  OTHER: <HomeServiceIcon />,
+  MOBILE: <PhoneIcon />,
 };
 
-export function CategoryIcon({ category }: { category: ProviderCategory }) {
-  const { icon, tone } = LOOKS[category];
-  return <span className={cn(styles.icon, styles[tone])}>{icon}</span>;
+interface CategoryIconProps {
+  category: ProviderCategory;
+  size?: 'medium' | 'large';
+}
+
+export function CategoryIcon({ category, size = 'medium' }: CategoryIconProps) {
+  return (
+    <span className={cn(styles.icon, styles[category], size === 'large' && styles.large)}>
+      {ICONS[category]}
+    </span>
+  );
 }

@@ -48,7 +48,8 @@ public class BillPaymentController {
     @Operation(summary = "Get providers",
             description = "Companies you can pay: electricity, water, gas, heating, internet, television, "
                     + "waste, meters, mobile operators. Each takes one currency, so pay it with a card in that currency. "
-                    + "OTHER is for a service missing here: pay it in a batch, with serviceName and companyName")
+                    + "A provider with namedByClient is any company missing here: pay it in a batch, with companyName, "
+                    + "and for OTHER with serviceName too")
     public List<ProviderResponseDto> getProviders() {
 
         return paymentService.getProviders();

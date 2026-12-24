@@ -137,7 +137,7 @@ class ReceiptIntegrationTests extends IntegrationTest {
     @Test
     void billsPaidTogetherShareOneReceiptWithOnlyTheServicesThatWerePaid() throws IOException {
         wireMock.stubFor(post(urlPathMatching("/.+/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
-        List<PaymentResponseDto> all = payTogether("city-power", "city-water", "gas-network", "heat-supply", "fiber-net",
+        List<PaymentResponseDto> all = payTogether("city-power", "city-water", "own-gas-uah", "heat-supply", "fiber-net",
                 "city-tv", "clean-city", "meter-service", "other-uah");
         assertThatThrownBy(() -> receiptService.getReceipt(clientId, all.getFirst().id()))
                 .isInstanceOf(ReceiptNotAvailableException.class);
@@ -149,7 +149,7 @@ class ReceiptIntegrationTests extends IntegrationTest {
                 .contains("Коваль Олена", "Львів, вул. Зелена, 5", "•••• " + lastFour, "Оплачено послуг: 9", "Електроенергія", "Вода", "Газ",
                         "Опалення", "Інтернет", "Телебачення", "Вивіз сміття", "Лічильники", "Інша послуга",
                         // Letters missing from the font must not cost the client the receipt.
-                        "Охорона будинку, Щит ??", "900,00 ₴", all.getFirst().batchId().toString());
+                        "Охорона будинку, Щит ??", "\nЩит ??, 4410012345", "900,00 ₴", all.getFirst().batchId().toString());
         // Whichever bill is asked about, it is the same receipt.
         assertThat(receiptService.getReceipt(clientId, all.getLast().id()).fileName()).isEqualTo(receipt.fileName());
 

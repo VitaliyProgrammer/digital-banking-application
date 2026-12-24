@@ -34,4 +34,7 @@ public class Provider {
     private Currency currency;
 
     private boolean active;
+
+    /** Not one company but a place for any: the client types which one, see Payment.companyName. */
+    private boolean namedByClient;
 }

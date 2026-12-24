@@ -96,7 +96,7 @@ export function PaymentsPage() {
           />
         )}
         {source && kind === 'bills' && !billsResult && (
-          <BillsForm providers={companies} source={source} initial={draft} onDone={setBillsResult} />
+          <BillsForm providers={providers.data} source={source} initial={draft} onDone={setBillsResult} />
         )}
         {source && kind === 'bills' && billsResult && (
           <BillsDone

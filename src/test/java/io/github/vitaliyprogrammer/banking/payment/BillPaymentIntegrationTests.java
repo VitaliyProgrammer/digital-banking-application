@@ -154,6 +154,19 @@ class BillPaymentIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void aListedServiceIsPaidToACompanyTheClientTyped() {
+        assertThatThrownBy(() -> paymentService.payBills(clientId, newKey(), other(card, "own-water-uah", null, " ")))
+                .isInstanceOf(ServiceNameRequiredException.class);
+
+        PaymentResponseDto payment = paymentService
+                .payBills(clientId, newKey(), other(card, "own-water-uah", null, " Водоканал Стрий ")).getFirst();
+
+        assertThat(payment.companyName()).isEqualTo("Водоканал Стрий");
+        assertThat(payment.serviceName()).isNull();
+        assertThat(payment.description()).isEqualTo("Водоканал Стрий, 4410012345");
+    }
+
+    @Test
     void aHomeAbroadIsPaidWithACardInItsCurrency() {
         UUID euroAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.EUR)).id();
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(euroAccount, new BigDecimal("100.00")));

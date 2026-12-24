@@ -16,6 +16,8 @@ public record BillPaymentCompletedEvent(
         UUID userId,
         UUID accountId,
         ProviderCategory category,
+        /* The company is not in the bank's list: only the client knows who was paid. */
+        boolean companyNamedByClient,
         Currency currency,
         BigDecimal amount,
         Instant completedAt

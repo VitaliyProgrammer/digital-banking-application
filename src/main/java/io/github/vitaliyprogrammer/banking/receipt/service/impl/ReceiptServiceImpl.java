@@ -292,10 +292,11 @@ public class ReceiptServiceImpl implements ReceiptService {
                 "ID групи платежів", first.batchId().toString());
     }
 
-    /** For OTHER both the service and the company are the client's words: "Охорона, ТОВ «Щит»". */
+    /** What the client typed, when the bank's list did not have it: "ТОВ «Щит»", and for OTHER "Охорона, ТОВ «Щит»". */
     private static String paidTo(PaymentResponseDto bill, ProviderResponseDto provider) {
 
-        return bill.serviceName() == null ? provider.name() : bill.serviceName() + ", " + bill.companyName();
+        String company = bill.companyName() == null ? provider.name() : bill.companyName();
+        return bill.serviceName() == null ? company : bill.serviceName() + ", " + company;
     }
 
     /** Bills paid before the client could choose a card have only an account. */

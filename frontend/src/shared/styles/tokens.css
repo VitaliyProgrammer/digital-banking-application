@@ -54,17 +54,9 @@
   --color-danger-tint: #fef2f2;
   --color-on-danger: #ffffff;
 
-  /* The result of a payment: green, amber and red mean the same in every theme, so no theme changes them */
-  --outcome-icon: #ffffff;
-  --outcome-success: linear-gradient(180deg, #34c268, #15803d);
-  --outcome-success-shadow: 0 12px 20px -8px rgba(21, 128, 61, 0.65);
-  --outcome-waiting: linear-gradient(180deg, #f0a32b, #b45309);
-  --outcome-waiting-shadow: 0 12px 20px -8px rgba(180, 83, 9, 0.6);
-  --outcome-failure: linear-gradient(180deg, #ef5350, #b91c1c);
-  --outcome-failure-shadow: 0 12px 20px -8px rgba(185, 28, 28, 0.6);
-  --outcome-relief:
-    0 3px 6px rgba(0, 0, 0, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.35),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.16);
+  /* A paid payment is green in every theme: no theme with a colour of its own changes these two */
+  --outcome-success: #dcfce7;
+  --outcome-success-icon: #14532d;
 
   /* Primary button of the mockup */
   --button-primary-text: #0b3b1e;
@@ -100,6 +92,13 @@
   --card-chip-edge: inset 0 0 0 1px rgba(120, 80, 0, 0.35);
   --card-emboss: #f1f5ee;
   --card-emboss-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.22);
+  /* The padlock on a blocked card */
+  --card-lock-badge: linear-gradient(160deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.9));
+  --card-lock-badge-shadow:
+    0 14px 28px -8px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  /* The desk drawn in the PDF of a receipt (ReceiptPdfRenderer.DESK) */
+  --receipt-desk: #e7ebf0;
   --card-network-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 
   /* "Where the money went": one colour per category */
@@ -124,6 +123,20 @@
   --pill-internet-text: #5b21b6;
   --pill-utilities: #fdf2cb;
   --pill-utilities-text: #92400e;
+
+  /* The other services of a home, as light and as muted as the pills above */
+  --service-water: #d8f3f3;
+  --service-water-text: #115e67;
+  --service-gas: #fde8d6;
+  --service-gas-text: #9a3412;
+  --service-heating: #fae0dc;
+  --service-heating-text: #991b1b;
+  --service-tv: #e1e7fd;
+  --service-tv-text: #3538a8;
+  --service-waste: #dcf5e1;
+  --service-waste-text: #166534;
+  --service-meters: #e5eaf0;
+  --service-meters-text: #3c4a5e;
   --progress-fill: linear-gradient(90deg, #bef264, #22c55e);
   /* A groove with a rounded bar lying in it */
   --progress-track-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(0, 0, 0, 0.04);
@@ -137,8 +150,8 @@
   --logo-bar-high: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
   --logo-bar-high-on-dark: linear-gradient(180deg, #bbf7d0 0%, #4ade80 100%);
   --logo-name: #15803d;
-  --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.16);
-  --logo-text-shadow: 0 1px 2px rgba(15, 42, 68, 0.22);
+  --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.45);
+  --logo-text-shadow: 0 2px 3px rgba(15, 42, 68, 0.38);
 
   /* Typography */
   --font-sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
@@ -262,13 +275,28 @@
   --pill-internet-text: #ddd6fe;
   --pill-utilities: #42341a;
   --pill-utilities-text: #fde68a;
+  --service-water: #113c40;
+  --service-water-text: #a5f3fc;
+  --service-gas: #48290f;
+  --service-gas-text: #fdba74;
+  --service-heating: #4a1f1c;
+  --service-heating-text: #fecaca;
+  --service-tv: #232c5c;
+  --service-tv-text: #c7d2fe;
+  --service-waste: #17402b;
+  --service-waste-text: #bbf7d0;
+  --service-meters: #2a3542;
+  --service-meters-text: #cbd5e1;
+
+  --outcome-success: #17402b;
+  --outcome-success-icon: #bbf7d0;
 
   --scrollbar-thumb: #35594a;
   --scrollbar-thumb-hover: #409f67;
 
   --logo-name: #4ade80;
-  --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
-  --logo-text-shadow: none;
+  --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.6);
+  --logo-text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
 
   --shadow-panel: 0 20px 40px -28px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--color-border-panel);
   --shadow-control: 0 6px 14px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--color-border-control);

@@ -61,10 +61,11 @@ public record BillBatchRequestDto(
             @Digits(integer = 13, fraction = 2)
             BigDecimal amount,
 
-            /* Needed when the provider is of the OTHER category, ignored for the rest: what is paid and to whom. */
+            /* Needed when the provider is of the OTHER category, ignored for the rest: what is paid. */
             @Size(max = 60)
             String serviceName,
 
+            /* Needed when the provider is named by the client, ignored for the rest: who is paid. */
             @Size(max = 100)
             String companyName
     ) {

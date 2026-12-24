@@ -3,7 +3,7 @@ package io.github.vitaliyprogrammer.banking.payment.exception;
 import io.github.vitaliyprogrammer.banking.common.exception.ApplicationException;
 import org.springframework.http.HttpStatus;
 
-/** An OTHER bill has no company of its own in the bank's list, so the client says what is paid and to whom. */
+/** The company is not in the bank's list, so the client says who is paid, and for an OTHER bill also for what. */
 public class ServiceNameRequiredException extends ApplicationException {
 
     public ServiceNameRequiredException() {

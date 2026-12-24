@@ -3,7 +3,7 @@ import type { ProviderCategory } from '@/features/cashback/api/cashbackApi';
 import { parseAmountInput } from '@/shared/lib/amountInput';
 import { normalizeUaPhone } from '@/shared/lib/phone';
 
-/** The bills of a home, in the order of the form. Mobile is not one of them: it has no address. */
+/** The bills of a home, in the order of the tiles. Mobile is not one of them: it has no address. */
 export const HOME_SERVICES = [
   'ELECTRICITY',
   'WATER',
@@ -13,7 +13,10 @@ export const HOME_SERVICES = [
   'TV',
   'WASTE',
   'METERS',
+  'OTHER',
 ] as const satisfies ProviderCategory[];
+
+export type HomeService = (typeof HOME_SERVICES)[number];
 
 /** The bank's limits (BillBatchRequestDto). */
 const BILL_MIN = 1;
@@ -41,34 +44,18 @@ const personalAccount = requiredText
       .regex(/^[0-9A-Za-z-]+$/, 'validation.personalAccount'),
   );
 
-/** A service without a sum is not paid this time, whatever else is filled in. */
-function paidWithSum<Typed extends { amount: string }, Bill>(
-  typedSchema: z.ZodType<Typed, Typed>,
-  billSchema: z.ZodType<Bill>,
-) {
-  return typedSchema.transform((typed, context) => {
-    if (typed.amount.trim() === '') {
-      return undefined;
-    }
-    const bill = billSchema.safeParse(typed);
-    if (!bill.success) {
-      bill.error.issues.forEach(({ path, message }) => context.addIssue({ code: 'custom', path, message }));
-      return z.NEVER;
-    }
-    return bill.data;
-  });
-}
+const company = z.string().trim().min(1, 'validation.company').max(100, 'validation.tooLong');
 
-const listedBill = paidWithSum(
-  z.object({ providerId: z.string(), amount: z.string() }),
-  z.object({ providerId: z.string().min(1, 'validation.provider'), amount: billAmountSchema }),
-);
-
-/** A service no list knows: the client names it and the company in their own words. */
-const otherBill = paidWithSum(
-  z.object({ serviceName: z.string(), companyName: z.string(), amount: z.string() }),
-  z.object({ serviceName: text(60), companyName: text(100), amount: billAmountSchema }),
-);
+const bill = z.discriminatedUnion('category', [
+  z.object({
+    category: z.enum(HOME_SERVICES).exclude(['OTHER']),
+    serviceName: z.string(),
+    company,
+    amount: billAmountSchema,
+  }),
+  /** A service no list knows: the client names it too. */
+  z.object({ category: z.literal('OTHER'), serviceName: text(60), company, amount: billAmountSchema }),
+]);
 
 export const billsSchema = z.object({
   lastName: text(100),
@@ -79,8 +66,8 @@ export const billsSchema = z.object({
   apartment: z.string().trim().max(20, 'validation.tooLong'),
   /** One for every service: the number of the home. */
   accountNumber: personalAccount,
-  services: z.record(z.enum(HOME_SERVICES), listedBill),
-  other: otherBill,
+  /** The chosen services, each at most once. */
+  bills: z.array(bill).min(1),
 });
 
 export type BillsFormInput = z.input<typeof billsSchema>;

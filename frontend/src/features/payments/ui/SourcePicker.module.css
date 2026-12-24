@@ -6,7 +6,7 @@
 }
 
 .legend {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   padding: 0;
   font-size: 16px;
   font-weight: 700;
@@ -77,6 +77,67 @@
   white-space: nowrap;
 }
 
+/* A card in miniature: the colours of its type, as on the card itself. The chosen one is lifted and ringed. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 132px;
+  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--card-front-glow), var(--card-front);
+  color: var(--color-on-card);
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.card:has(.radio:focus-visible) {
+  outline: 2px solid var(--color-indicator);
+  outline-offset: 5px;
+}
+
+.card.chosen {
+  background: var(--card-front-glow), var(--card-front);
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 5px var(--color-indicator),
+    0 16px 22px -12px rgba(0, 0, 0, 0.45);
+}
+
+.card .name {
+  padding-right: 26px;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.card .number {
+  color: var(--color-on-card-accent);
+}
+
+.card .balance {
+  margin-top: auto;
+}
+
+.check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-on-accent);
+  color: var(--color-brand-darkest);
+}
+
 /* One tile per line on a phone: name and number on the left, the balance on the right, half as tall. */
 @media (max-width: 640px) {
   .option {
@@ -86,15 +147,34 @@
     column-gap: 12px;
   }
 
-  .name,
-  .number {
+  .option .name,
+  .option .number {
     grid-column: 1;
   }
 
-  .balance {
+  .option .balance {
     grid-column: 2;
     grid-row: 1 / span 2;
     margin-top: 0;
+    font-size: 16px;
+  }
+
+  /* Two cards side by side. */
+  .options:has(.card) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    min-height: 116px;
+    padding: 12px;
+  }
+
+  .card .name {
+    font-size: 14.5px;
+  }
+
+  .card .balance {
     font-size: 16px;
   }
 }

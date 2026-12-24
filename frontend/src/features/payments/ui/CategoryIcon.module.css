@@ -7,18 +7,59 @@
   border-radius: var(--radius-md);
 }
 
-/* The colours of the cashback pills: the same category looks the same on every screen. */
-.utilities {
+.large {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-lg);
+}
+
+/* Every service has a hue of its own, all of one lightness. Mobile, internet and light are the cashback pills'. */
+.ELECTRICITY {
   background: var(--pill-utilities);
   color: var(--pill-utilities-text);
 }
 
-.internet {
+.WATER {
+  background: var(--service-water);
+  color: var(--service-water-text);
+}
+
+.GAS {
+  background: var(--service-gas);
+  color: var(--service-gas-text);
+}
+
+.HEATING {
+  background: var(--service-heating);
+  color: var(--service-heating-text);
+}
+
+.INTERNET {
   background: var(--pill-internet);
   color: var(--pill-internet-text);
 }
 
-.mobile {
+.TV {
+  background: var(--service-tv);
+  color: var(--service-tv-text);
+}
+
+.WASTE {
+  background: var(--service-waste);
+  color: var(--service-waste-text);
+}
+
+.METERS {
+  background: var(--service-meters);
+  color: var(--service-meters-text);
+}
+
+.OTHER {
+  background: var(--pill-savings);
+  color: var(--pill-savings-text);
+}
+
+.MOBILE {
   background: var(--pill-mobile);
   color: var(--pill-mobile-text);
 }

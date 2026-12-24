@@ -1,0 +1,75 @@
+/* The frame of TextField, so that both stand in one row alike. */
+.field {
+  composes: field from '../TextField/TextField.module.css';
+}
+
+.label {
+  composes: label from '../TextField/TextField.module.css';
+}
+
+.control {
+  composes: control from '../TextField/TextField.module.css';
+}
+
+.input {
+  composes: input from '../TextField/TextField.module.css';
+  padding-right: 40px;
+  text-overflow: ellipsis;
+}
+
+.invalid {
+  composes: invalid from '../TextField/TextField.module.css';
+}
+
+.chevron {
+  composes: adornment from '../TextField/TextField.module.css';
+  right: 14px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  transition: transform 0.15s;
+}
+
+.up {
+  transform: rotate(180deg);
+}
+
+.list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  list-style: none;
+}
+
+.option {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option:hover,
+.active {
+  background: var(--color-tint);
+}
+
+.option[aria-selected='true'] {
+  font-weight: 800;
+}
+
+.message {
+  composes: message from '../TextField/TextField.module.css';
+}
+
+.error {
+  composes: error from '../TextField/TextField.module.css';
+}

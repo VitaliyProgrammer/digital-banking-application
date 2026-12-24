@@ -15,6 +15,7 @@ import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.cashback.dto.response.CashbackResponseDto;
 import io.github.vitaliyprogrammer.banking.cashback.service.CashbackService;
 import io.github.vitaliyprogrammer.banking.common.time.MonthNames;
+import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
@@ -22,6 +23,7 @@ import io.github.vitaliyprogrammer.banking.payment.service.impl.BillPaymentProce
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -80,6 +82,18 @@ class CashbackIntegrationTests extends IntegrationTest {
         assertThat(cashback.earned()).isEqualByComparingTo("20.00");        // 5% of 200 + 1% of 1000
         assertThat(cashback.remaining()).isEqualByComparingTo("480.00");
         assertThat(cashback.items()).hasSize(2);
+    }
+
+    @Test
+    void aCompanyTypedByTheClientEarnsNoCashback() {
+        UUID ownWater = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'own-water-uah'", UUID.class);
+        paymentService.payBills(clientId, UUID.randomUUID().toString(), new BillBatchRequestDto("Олена", "Коваль",
+                "Львів", "вул. Зелена, 5", null, card, List.of(new BillBatchRequestDto.Bill(
+                ownWater, "4410012345", new BigDecimal("1000.00"), null, "Водоканал Стрий"))));
+
+        acceptAndProcess();
+
+        assertThat(cashbackService.getCashback(clientId, thisMonth).items()).isEmpty();
     }
 
     @Test

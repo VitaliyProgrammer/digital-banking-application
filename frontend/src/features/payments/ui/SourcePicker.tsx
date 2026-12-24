@@ -1,13 +1,17 @@
 import { useTranslation } from 'react-i18next';
+import type { Card } from '@/features/cards/api/cardsApi';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, type Currency } from '@/shared/lib/money';
 import { Iban } from '@/shared/ui/Iban/Iban';
+import { CheckIcon } from '@/shared/ui/icons';
 import styles from './SourcePicker.module.css';
 
 /** An account or a card the money can leave from, as the client recognises it. */
 export interface TransferSource {
   id: string;
+  /** Only for a card: it is drawn in the colours of its type. */
+  cardType?: Card['type'];
   /** "Гривневий рахунок", "Універсальна картка". */
   name: string;
   /** "UA21 … 6001", "•• 2048". */
@@ -35,7 +39,14 @@ export function SourcePicker({ legend, sources, value, onChange }: SourcePickerP
       <legend className={styles.legend}>{legend ?? t('transfers.from')}</legend>
       <div className={styles.options}>
         {sources.map((source) => (
-          <label key={source.id} className={cn(styles.option, source.id === value && styles.chosen)}>
+          <label
+            key={source.id}
+            data-card-type={source.cardType}
+            className={cn(
+              source.cardType ? styles.card : styles.option,
+              source.id === value && styles.chosen,
+            )}
+          >
             <input
               type="radio"
               name="source"
@@ -43,6 +54,11 @@ export function SourcePicker({ legend, sources, value, onChange }: SourcePickerP
               checked={source.id === value}
               onChange={() => onChange(source.id)}
             />
+            {source.cardType && source.id === value && (
+              <span className={styles.check}>
+                <CheckIcon size={13} />
+              </span>
+            )}
             <span className={styles.name}>{source.name}</span>
             <span className={styles.number}>
               <Iban>{source.number}</Iban>

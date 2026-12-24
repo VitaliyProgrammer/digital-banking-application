@@ -1,14 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRequestErrorText } from '@/shared/lib/forms';
-import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { CrossIcon } from '@/shared/ui/icons';
-import { PanelMessage } from '@/shared/ui/Panel/Panel';
 import type { Receipt } from '../api/receiptsApi';
 import { useReceiptFile } from '../model/queries';
 import { useReceiptTitle } from '../model/useReceiptTitle';
 import { ReceiptActions } from './ReceiptActions';
+import { ReceiptPaper } from './ReceiptPaper';
 import styles from './ReceiptViewer.module.css';
 
 interface ReceiptViewerProps {
@@ -16,27 +15,15 @@ interface ReceiptViewerProps {
   onClose: () => void;
 }
 
-/** The receipt over the page, exactly as it is downloaded. Most phones cannot show a PDF inside a page. */
+/** The receipt over the page, exactly as it is downloaded. */
 export function ReceiptViewer({ receipt, onClose }: ReceiptViewerProps) {
   const { t } = useTranslation();
   const requestErrorText = useRequestErrorText();
   const dialog = useRef<HTMLDialogElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
   const file = useReceiptFile(receipt.paymentId);
   const title = useReceiptTitle()(receipt);
-  const canShow = navigator.pdfViewerEnabled;
-  const content = file.data?.content;
 
   useEffect(() => dialog.current?.showModal(), []);
-
-  useEffect(() => {
-    if (!content || !frame.current) {
-      return;
-    }
-    const url = URL.createObjectURL(content);
-    frame.current.src = `${url}#toolbar=0&navpanes=0&view=FitH`;
-    return () => URL.revokeObjectURL(url);
-  }, [content]);
 
   return (
     <dialog
@@ -64,16 +51,10 @@ export function ReceiptViewer({ receipt, onClose }: ReceiptViewerProps) {
           </button>
         </div>
 
-        {file.isError && <FormAlert tone="error">{requestErrorText(file.error)}</FormAlert>}
-        {!canShow && <PanelMessage>{t('receipts.cannotShow')}</PanelMessage>}
-        {canShow && !file.isError && (
-          <div className={styles.paper}>
-            {content ? (
-              <iframe ref={frame} className={styles.frame} title={t('receipts.document')} />
-            ) : (
-              <BrandLoader area="section" />
-            )}
-          </div>
+        {file.isError ? (
+          <FormAlert tone="error">{requestErrorText(file.error)}</FormAlert>
+        ) : (
+          <ReceiptPaper content={file.data?.content} />
         )}
 
         <ReceiptActions paymentId={receipt.paymentId} inHistory />

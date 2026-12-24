@@ -57,11 +57,14 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     /**
      * What a receipt is given for, newest first: the id of a payment, or of a batch for bills paid together. A batch
      * appears when all its providers have answered, exactly when its receipt does.
+     * With a card: the payments made with it or to it, and those of its account made without any card, like a top-up.
      */
     @Query(value = """
             select coalesce(p.batchId, p.id) from Payment p
             where p.initiatorId = :userId and p.status = COMPLETED and p.type in :types
               and not exists (select 1 from Payment other where other.batchId = p.batchId and other.completedAt is null)
+              and (:cardId is null or p.fromCardId = :cardId or p.toCardId = :cardId
+                   or p.fromCardId is null and (p.fromAccountId = :cardAccountId or p.toAccountId = :cardAccountId))
             group by coalesce(p.batchId, p.id)
             order by max(p.completedAt) desc, coalesce(p.batchId, p.id)
             """,
@@ -69,8 +72,11 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
             select count(distinct coalesce(p.batchId, p.id)) from Payment p
             where p.initiatorId = :userId and p.status = COMPLETED and p.type in :types
               and not exists (select 1 from Payment other where other.batchId = p.batchId and other.completedAt is null)
+              and (:cardId is null or p.fromCardId = :cardId or p.toCardId = :cardId
+                   or p.fromCardId is null and (p.fromAccountId = :cardAccountId or p.toAccountId = :cardAccountId))
             """)
-    Page<UUID> findReceiptGroups(UUID userId, Collection<PaymentType> types, Pageable pageable);
+    Page<UUID> findReceiptGroups(UUID userId, Collection<PaymentType> types, UUID cardId, UUID cardAccountId,
+                                 Pageable pageable);
 
     @Query("""
             select p from Payment p

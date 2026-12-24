@@ -33,12 +33,14 @@ public class ReceiptHistoryController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get my receipts",
             description = "Every payment that has a receipt, newest first. Bills paid together are one line, like "
-                    + "their receipt. Without a kind: all of them")
+                    + "their receipt. Without a kind: all of them. With a card, also a closed one: the payments made with it or to it, "
+                    + "and the ones of its account")
     public PageResponseDto<ReceiptSummaryDto> getReceipts(@CurrentUserId UUID userId,
                                                           @RequestParam(required = false) ReceiptKind kind,
+                                                          @RequestParam(required = false) UUID cardId,
                                                           @RequestParam(defaultValue = "0") @Min(0) int page,
                                                           @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 
-        return receiptService.getReceipts(userId, kind, page, size);
+        return receiptService.getReceipts(userId, kind, cardId, page, size);
     }
 }

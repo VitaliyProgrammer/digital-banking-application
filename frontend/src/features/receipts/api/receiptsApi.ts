@@ -28,10 +28,19 @@ export interface Receipt {
   completedAt: string;
 }
 
+export interface ReceiptFilter {
+  kind?: ReceiptKind;
+  cardId?: string;
+}
+
 export const receiptsApi = {
-  /** Newest first; without a kind, all of them. */
-  list: (kind: ReceiptKind | undefined, page: number, size: number) =>
-    request<Page<Receipt>>(`/receipts?page=${page}&size=${size}${kind ? `&kind=${kind}` : ''}`),
+  /** Newest first; without a kind and a card, all of them. */
+  list: ({ kind, cardId }: ReceiptFilter, page: number, size: number) => {
+    const params = new URLSearchParams({ page: String(page), size: String(size) });
+    if (kind) params.set('kind', kind);
+    if (cardId) params.set('cardId', cardId);
+    return request<Page<Receipt>>(`/receipts?${params}`);
+  },
 
   download: (paymentId: string) => requestFile(`/payments/${paymentId}/receipt`),
 

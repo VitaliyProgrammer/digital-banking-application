@@ -74,8 +74,12 @@ public interface PaymentService {
     /** The bills paid together, in the order they were created. */
     List<PaymentResponseDto> getBatch(UUID userId, UUID batchId);
 
-    /** Completed payments, newest first; bills paid together come as one group, because their receipt is one. */
-    PageResponseDto<List<PaymentResponseDto>> getReceiptGroups(UUID userId, Set<PaymentType> types, int page, int size);
+    /**
+     * Completed payments, newest first; bills paid together come as one group, because their receipt is one.
+     * {@code cardId} is null for the payments of all cards.
+     */
+    PageResponseDto<List<PaymentResponseDto>> getReceiptGroups(UUID userId, Set<PaymentType> types, UUID cardId,
+                                                               int page, int size);
 
     /** Where the client's money went between two days, both included, in Kyiv time. */
     SpendingResponseDto getSpending(UUID userId, LocalDate from, LocalDate to);

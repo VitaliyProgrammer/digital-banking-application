@@ -474,12 +474,12 @@ public class ReceiptPdfRenderer {
         private void status(float y) throws IOException {
 
             String label = "Успішно";
-            float width = width(fonts.semibold(), 9, label, 0);
-            textRight(fonts.semibold(), 9, DONE, CONTENT_RIGHT, y + 9, label);
+            float width = width(fonts.semibold(), 10, label, 0);
+            textRight(fonts.semibold(), 10, DONE, CONTENT_RIGHT, y + 9, label);
 
             if (stream != null) {
                 stream.setNonStrokingColor(DONE);
-                circle(CONTENT_RIGHT - width - 6, pdfY(y + 6), 2.6f);
+                circle(CONTENT_RIGHT - width - 6, pdfY(y + 5.7f), 2.6f);
                 stream.fill();
             }
         }

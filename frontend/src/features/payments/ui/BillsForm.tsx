@@ -9,9 +9,9 @@ import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { TextField } from '@/shared/ui/TextField/TextField';
-import type { BillBatchRequest, Payment, Provider } from '../api/paymentsApi';
-import { useBillsFeeQuote, usePayBills } from '../model/billPayments';
-import { companiesOf, emptyBill, providerOf, toRequestBill } from '../model/billsDraft';
+import type { BillBatchRequest, PaidCompany, Payment, Provider } from '../api/paymentsApi';
+import { useBillsFeeQuote, usePaidCompanies, usePayBills } from '../model/billPayments';
+import { emptyBill, providerOf, savedNames, toRequestBill } from '../model/billsDraft';
 import {
   billAmountSchema,
   billsSchema,
@@ -27,6 +27,7 @@ import { ServicePicker } from './ServicePicker';
 import type { TransferSource } from './SourcePicker';
 
 const FEE_QUOTE_DELAY_MS = 300;
+const NONE_SAVED: PaidCompany[] = [];
 
 export interface BillsResult {
   request: BillBatchRequest;
@@ -37,7 +38,7 @@ export interface BillsResult {
 }
 
 interface BillsFormProps {
-  /** The companies of every currency; the card pays those of its own. */
+  /** Of every currency; the card pays those of its own. */
   providers: Provider[];
   /** The card that pays. */
   source: TransferSource;
@@ -72,23 +73,27 @@ export function BillsForm({ providers: allProviders, source, initial, onDone }: 
     () => allProviders.filter((provider) => provider.currency === currency),
     [allProviders, currency],
   );
-  const services = HOME_SERVICES.filter((service) => providers.some(({ category }) => category === service));
+  const services = HOME_SERVICES.filter((service) => providerOf(providers, service));
+  const { data: allSaved = NONE_SAVED } = usePaidCompanies();
+  const saved = useMemo(() => allSaved.filter((item) => item.currency === currency), [allSaved, currency]);
 
-  // A card in another currency pays other companies: one from the old list is cleared, a typed one stays.
+  // A company paid before in another currency is hardly the one for this card; a new name stays.
   useEffect(() => {
     getValues('bills').forEach(({ category, company }, index) => {
-      const isIn = (list: Provider[]) => companiesOf(list, category).some(({ name }) => name === company);
-      if (isIn(allProviders) && !isIn(providers)) {
+      const isIn = (list: PaidCompany[]) => savedNames(list, category, 'companyName').includes(company);
+      if (isIn(allSaved) && !isIn(saved)) {
         setValue(`bills.${index}.company`, '');
       }
     });
-  }, [allProviders, providers, getValues, setValue]);
+  }, [allSaved, saved, getValues, setValue]);
 
   const toggle = (service: HomeService) => {
     setFailure(null);
     const index = bills.findIndex(({ category }) => category === service);
     if (index < 0) {
-      append(emptyBill(service), { shouldFocus: false });
+      // The company of a home rarely changes, so the last one is already filled in. OTHER is a new thing every time.
+      const last = service === 'OTHER' ? undefined : savedNames(saved, service, 'companyName')[0];
+      append(emptyBill(service, last), { shouldFocus: false });
     } else {
       remove(index);
     }
@@ -104,7 +109,7 @@ export function BillsForm({ providers: allProviders, source, initial, onDone }: 
         (bill) => {
           const amount = billAmountSchema.safeParse(bill.amount).data;
           // The fee depends on the service, not on the company, so it is known before the company is chosen.
-          const providerId = providers.find(({ category }) => category === bill.category)?.id;
+          const providerId = providerOf(providers, bill.category)?.id;
           return amount === undefined || !providerId ? [] : [{ providerId, amount }];
         },
       ),
@@ -117,7 +122,7 @@ export function BillsForm({ providers: allProviders, source, initial, onDone }: 
   const onSubmit = ({ bills: filled, accountNumber, ...payer }: BillsFormOutput) => {
     setFailure(null);
     const requestBills = filled.flatMap((bill, index) => {
-      const provider = providerOf(providers, bill.category, bill.company);
+      const provider = providerOf(providers, bill.category);
       if (!provider) {
         setError(`bills.${index}.company`, { message: 'validation.company' });
         return [];
@@ -150,7 +155,8 @@ export function BillsForm({ providers: allProviders, source, initial, onDone }: 
                 key={id}
                 index={index}
                 category={category}
-                companies={companiesOf(providers, category).map(({ name }) => name)}
+                companies={savedNames(saved, category, 'companyName')}
+                serviceNames={savedNames(saved, category, 'serviceName')}
                 currency={currency}
                 control={control}
                 register={register}

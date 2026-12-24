@@ -23,7 +23,7 @@ export const uk = {
     phone: 'Номер телефону — наприклад, 067 123 45 67',
     personalAccount: 'Лише цифри, латинські літери та дефіс',
     provider: 'Оберіть підприємство',
-    company: 'Оберіть або впишіть підприємство',
+    company: 'Впишіть підприємство',
     billRange: 'Від 1 до 50\u00A0000 за один платіж',
     exchangeRange: 'Від 0,01 до 1\u00A0000\u00A0000 за один обмін',
   },
@@ -436,7 +436,6 @@ export const uk = {
     kind: 'Що оплатити',
     kinds: { bills: 'Комунальні', mobile: 'Мобільний' },
     company: 'Підприємство',
-    chooseCompany: 'Оберіть або впишіть',
     amount: 'Сума',
     mobile: {
       operator: 'Оператор',
@@ -475,7 +474,7 @@ export const uk = {
       submit: 'Оплатити',
       submitTotal: 'Оплатити {{total}}',
       remove: 'Прибрати: {{service}}',
-      ownCompany: 'Не зі списку: кешбек не нараховується',
+      companyExample: 'Назва з вашої платіжки',
       done: {
         titles: {
           waiting: 'Платежі обробляються',

@@ -8,9 +8,14 @@
 }
 
 .large {
-  width: 46px;
-  height: 46px;
+  width: 54px;
+  height: 54px;
   border-radius: var(--radius-lg);
+}
+
+.large svg {
+  width: 28px;
+  height: 28px;
 }
 
 /* Every service has a hue of its own, all of one lightness. Mobile, internet and light are the cashback pills'. */

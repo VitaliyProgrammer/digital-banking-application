@@ -25,8 +25,10 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestD
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
+import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategory;
 import io.github.vitaliyprogrammer.banking.payment.exception.CurrencyMismatchException;
 import io.github.vitaliyprogrammer.banking.payment.exception.IdempotencyKeyReusedException;
 import io.github.vitaliyprogrammer.banking.payment.exception.ServiceNameRequiredException;
@@ -164,6 +166,24 @@ class BillPaymentIntegrationTests extends IntegrationTest {
         assertThat(payment.companyName()).isEqualTo("Водоканал Стрий");
         assertThat(payment.serviceName()).isNull();
         assertThat(payment.description()).isEqualTo("Водоканал Стрий, 4410012345");
+    }
+
+    @Test
+    void typedCompaniesAreRememberedTheLastOneFirst() {
+        for (String company : List.of("Водоканал Стрий", "Львівводоканал", "Водоканал Стрий")) {
+            paymentService.payBills(clientId, newKey(), other(card, "own-water-uah", null, company));
+        }
+        paymentService.payBills(clientId, newKey(), other(card, "city-water", null, null));
+        paymentService.payBills(clientId, newKey(), other(card, "own-gas-uah", null, "Газ з помилкою"));
+        wireMock.stubFor(post(urlPathMatching("/.+/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
+        wireMock.stubFor(post(urlPathMatching("/own-gas-uah/payments"))
+                .willReturn(okJson("{\"status\": \"REJECTED\", \"reason\": \"Unknown company\"}")));
+        billPaymentProcessor.processPending();
+
+        assertThat(paymentService.getPaidCompanies(clientId)).containsExactly(
+                new PaidCompanyDto(ProviderCategory.WATER, Currency.UAH, null, "Водоканал Стрий"),
+                new PaidCompanyDto(ProviderCategory.WATER, Currency.UAH, null, "Львівводоканал"));
+        assertThat(paymentService.getPaidCompanies(createUser())).isEmpty();
     }
 
     @Test

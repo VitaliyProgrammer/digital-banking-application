@@ -382,7 +382,7 @@ public class ReceiptPdfRenderer {
 
             for (int layer = 1; layer <= LOGO_SHADOW_LAYERS; layer++) {
                 stream.saveGraphicsState();
-                setAlpha(0.07f);
+                setAlpha(0.03f);
                 stream.setNonStrokingColor(LOGO_SHADOW);
                 stream.setStrokingColor(LOGO_SHADOW);
                 stream.setLineJoinStyle(1);
@@ -390,7 +390,7 @@ public class ReceiptPdfRenderer {
                 float letterX = x;
                 for (int i = 0; i < value.length(); i++) {
                     String letter = value.substring(i, i + 1);
-                    letterPath(letter, size, letterX, pdfY(baselineY + 1.3f));
+                    letterPath(letter, size, letterX, pdfY(baselineY + 1.2f));
                     letterX += width(fonts.logo(), size, letter, 0) + spacing;
                 }
                 stream.fillAndStroke();
@@ -438,7 +438,7 @@ public class ReceiptPdfRenderer {
             for (int layer = 1; layer <= LOGO_SHADOW_LAYERS; layer++) {
                 float expand = layer * 0.4f;
                 stream.saveGraphicsState();
-                setAlpha(0.1f);
+                setAlpha(0.06f);
                 stream.setNonStrokingColor(LOGO_WORD);
                 roundedRectPath(x - expand, topY - expand + 1.8f, width + 2 * expand, height + 2 * expand,
                         radius + expand);

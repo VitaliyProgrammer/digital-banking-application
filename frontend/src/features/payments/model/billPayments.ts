@@ -21,6 +21,14 @@ export function useProviders() {
   });
 }
 
+/** The companies typed before. Without them the form works the same, so an error is not shown. */
+export function usePaidCompanies() {
+  return useQuery({
+    queryKey: ['paid-companies'],
+    queryFn: paymentsApi.paidCompanies,
+  });
+}
+
 export function usePayBill() {
   return usePaymentMutation(paymentsApi.payBill);
 }

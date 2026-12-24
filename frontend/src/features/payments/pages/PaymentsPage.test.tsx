@@ -5,21 +5,36 @@ import { json, mockFetch, problem } from '@/test/fetchMock';
 import { CARDS, homeAnswer } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
 
+/** Any company of a service, in every currency a card may have; only the mobile operators are a list. */
 const PROVIDERS = [
-  { id: 'prov-power', code: 'city-power', name: 'Міське світло', category: 'ELECTRICITY' },
-  { id: 'prov-power-2', code: 'home-energy', name: 'ЕнергоДім', category: 'ELECTRICITY' },
-  { id: 'prov-water', code: 'city-water', name: 'Міська вода', category: 'WATER' },
-  { id: 'prov-gas', code: 'gas-network', name: 'Газмережа', category: 'GAS' },
-  { id: 'prov-heat', code: 'heat-supply', name: 'Теплопостач', category: 'HEATING' },
-  { id: 'prov-net', code: 'fiber-net', name: 'ОптикаНет', category: 'INTERNET' },
-  { id: 'prov-tv', code: 'city-tv', name: 'Міське телебачення', category: 'TV' },
-  { id: 'prov-waste', code: 'clean-city', name: 'Чисте місто', category: 'WASTE' },
-  { id: 'prov-meters', code: 'meter-service', name: 'Сервіс лічильників', category: 'METERS' },
-  { id: 'prov-other', code: 'other-uah', name: 'Інше підприємство', category: 'OTHER', namedByClient: true },
-  { id: 'prov-own-water', code: 'own-water-uah', name: 'Інше', category: 'WATER', namedByClient: true },
-  { id: 'prov-mobile', code: 'mobile-one', name: 'Мобільний Один', category: 'MOBILE' },
-  { id: 'prov-power-eur', code: 'euro-strom', name: 'Euro Strom', category: 'ELECTRICITY', currency: 'EUR' },
-].map((provider) => ({ currency: 'UAH', namedByClient: false, ...provider }));
+  ...['UAH', 'EUR'].flatMap((currency) =>
+    ['ELECTRICITY', 'WATER', 'GAS', 'HEATING', 'INTERNET', 'TV', 'WASTE', 'METERS', 'OTHER'].map(
+      (category) => ({
+        id: `own-${category}-${currency}`,
+        code: `own-${category}-${currency}`,
+        name: 'Інше підприємство',
+        category,
+        currency,
+        namedByClient: true,
+      }),
+    ),
+  ),
+  {
+    id: 'prov-mobile',
+    code: 'mobile-one',
+    name: 'Мобільний Один',
+    category: 'MOBILE',
+    currency: 'UAH',
+    namedByClient: false,
+  },
+];
+
+/** Paid before, the last one first. */
+const SAVED = [
+  { category: 'GAS', currency: 'UAH', serviceName: null, companyName: 'Львівгаз' },
+  { category: 'GAS', currency: 'UAH', serviceName: null, companyName: 'Газ України' },
+  { category: 'OTHER', currency: 'UAH', serviceName: 'Охорона', companyName: 'ТОВ Щит' },
+];
 
 const TWO_CARDS = [
   ...CARDS,
@@ -30,7 +45,7 @@ const TWO_CARDS = [
 
 interface SentBatch {
   fromCardId: string;
-  bills: { providerId: string; accountNumber: string; amount: number }[];
+  bills: { providerId: string; accountNumber: string; amount: number; companyName?: string }[];
 }
 
 /** A fake bank that takes the bills at once and learns the providers' answers by the next question. */
@@ -52,6 +67,7 @@ function mockBillsBank({ refused = [], refuseWith }: { refused?: string[]; refus
     if (url === '/users/me') return json(TEST_USER);
     if (url === '/cards') return json(TWO_CARDS);
     if (url === '/bill-payments/providers') return json(PROVIDERS);
+    if (url === '/bill-payments/companies') return json(SAVED);
     if (url.startsWith('/bill-payments/fee?')) {
       const amount = Number(new URLSearchParams(url.split('?')[1]).get('amount'));
       return json({ currency: 'UAH', amount, fee: 1, total: amount + 1 });
@@ -105,8 +121,9 @@ async function fillHome(...services: string[]) {
 const service = (name: string) => within(screen.getByRole('group', { name }));
 
 async function fillBill(name: string, company: string, amount: string) {
-  await userEvent.click(service(name).getByRole('combobox', { name: 'Підприємство' }));
-  await userEvent.click(service(name).getByRole('option', { name: company }));
+  const field = service(name).getByRole('combobox', { name: 'Підприємство' });
+  await userEvent.clear(field);
+  await userEvent.type(field, company);
   await userEvent.type(service(name).getByLabelText('Сума'), amount);
 }
 
@@ -161,15 +178,20 @@ describe('PaymentsPage', () => {
       apartment: '12',
       fromCardId: 'card-2',
       bills: [
-        'prov-power-2',
-        'prov-water',
-        'prov-gas',
-        'prov-heat',
-        'prov-net',
-        'prov-tv',
-        'prov-waste',
-        'prov-meters',
-      ].map((providerId) => ({ providerId, accountNumber: '4410012345', amount: 100 })),
+        ['ELECTRICITY', 'ЕнергоДім'],
+        ['WATER', 'Міська вода'],
+        ['GAS', 'Газмережа'],
+        ['HEATING', 'Теплопостач'],
+        ['INTERNET', 'ОптикаНет'],
+        ['TV', 'Міське телебачення'],
+        ['WASTE', 'Чисте місто'],
+        ['METERS', 'Сервіс лічильників'],
+      ].map(([category, companyName]) => ({
+        providerId: `own-${category}-UAH`,
+        accountNumber: '4410012345',
+        amount: 100,
+        companyName,
+      })),
     });
   });
 
@@ -181,7 +203,10 @@ describe('PaymentsPage', () => {
     await userEvent.type(service('Інша послуга').getByLabelText('Сума'), '450');
     await pay();
     await vi.waitFor(() =>
-      expect(service('Інша послуга').getByLabelText('Назва послуги')).toHaveAttribute('aria-invalid', 'true'),
+      expect(service('Інша послуга').getByRole('combobox', { name: 'Назва послуги' })).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      ),
     );
     expect(service('Інша послуга').getByRole('combobox', { name: 'Кому' })).toHaveAttribute(
       'aria-invalid',
@@ -189,7 +214,7 @@ describe('PaymentsPage', () => {
     );
     expect(bank.sent).toHaveLength(0);
 
-    await userEvent.type(service('Інша послуга').getByLabelText('Назва послуги'), 'Охорона');
+    await userEvent.type(service('Інша послуга').getByRole('combobox', { name: 'Назва послуги' }), 'Охорона');
     await userEvent.type(service('Інша послуга').getByRole('combobox', { name: 'Кому' }), 'ТОВ Щит');
     await pay();
 
@@ -198,7 +223,7 @@ describe('PaymentsPage', () => {
     expect(screen.getByText(/ТОВ Щит, 4410012345/)).toBeInTheDocument();
     expect((bank.sent[0]?.body as SentBatch).bills).toEqual([
       {
-        providerId: 'prov-other',
+        providerId: 'own-OTHER-UAH',
         accountNumber: '4410012345',
         amount: 450,
         serviceName: 'Охорона',
@@ -207,48 +232,57 @@ describe('PaymentsPage', () => {
     ]);
   });
 
-  it('pays a company typed by hand when the list does not have it', async () => {
+  it('fills in the last company paid for the service and offers the others', async () => {
     const bank = mockBillsBank();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome('Вода');
-    await userEvent.type(service('Вода').getByRole('combobox', { name: 'Підприємство' }), 'Водоканал Стрий');
-    expect(service('Вода').getByText(/кешбек не нараховується/)).toBeInTheDocument();
-    await userEvent.type(service('Вода').getByLabelText('Сума'), '90');
+    await fillHome('Газ', 'Вода');
+    expect(service('Вода').getByRole('combobox', { name: 'Підприємство' })).toHaveValue('');
+    const company = service('Газ').getByRole('combobox', { name: 'Підприємство' });
+    expect(company).toHaveValue('Львівгаз');
+    await userEvent.click(company);
+    await userEvent.click(service('Газ').getByRole('option', { name: 'Газ України' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Прибрати: Вода' }));
+    await userEvent.type(service('Газ').getByLabelText('Сума'), '90');
     await pay();
 
-    expect(await screen.findByText(/Водоканал Стрий, 4410012345/)).toBeInTheDocument();
+    expect(await screen.findByText(/Газ України, 4410012345/)).toBeInTheDocument();
     expect((bank.sent[0]?.body as SentBatch).bills).toEqual([
-      {
-        providerId: 'prov-own-water',
-        accountNumber: '4410012345',
-        amount: 90,
-        companyName: 'Водоканал Стрий',
-      },
+      { providerId: 'own-GAS-UAH', accountNumber: '4410012345', amount: 90, companyName: 'Газ України' },
     ]);
   });
 
-  it('offers the companies of the card’s currency and keeps what is typed when the card changes', async () => {
+  it('offers the services typed before for something not in the tiles', async () => {
+    mockBillsBank();
+    renderApp('/payments', { loggedIn: true });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Інша послуга' }));
+    const name = service('Інша послуга').getByRole('combobox', { name: 'Назва послуги' });
+    expect(name).toHaveValue('');
+    await userEvent.type(name, 'охо{ArrowDown}{Enter}');
+
+    expect(name).toHaveValue('Охорона');
+  });
+
+  it('forgets a company of another currency and keeps the rest when the card changes', async () => {
     const bank = mockBillsBank();
     renderApp('/payments', { loggedIn: true });
 
-    await fillHome('Електроенергія');
-    await fillBill('Електроенергія', 'Міське світло', '50');
+    await fillHome('Газ', 'Вода');
+    await fillBill('Вода', 'Aqua Stadt', '50');
     await userEvent.click(screen.getByRole('radio', { name: /5005/ }));
 
     expect(screen.getByLabelText('Місто')).toHaveValue('Львів');
-    expect(service('Електроенергія').getByRole('combobox', { name: 'Підприємство' })).toHaveValue('');
-    expect(service('Електроенергія').getByLabelText('Сума')).toHaveValue('50');
-    await userEvent.type(
-      service('Електроенергія').getByRole('combobox', { name: 'Підприємство' }),
-      'euro{ArrowDown}{Enter}',
-    );
+    // Paid in hryvnias before, so it is not for a euro card. The new name may be.
+    expect(service('Газ').getByRole('combobox', { name: 'Підприємство' })).toHaveValue('');
+    expect(service('Вода').getByRole('combobox', { name: 'Підприємство' })).toHaveValue('Aqua Stadt');
+    await userEvent.click(screen.getByRole('button', { name: 'Прибрати: Газ' }));
     await pay();
 
     expect(await screen.findByText('Усі послуги оплачено')).toBeInTheDocument();
     expect(bank.sent[0]?.body).toMatchObject({
       fromCardId: 'card-eur',
-      bills: [{ providerId: 'prov-power-eur', accountNumber: '4410012345', amount: 50 }],
+      bills: [{ providerId: 'own-WATER-EUR', companyName: 'Aqua Stadt', amount: 50 }],
     });
   });
 
@@ -270,10 +304,10 @@ describe('PaymentsPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Завантажити квитанцію' }));
 
     await vi.waitFor(() => expect(downloads).toEqual(['R-2026-00000001.pdf']));
-    expect(bank.receipts).toEqual(['/payments/pay-prov-water/receipt']);
+    expect(bank.receipts).toEqual(['/payments/pay-own-WATER-UAH/receipt']);
     expect((bank.sent[0]?.body as SentBatch).bills).toEqual([
-      { providerId: 'prov-water', accountNumber: '4410012345', amount: 120 },
-      { providerId: 'prov-gas', accountNumber: '4410012345', amount: 300.5 },
+      { providerId: 'own-WATER-UAH', accountNumber: '4410012345', amount: 120, companyName: 'Міська вода' },
+      { providerId: 'own-GAS-UAH', accountNumber: '4410012345', amount: 300.5, companyName: 'Газмережа' },
     ]);
     vi.restoreAllMocks();
   });
@@ -286,7 +320,7 @@ describe('PaymentsPage', () => {
     await userEvent.type(service('Вода').getByLabelText('Сума'), '120');
     await pay();
 
-    expect(await screen.findAllByText('Оберіть або впишіть підприємство')).toHaveLength(2);
+    expect(await screen.findByText('Впишіть підприємство')).toBeInTheDocument();
     expect(service('Вода').getByRole('combobox', { name: 'Підприємство' })).toHaveAttribute(
       'aria-invalid',
       'true',
@@ -297,7 +331,7 @@ describe('PaymentsPage', () => {
   });
 
   it('says why a service was refused and offers to pay only that one again', async () => {
-    mockBillsBank({ refused: ['prov-power'] });
+    mockBillsBank({ refused: ['own-ELECTRICITY-UAH'] });
     renderApp('/payments', { loggedIn: true });
 
     await fillHome('Електроенергія', 'Вода');

@@ -5,6 +5,7 @@ import io.github.vitaliyprogrammer.banking.common.security.CurrentUserId;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
@@ -46,13 +47,22 @@ public class BillPaymentController {
     @GetMapping("/providers")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Get providers",
-            description = "Companies you can pay: electricity, water, gas, heating, internet, television, "
-                    + "waste, meters, mobile operators. Each takes one currency, so pay it with a card in that currency. "
-                    + "A provider with namedByClient is any company missing here: pay it in a batch, with companyName, "
-                    + "and for OTHER with serviceName too")
+            description = "Mobile operators, and for every service of a home an entry with namedByClient: any company, "
+                    + "paid in a batch with companyName, and for OTHER with serviceName too. "
+                    + "Each takes one currency, so pay it with a card in that currency")
     public List<ProviderResponseDto> getProviders() {
 
         return paymentService.getProviders();
+    }
+
+    @GetMapping("/companies")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Get my companies",
+            description = "Companies you typed in earlier bills, the last one paid first, to offer them again. "
+                    + "Those whose payments were all refused are left out: the name may have a mistake")
+    public List<PaidCompanyDto> getPaidCompanies(@CurrentUserId UUID userId) {
+
+        return paymentService.getPaidCompanies(userId);
     }
 
     @GetMapping("/fee")

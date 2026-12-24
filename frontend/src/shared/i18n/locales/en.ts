@@ -25,7 +25,7 @@ export const en: Messages = {
     phone: 'A phone number, e.g. 067 123 45 67',
     personalAccount: 'Only digits, Latin letters and hyphens',
     provider: 'Choose a company',
-    company: 'Choose or type a company',
+    company: 'Type the company',
     billRange: 'From 1 to 50,000 per payment',
     exchangeRange: 'From 0.01 to 1,000,000 per exchange',
   },
@@ -439,7 +439,6 @@ export const en: Messages = {
     kind: 'What to pay',
     kinds: { bills: 'Home bills', mobile: 'Mobile' },
     company: 'Company',
-    chooseCompany: 'Choose or type',
     amount: 'Amount',
     mobile: {
       operator: 'Operator',
@@ -479,7 +478,7 @@ export const en: Messages = {
       submit: 'Pay',
       submitTotal: 'Pay {{total}}',
       remove: 'Remove: {{service}}',
-      ownCompany: 'Not in the list: no cashback',
+      companyExample: 'The name on your bill',
       done: {
         titles: {
           waiting: 'Payments are being processed',

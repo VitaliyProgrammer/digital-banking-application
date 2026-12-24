@@ -176,7 +176,7 @@ public class BillPaymentProcessor {
         Provider provider = providerRepository.findById(payment.getProviderId()).orElseThrow();
         eventPublisher.publishEvent(new BillPaymentCompletedEvent(
                 payment.getId(), payment.getInitiatorId(), payment.getFromAccountId(), provider.getCategory(),
-                provider.isNamedByClient(), payment.getCurrency(), payment.getAmount(), now));
+                payment.getCurrency(), payment.getAmount(), now));
         outboxService.record(OutboxEventType.PAYMENT_COMPLETED, payment.getId(), PaymentMessage.from(payment));
         paymentMetrics.paymentCompleted(payment.getType());
     }

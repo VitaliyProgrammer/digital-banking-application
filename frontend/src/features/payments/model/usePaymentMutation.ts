@@ -12,6 +12,7 @@ const AFFECTED_BY_PAYMENTS = [
   ['cashback'],
   ['notifications'],
   ['receipts'],
+  ['paid-companies'],
 ] as const;
 
 export function refreshAfterPayment(queryClient: QueryClient) {

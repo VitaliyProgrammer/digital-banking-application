@@ -87,6 +87,7 @@
   padding: 14px 16px;
   border-radius: var(--radius-xl);
   background: var(--card-front-glow), var(--card-front);
+  box-shadow: var(--card-mini-shadow);
   color: var(--color-on-card);
   cursor: pointer;
   transition:
@@ -108,7 +109,7 @@
   box-shadow:
     0 0 0 3px var(--color-surface),
     0 0 0 5px var(--color-indicator),
-    0 16px 22px -12px rgba(0, 0, 0, 0.45);
+    var(--card-mini-shadow);
 }
 
 .card .name {

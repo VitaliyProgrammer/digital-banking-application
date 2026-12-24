@@ -10,12 +10,13 @@ import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import { ExchangeIcon, LockIcon, PayIcon, PinIcon, PlusIcon, SendIcon } from '@/shared/ui/icons';
 import { useMainAccount } from '../model/useMainAccount';
+import { CardSwitcher } from './CardSwitcher';
 import styles from './MainCardPanel.module.css';
 
 const CURRENCY_SIGNS = { UAH: '₴', USD: '$', EUR: '€' } as const;
 
-/** The left panel of the home screen: the main card, its money, the credit line and the four everyday actions. */
-export function MainCardPanel() {
+/** The left panel of the home screen: the chosen card, its money, the credit line and the four everyday actions. */
+export function MainCardPanel({ onSelectCard }: { onSelectCard: (cardId: string) => void }) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const user = useCurrentUser();
@@ -33,12 +34,16 @@ export function MainCardPanel() {
     return <Panel className={styles.panel} aria-busy="true" />;
   }
 
-  const { account, card, creditLine: line } = main;
+  const { account, card, cards, creditLine: line } = main;
   const ownFunds = line ? line.ownFunds : (account?.balance ?? 0);
   const currency = account?.currency ?? 'UAH';
 
   return (
     <Panel className={styles.panel}>
+      {card && cards.length > 1 && (
+        <CardSwitcher cards={cards} selectedId={card.id} onSelect={onSelectCard} />
+      )}
+
       <div className={styles.summary}>
         <span className={styles.label}>
           {card ? t(`cards.types.${card.type}`) : t('home.card.ownFunds')} ·{' '}
@@ -62,6 +67,7 @@ export function MainCardPanel() {
       {card ? (
         <>
           <BankCard
+            key={card.id}
             card={card}
             currency={currency}
             holderName={cardholderName(user.firstName, user.lastName)}

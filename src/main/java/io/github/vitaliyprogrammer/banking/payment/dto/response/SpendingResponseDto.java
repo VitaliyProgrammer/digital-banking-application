@@ -9,7 +9,7 @@ public record SpendingResponseDto(
         /* Both days included, in Kyiv time. */
         LocalDate from,
         LocalDate to,
-        /* Only hryvnia payments are counted: sums in different currencies cannot be added up. */
+        /* Sums in different currencies cannot be added up: hryvnia, or for one card the currency of its account. */
         Currency currency,
         BigDecimal total,
         /* Largest first; a category with no payments is left out. */

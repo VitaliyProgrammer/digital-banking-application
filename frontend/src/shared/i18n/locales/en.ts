@@ -475,6 +475,7 @@ export const en: Messages = {
   home: {
     loadFailed: 'Could not load the data. Reload the page.',
     card: {
+      choose: 'Choose a card',
       currencies: { UAH: 'hryvnia', USD: 'dollar', EUR: 'euro' },
       ownFunds: 'Own money',
       withCredit: 'Own money · with the credit limit available',
@@ -498,6 +499,12 @@ export const en: Messages = {
     spending: {
       title: 'Where the money went',
       subtitle: 'Payments, transfers and savings top-ups from the statement',
+      cardSubtitle: '{{card}}: only what was paid with the card itself',
+      scope: 'Whose spending to show',
+      all: 'All spending',
+      card: 'Card •• {{digits}}',
+      cardEmpty:
+        'Nothing was paid with this card in this period. Bills and transfers by IBAN leave the account: they are in "All spending".',
       period: 'Period',
       month: 'Month',
       year: 'Year',

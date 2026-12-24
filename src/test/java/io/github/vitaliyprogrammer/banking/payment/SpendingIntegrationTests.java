@@ -8,15 +8,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.vitaliyprogrammer.banking.IntegrationTest;
 import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountRequestDto;
+import io.github.vitaliyprogrammer.banking.account.dto.response.AccountResponseDto;
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
+import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
+import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
+import io.github.vitaliyprogrammer.banking.card.exception.CardNotFoundException;
+import io.github.vitaliyprogrammer.banking.card.service.CardService;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.SavingsTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingCategory;
-import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto.CategoryTotal;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.exception.InvalidPeriodException;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.BillPaymentProcessor;
@@ -37,6 +43,9 @@ class SpendingIntegrationTests extends IntegrationTest {
 
     @Autowired
     private AccountService accountService;
+
+    @Autowired
+    private CardService cardService;
 
     @Autowired
     private SavingsService savingsService;
@@ -80,6 +89,42 @@ class SpendingIntegrationTests extends IntegrationTest {
         SpendingResponseDto yesterday = paymentService.getSpending(clientId, today.minusDays(1), today.minusDays(1));
         assertThat(yesterday.categories()).isEmpty();
         assertThat(yesterday.total()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void spendingOfOneCardLeavesOutOtherCardsAndTransfersByIban() {
+        UUID clientId = createUser();
+        UUID clientAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
+        paymentService.topUp(clientId, newKey(), new TopUpRequestDto(clientAccount, new BigDecimal("10000.00")));
+        UUID studentCard = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.STUDENT)).id();
+        UUID virtualCard = cardService.issue(clientId, new IssueCardRequestDto(clientAccount, CardType.VIRTUAL)).id();
+
+        UUID friendId = createUser();
+        AccountResponseDto friendAccount = accountService.open(friendId, new OpenAccountRequestDto(Currency.UAH));
+        UUID friendCard = cardService.issue(friendId,
+                new IssueCardRequestDto(friendAccount.id(), CardType.PAYROLL)).id();
+        String friendNumber = cardService.getCardDetails(friendId, friendCard).number();
+
+        paymentService.cardTransfer(clientId, newKey(),
+                new CardTransferRequestDto(studentCard, friendNumber, new BigDecimal("700.00"), null));
+        paymentService.cardTransfer(clientId, newKey(),
+                new CardTransferRequestDto(virtualCard, friendNumber, new BigDecimal("200.00"), null));
+        paymentService.transfer(clientId, newKey(),
+                new TransferRequestDto(clientAccount, friendAccount.number(), new BigDecimal("1000.00"), null));
+
+        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of("Europe/Kyiv")));
+
+        SpendingResponseDto student = paymentService.getCardSpending(clientId, studentCard, today, today);
+        assertThat(student.categories())
+                .containsExactly(new CategoryTotal(SpendingCategory.TRANSFERS, new BigDecimal("700.00")));
+        assertThat(student.currency()).isEqualTo(Currency.UAH);
+        assertThat(paymentService.getCardSpending(clientId, virtualCard, today, today).total())
+                .isEqualByComparingTo("200.00");
+        assertThat(paymentService.getSpending(clientId, today, today).total()).isEqualByComparingTo("1900.00");
+
+        // Someone else's card is not found, not "forbidden": its existence is not revealed.
+        assertThatThrownBy(() -> paymentService.getCardSpending(friendId, studentCard, today, today))
+                .isInstanceOf(CardNotFoundException.class);
     }
 
     @Test

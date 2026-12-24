@@ -114,12 +114,16 @@ public class PaymentController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Where my money went",
             description = "Completed hryvnia payments between two days (both included, Kyiv time), by category: "
-                    + "transfers to other people, savings jars, utilities, mobile, internet. At most 366 days")
+                    + "transfers to other people, savings jars, utilities, mobile, internet. At most 366 days. "
+                    + "With cardId: only what was paid with that card, in the currency of its account")
     public SpendingResponseDto getSpending(@CurrentUserId UUID userId,
                                            @RequestParam LocalDate from,
-                                           @RequestParam LocalDate to) {
+                                           @RequestParam LocalDate to,
+                                           @RequestParam(required = false) UUID cardId) {
 
-        return paymentService.getSpending(userId, from, to);
+        return cardId == null
+                ? paymentService.getSpending(userId, from, to)
+                : paymentService.getCardSpending(userId, cardId, from, to);
     }
 
     @GetMapping("/{paymentId}")

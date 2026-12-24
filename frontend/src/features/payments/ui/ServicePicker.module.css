@@ -35,22 +35,6 @@
   outline-offset: 2px;
 }
 
-/* A drop of green glass: the tile is seen through it, the light falls from above. */
-.check {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--glass-check);
-  box-shadow: var(--glass-check-shadow);
-  color: var(--glass-check-icon);
-  backdrop-filter: blur(4px);
-}
-
 @media (max-width: 640px) {
   .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));

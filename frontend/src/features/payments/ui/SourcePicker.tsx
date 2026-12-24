@@ -4,7 +4,7 @@ import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, type Currency } from '@/shared/lib/money';
 import { Iban } from '@/shared/ui/Iban/Iban';
-import { CheckIcon } from '@/shared/ui/icons';
+import { GlassCheck } from '@/shared/ui/GlassCheck/GlassCheck';
 import styles from './SourcePicker.module.css';
 
 /** An account or a card the money can leave from, as the client recognises it. */
@@ -54,11 +54,7 @@ export function SourcePicker({ legend, sources, value, onChange }: SourcePickerP
               checked={source.id === value}
               onChange={() => onChange(source.id)}
             />
-            {source.cardType && source.id === value && (
-              <span className={styles.check}>
-                <CheckIcon size={13} />
-              </span>
-            )}
+            {source.cardType && source.id === value && <GlassCheck />}
             <span className={styles.name}>{source.name}</span>
             <span className={styles.number}>
               <Iban>{source.number}</Iban>

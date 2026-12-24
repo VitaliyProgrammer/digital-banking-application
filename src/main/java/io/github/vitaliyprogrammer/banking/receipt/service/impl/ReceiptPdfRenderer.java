@@ -113,7 +113,7 @@ public class ReceiptPdfRenderer {
     /** Around every letter of the logo: the font has nothing heavier than ExtraBold. */
     private static final float LOGO_OUTLINE = 0.18f;
 
-    private static final int LOGO_SHADOW_LAYERS = 4;
+    private static final int LOGO_SHADOW_LAYERS = 3;
 
     private static final Color DONE = new Color(0x1D8049);
 
@@ -329,10 +329,6 @@ public class ReceiptPdfRenderer {
             String bank = "Universal Bank";
             float wordWidth = width(fonts.logo(), wordSize, word, spacing) - spacing;
 
-            for (int bar = 0; bar < 3; bar++) {
-                float barHeight = height * shares[bar];
-                barShadow(CONTENT_X + bar * (barWidth + barGap), y + height - barHeight, barWidth, barHeight, radius);
-            }
             textShadow(wordSize, textX, y + wordCap, word, spacing);
             textShadow(bankSize, textX, y + height, bank, spreadGap(fonts.logo(), bankSize, bank, wordWidth));
 
@@ -382,15 +378,15 @@ public class ReceiptPdfRenderer {
 
             for (int layer = 1; layer <= LOGO_SHADOW_LAYERS; layer++) {
                 stream.saveGraphicsState();
-                setAlpha(0.03f);
+                setAlpha(0.022f);
                 stream.setNonStrokingColor(LOGO_SHADOW);
                 stream.setStrokingColor(LOGO_SHADOW);
                 stream.setLineJoinStyle(1);
-                stream.setLineWidth(layer * 0.5f);
+                stream.setLineWidth(layer * 0.4f);
                 float letterX = x;
                 for (int i = 0; i < value.length(); i++) {
                     String letter = value.substring(i, i + 1);
-                    letterPath(letter, size, letterX, pdfY(baselineY + 1.2f));
+                    letterPath(letter, size, letterX, pdfY(baselineY + 1f));
                     letterX += width(fonts.logo(), size, letter, 0) + spacing;
                 }
                 stream.fillAndStroke();
@@ -426,24 +422,6 @@ public class ReceiptPdfRenderer {
                 };
                 penX = to[end];
                 penY = to[end + 1];
-            }
-        }
-
-        private void barShadow(float x, float topY, float width, float height, float radius) throws IOException {
-
-            if (stream == null) {
-                return;
-            }
-
-            for (int layer = 1; layer <= LOGO_SHADOW_LAYERS; layer++) {
-                float expand = layer * 0.4f;
-                stream.saveGraphicsState();
-                setAlpha(0.06f);
-                stream.setNonStrokingColor(LOGO_WORD);
-                roundedRectPath(x - expand, topY - expand + 1.8f, width + 2 * expand, height + 2 * expand,
-                        radius + expand);
-                stream.fill();
-                stream.restoreGraphicsState();
             }
         }
 

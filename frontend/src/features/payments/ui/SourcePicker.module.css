@@ -126,19 +126,6 @@
   margin-top: auto;
 }
 
-.check {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--color-on-accent);
-  color: var(--color-brand-darkest);
-}
-
 /* One tile per line on a phone: name and number on the left, the balance on the right, half as tall. */
 @media (max-width: 640px) {
   .option {

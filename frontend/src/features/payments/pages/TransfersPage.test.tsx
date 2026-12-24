@@ -80,6 +80,15 @@ describe('TransfersPage', () => {
     expect(bank.sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it('explains that a foreign currency IBAN starts with the country, not the currency', async () => {
+    mockTransfersBank();
+    renderApp('/transfers', { loggedIn: true });
+
+    expect(await screen.findByText('UA означає країну банку. Рахунок у доларах')).toBeInTheDocument();
+    expect(screen.getByText('UA означає країну банку. Рахунок у євро')).toBeInTheDocument();
+    expect(screen.getAllByText(/UA означає країну банку/)).toHaveLength(2);
+  });
+
   it('catches a mistyped IBAN before asking the bank', async () => {
     const bank = mockTransfersBank();
     renderApp('/transfers', { loggedIn: true });

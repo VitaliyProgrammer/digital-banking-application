@@ -422,6 +422,10 @@ export const en: Messages = {
     requisites: {
       title: 'Your details',
       subtitle: 'Send your IBAN to whoever is transferring money to you',
+      countryHint: {
+        USD: 'UA is the country of the bank. The account is in dollars',
+        EUR: 'UA is the country of the bank. The account is in euros',
+      },
     },
     loadFailed: 'Accounts and cards could not be loaded. Refresh the page.',
   },

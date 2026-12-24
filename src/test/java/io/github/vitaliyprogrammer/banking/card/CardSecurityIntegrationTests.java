@@ -4,9 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.vitaliyprogrammer.banking.IntegrationTest;
-import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountRequestDto;
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
-import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.request.ChangePinRequestDto;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
 import io.github.vitaliyprogrammer.banking.card.dto.request.VerifyPinRequestDto;
@@ -28,9 +26,6 @@ class CardSecurityIntegrationTests extends IntegrationTest {
 
     @Autowired
     private CardService cardService;
-
-    @Autowired
-    private AccountService accountService;
 
     @Test
     void cardSecretsAreNeverStoredInPlainText() {
@@ -80,8 +75,7 @@ class CardSecurityIntegrationTests extends IntegrationTest {
     }
 
     private CardResponseDto issueCard(UUID ownerId, CardType type) {
-        UUID accountId = accountService.open(ownerId, new OpenAccountRequestDto(Currency.UAH)).id();
-        return cardService.issue(ownerId, new IssueCardRequestDto(accountId, type));
+        return cardService.issue(ownerId, new IssueCardRequestDto(type, Currency.UAH));
     }
 
     /** Independent Luhn check, written separately from the production code on purpose. */

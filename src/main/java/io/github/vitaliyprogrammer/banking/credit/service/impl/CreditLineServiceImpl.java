@@ -58,9 +58,9 @@ public class CreditLineServiceImpl implements CreditLineService {
 
     @Override
     @Transactional
-    public void open(UUID ownerId, BigDecimal creditLimit) {
+    public void open(UUID ownerId, UUID accountId, BigDecimal creditLimit) {
 
-        AccountResponseDto account = accountService.grantCreditLimit(ownerId, creditLimit);
+        AccountResponseDto account = accountService.grantCreditLimit(ownerId, accountId, creditLimit);
 
         log.info("Credit limit {} granted on account {} of {}", creditLimit, account.id(), ownerId);
     }

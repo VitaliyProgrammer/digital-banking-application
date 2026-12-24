@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.card.repository;
 
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.card.entity.Card;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardStatus;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
@@ -21,9 +22,8 @@ public interface CardRepository extends JpaRepository<Card, UUID> {
 
     boolean existsByPanLookupHash(String panLookupHash);
 
-    boolean existsByAccountIdAndTypeAndStatusNot(UUID accountId, CardType type, CardStatus status);
-
-    boolean existsByOwnerIdAndAccountIdAndTypeAndStatusNot(UUID ownerId, UUID accountId, CardType type, CardStatus status);
+    Optional<Card> findByOwnerIdAndTypeAndCurrencyAndStatusNot(UUID ownerId, CardType type, Currency currency,
+                                                               CardStatus status);
 
     /**
      * PIN checks of one card run one after another. The attempt count itself is atomic in Redis;

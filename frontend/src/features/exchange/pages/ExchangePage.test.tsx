@@ -1,14 +1,15 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
-import { ACCOUNTS, RATES } from '@/test/homeFixtures';
+import { ACCOUNTS, CARDS, PAYROLL_ACCOUNT, PAYROLL_CARD, RATES } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
 
 /** A fake bank that prices dollars at 41.35 and remembers what it was asked. */
 function mockExchangeBank({
   accounts = ACCOUNTS,
+  cards = [],
   refuseWith,
-}: { accounts?: unknown; refuseWith?: Response } = {}) {
+}: { accounts?: unknown; cards?: unknown; refuseWith?: Response } = {}) {
   const quoted: unknown[] = [];
   const accepted: { body: unknown; key: string | null }[] = [];
 
@@ -16,6 +17,7 @@ function mockExchangeBank({
     if (url === '/users/me') return json(TEST_USER);
     if (url === '/notifications/unread-count') return json({ unread: 0 });
     if (url === '/accounts') return json(accounts);
+    if (url === '/cards') return json(cards);
     if (url === '/exchange-rates') return json(RATES);
     if (method === 'POST' && url === '/exchange/quotes') {
       quoted.push(body);
@@ -68,6 +70,24 @@ describe('ExchangePage', () => {
     expect(await screen.findByText('Обмін виконано')).toBeInTheDocument();
     expect(bank.accepted[0]?.body).toEqual({ quoteId: 'quote-1' });
     expect(bank.accepted[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('asks which card to put the bought money on when there are several', async () => {
+    const bank = mockExchangeBank({
+      accounts: [...ACCOUNTS, PAYROLL_ACCOUNT],
+      cards: [...CARDS, PAYROLL_CARD],
+    });
+    renderApp('/exchange', { loggedIn: true });
+
+    await userEvent.click(await screen.findByRole('radio', { name: /Доларовий рахунок/ }));
+    const to = within(screen.getByRole('group', { name: 'Куди зарахувати' }));
+    expect(to.getByRole('radio', { name: /Універсальна картка.*6001/ })).toBeChecked();
+    await userEvent.click(to.getByRole('radio', { name: /Зарплатна картка.*6004/ }));
+    await userEvent.type(screen.getByLabelText('Скільки віддаєте'), '100');
+    await userEvent.click(screen.getByRole('button', { name: 'Дізнатися суму' }));
+
+    await screen.findByRole('button', { name: 'Обміняти' });
+    expect(bank.quoted).toEqual([{ fromAccountId: 'acc-usd', toAccountId: 'acc-payroll', amount: 100 }]);
   });
 
   it('drops the price when the amount changes', async () => {

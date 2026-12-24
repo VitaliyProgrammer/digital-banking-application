@@ -12,6 +12,7 @@ import io.github.vitaliyprogrammer.banking.account.dto.request.OpenAccountReques
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
+import io.github.vitaliyprogrammer.banking.card.dto.response.CardResponseDto;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
 import io.github.vitaliyprogrammer.banking.exchange.dto.request.ExchangeQuoteRequestDto;
@@ -89,7 +90,7 @@ class ReceiptIntegrationTests extends IntegrationTest {
         clientId = createUser();
         uahAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(uahAccount, new BigDecimal("10000.00")));
-        card = cardService.issue(clientId, new IssueCardRequestDto(uahAccount, CardType.STUDENT)).id();
+        card = cardService.issue(clientId, new IssueCardRequestDto(CardType.STUDENT, Currency.UAH)).id();
     }
 
     @Test
@@ -242,14 +243,15 @@ class ReceiptIntegrationTests extends IntegrationTest {
     }
 
     private PaymentResponseDto cardTransfer() {
-        UUID myCard = cardService.issue(clientId, new IssueCardRequestDto(uahAccount, CardType.VIRTUAL)).id();
+        CardResponseDto myCard = cardService.issue(clientId, new IssueCardRequestDto(CardType.VIRTUAL, Currency.UAH));
+        paymentService.topUp(clientId, newKey(), new TopUpRequestDto(myCard.accountId(), new BigDecimal("1000.00")));
         UUID recipient = createUser();
         UUID recipientAccount = accountService.open(recipient, new OpenAccountRequestDto(Currency.UAH)).id();
         UUID recipientCard = cardService.issue(recipient,
-                new IssueCardRequestDto(recipientAccount, CardType.PAYROLL)).id();
+                new IssueCardRequestDto(CardType.PAYROLL, Currency.UAH)).id();
         String recipientNumber = cardService.getCardDetails(recipient, recipientCard).number();
         return paymentService.cardTransfer(clientId, newKey(),
-                new CardTransferRequestDto(myCard, recipientNumber, new BigDecimal("500.00"), "За каву і круасани"));
+                new CardTransferRequestDto(myCard.id(), recipientNumber, new BigDecimal("500.00"), "За каву і круасани"));
     }
 
     private PaymentResponseDto exchange() {

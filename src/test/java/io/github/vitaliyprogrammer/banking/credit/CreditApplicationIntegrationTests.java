@@ -76,7 +76,7 @@ class CreditApplicationIntegrationTests extends IntegrationTest {
         account = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         jdbcTemplate.update("UPDATE accounts SET created_at = now() - interval '60 days' WHERE id = ?", account);
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(account, new BigDecimal("60000.00")));
-        cardService.issue(clientId, new IssueCardRequestDto(account, CardType.UNIVERSAL));
+        cardService.issue(clientId, new IssueCardRequestDto(CardType.UNIVERSAL, Currency.UAH));
     }
 
     @Test

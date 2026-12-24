@@ -124,8 +124,8 @@ class LocalizedErrorsIntegrationTests extends IntegrationTest {
     private String issueCard(String type) throws Exception {
         return JsonPath.read(mockMvc.perform(authorized(post("/cards"), null).contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"accountId": "%s", "type": "%s"}
-                                """.formatted(accountId, type)))
+                                {"type": "%s", "currency": "UAH"}
+                                """.formatted(type)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(), "$.id");
     }

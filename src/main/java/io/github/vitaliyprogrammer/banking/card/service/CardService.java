@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.card.service;
 
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.card.dto.request.ChangePinRequestDto;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
 import io.github.vitaliyprogrammer.banking.card.dto.request.VerifyPinRequestDto;
@@ -15,8 +16,8 @@ public interface CardService {
 
     CardResponseDto issue(UUID ownerId, IssueCardRequestDto request);
 
-    /** For other modules: whether the owner has a card of this type on this account that is not closed. */
-    boolean hasCard(UUID ownerId, UUID accountId, CardType type);
+    /** For other modules: the account of the owner's open card of this type and currency, if there is one. */
+    Optional<UUID> findCardAccount(UUID ownerId, CardType type, Currency currency);
 
     List<CardResponseDto> getCards(UUID ownerId);
 

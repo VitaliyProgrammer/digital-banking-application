@@ -1,14 +1,15 @@
 package io.github.vitaliyprogrammer.banking.card.dto.request;
 
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import jakarta.validation.constraints.NotNull;
-import java.util.UUID;
 
+/** The bank chooses the account itself: every card has its own. */
 public record IssueCardRequestDto(
         @NotNull
-        UUID accountId,
+        CardType type,
 
         @NotNull
-        CardType type
+        Currency currency
 ) {
 }

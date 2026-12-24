@@ -1,4 +1,5 @@
 import { request } from '@/shared/api/http';
+import type { Currency } from '@/shared/lib/money';
 
 export type CardType = 'UNIVERSAL' | 'BUSINESS' | 'PAYROLL' | 'STUDENT' | 'VIRTUAL';
 
@@ -27,8 +28,8 @@ export interface CardDetails {
 export type IssuableCardType = Exclude<CardType, 'BUSINESS'>;
 
 export interface IssueCardRequest {
-  accountId: string;
   type: IssuableCardType;
+  currency: Currency;
 }
 
 export interface ChangePinRequest {

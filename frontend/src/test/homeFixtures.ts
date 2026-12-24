@@ -46,6 +46,23 @@ export const CARDS = [
   },
 ];
 
+/** A payroll card beside the universal one: the same currency, its own IBAN and money. */
+export const PAYROLL_ACCOUNT = {
+  ...ACCOUNTS[0],
+  id: 'acc-payroll',
+  number: 'UA213223130000026007233566004',
+  balance: 9100,
+  creditLimit: null,
+};
+
+export const PAYROLL_CARD = {
+  ...CARDS[0],
+  id: 'card-payroll',
+  accountId: 'acc-payroll',
+  type: 'PAYROLL',
+  maskedNumber: '**** **** **** 1204',
+};
+
 export const CREDIT_LINE = {
   accountId: 'acc-uah',
   number: 'UA213223130000026007233566001',

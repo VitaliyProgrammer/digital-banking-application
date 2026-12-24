@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { Account } from '@/features/accounts/api/accountsApi';
 import type { SavingsDirection } from '@/features/payments/api/paymentsApi';
+import type { TransferSource } from '@/features/payments/ui/SourcePicker';
 import { ApiError } from '@/shared/api/ApiError';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
@@ -14,6 +14,7 @@ import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { QuickAmounts } from '@/shared/ui/QuickAmounts/QuickAmounts';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
+import { SelectField } from '@/shared/ui/SelectField/SelectField';
 import { TextField } from '@/shared/ui/TextField/TextField';
 import type { SavingsJar } from '../api/savingsApi';
 import { jarTransferSchema, type JarTransferInput, type JarTransferOutput } from '../model/jarTransferSchema';
@@ -27,17 +28,19 @@ type Outcome = { tone: 'success' | 'error'; text: string } | null;
 
 interface JarTransferFormProps {
   jar: SavingsJar;
-  /** The client's account in the currency of the jar: the money comes from it and goes back to it. */
-  account: Account | undefined;
+  /** The client's accounts in the currency of the jar: the money comes from one and goes back to one. */
+  accounts: TransferSource[];
 }
 
-export function JarTransferForm({ jar, account }: JarTransferFormProps) {
+export function JarTransferForm({ jar, accounts }: JarTransferFormProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const fieldErrorText = useFieldErrorText();
   const requestErrorText = useRequestErrorText();
   const transfer = useJarTransfer();
   const [direction, setDirection] = useState<SavingsDirection>('deposits');
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const account = accounts.find(({ id }) => id === accountId) ?? accounts[0];
   const [outcome, setOutcome] = useState<Outcome>(null);
 
   const {
@@ -53,7 +56,7 @@ export function JarTransferForm({ jar, account }: JarTransferFormProps) {
     defaultValues: { amount: '' },
   });
 
-  if (account?.status !== 'ACTIVE') {
+  if (!account) {
     return (
       <Panel className={styles.panel}>
         <PanelTitle>{t('savings.transfer.title')}</PanelTitle>
@@ -117,6 +120,22 @@ export function JarTransferForm({ jar, account }: JarTransferFormProps) {
 
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
         {outcome && <FormAlert tone={outcome.tone}>{outcome.text}</FormAlert>}
+
+        {accounts.length > 1 && (
+          <SelectField
+            label={t(`savings.transfer.account.${direction}`)}
+            options={accounts.map(({ id, name, balance, currency }) => ({
+              value: id,
+              label: `${name} · ${formatMoney(balance, currency, language)}`,
+            }))}
+            value={account.id}
+            onChange={(event) => {
+              setAccountId(event.target.value);
+              setOutcome(null);
+              clearErrors();
+            }}
+          />
+        )}
 
         <p className={styles.source}>
           <span>{t(`savings.transfer.available.${direction}`)}</span>

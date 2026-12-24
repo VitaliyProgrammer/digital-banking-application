@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import type { Account } from '@/features/accounts/api/accountsApi';
 import { useCurrentUser } from '@/features/auth/model/AuthContext';
 import { currentLanguage } from '@/shared/i18n/i18n';
+import { cn } from '@/shared/lib/cn';
 import { useRequestErrorText } from '@/shared/lib/forms';
-import { shortIban } from '@/shared/lib/iban';
+import { ibanHalves } from '@/shared/lib/iban';
 import { formatDayMonth, kyivDayOf } from '@/shared/lib/kyivTime';
 import { cardholderName } from '@/shared/lib/transliterate';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
+import { CopyButton } from '@/shared/ui/CopyButton/CopyButton';
 import { Iban } from '@/shared/ui/Iban/Iban';
 import { LockIcon, PinIcon } from '@/shared/ui/icons';
 import { Panel } from '@/shared/ui/Panel/Panel';
@@ -39,6 +41,7 @@ export function CardPanel({ card, account }: CardPanelProps) {
 
   const issued = kyivDayOf(new Date(card.createdAt));
   const active = card.status === 'ACTIVE';
+  const [ibanStart, ibanEnd] = ibanHalves(account?.number ?? '');
 
   const run = (action: 'block' | 'unblock' | 'close') => {
     setPinSaved(false);
@@ -74,12 +77,15 @@ export function CardPanel({ card, account }: CardPanelProps) {
           </div>
           {account && (
             <div className={styles.fact}>
-              <dt>{t('cards.info.account')}</dt>
-              <dd className={styles.account}>
-                {t(`accounts.names.${account.currency}`)}
-                <span className={styles.mono}>
-                  <Iban>{shortIban(account.number)}</Iban>
+              <dt className={styles.ibanLabel}>
+                {t('accounts.details.iban')}
+                <CopyButton text={account.number} label={t('accounts.details.copyIban')} />
+              </dt>
+              <dd className={cn(styles.account, styles.mono)}>
+                <span>
+                  <Iban>{ibanStart}</Iban>
                 </span>
+                <span>{ibanEnd}</span>
               </dd>
             </div>
           )}

@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.card.entity;
 
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardStatus;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
 import io.github.vitaliyprogrammer.banking.card.exception.InvalidCardStateException;
@@ -18,7 +19,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UuidGenerator;
 
 /**
- * A payment card linked to an account. Holds no secret in plain text: the number is encrypted,
+ * A payment card with an account of its own. Holds no secret in plain text: the number is encrypted,
  * the PIN is a keyed hash, and the CVV is not stored at all.
  */
 @Entity
@@ -35,6 +36,10 @@ public class Card {
     private UUID accountId;
 
     private UUID ownerId;
+
+    /** Always the currency of the account: it lets the database refuse a second card of a type in one currency. */
+    @Enumerated(EnumType.STRING)
+    private Currency currency;
 
     @Enumerated(EnumType.STRING)
     private CardType type;
@@ -56,6 +61,7 @@ public class Card {
 
     public static Card issue(UUID ownerId,
                              UUID accountId,
+                             Currency currency,
                              CardType type,
                              String panEncrypted,
                              String panLookupHash,
@@ -65,6 +71,7 @@ public class Card {
         Card card = new Card();
         card.ownerId = ownerId;
         card.accountId = accountId;
+        card.currency = currency;
         card.type = type;
         card.status = CardStatus.ACTIVE;
         card.panEncrypted = panEncrypted;

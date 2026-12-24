@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.card;
 
+import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -82,7 +83,7 @@ class CardPinTests {
         cardService = new CardServiceImpl(cardRepository, accountService, new CardNumberGenerator(), cryptography,
                 attemptCounter, Clock.fixed(NOW, ZoneOffset.UTC));
 
-        card = Card.issue(ownerId, UUID.randomUUID(), CardType.UNIVERSAL, "encrypted", "lookup", "1234",
+        card = Card.issue(ownerId, UUID.randomUUID(), Currency.UAH, CardType.UNIVERSAL, "encrypted", "lookup", "1234",
                 LocalDate.of(2030, 11, 30), NOW);
         ReflectionTestUtils.setField(card, "id", UUID.randomUUID());
         failuresKey = "card:pin-failures:" + card.getId();

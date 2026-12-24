@@ -16,7 +16,8 @@ import io.github.vitaliyprogrammer.banking.business.exception.VatPayerGroupExcep
 import io.github.vitaliyprogrammer.banking.business.service.BusinessService;
 import io.github.vitaliyprogrammer.banking.card.dto.request.IssueCardRequestDto;
 import io.github.vitaliyprogrammer.banking.card.entity.status.CardType;
-import io.github.vitaliyprogrammer.banking.card.exception.CardTypeNotForAccountException;
+import io.github.vitaliyprogrammer.banking.card.exception.BusinessAccountRequiredException;
+import io.github.vitaliyprogrammer.banking.card.exception.CardAlreadyExistsException;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
@@ -141,15 +142,14 @@ class BusinessIntegrationTests extends IntegrationTest {
         assertThatThrownBy(() -> paymentService.transfer(ownerId, newKey(), new TransferRequestDto(
                 business.taxReserveAccountId(), someIban, new BigDecimal("100.00"), null)))
                 .isInstanceOf(AccountNotFoundException.class);
-        assertThatThrownBy(() -> cardService.issue(ownerId,
-                new IssueCardRequestDto(business.taxReserveAccountId(), CardType.UNIVERSAL)))
-                .isInstanceOf(AccountNotFoundException.class);
-        assertThatThrownBy(() -> cardService.issue(ownerId,
-                new IssueCardRequestDto(business.businessAccountId(), CardType.UNIVERSAL)))
-                .isInstanceOf(CardTypeNotForAccountException.class);
-        assertThatThrownBy(() -> cardService.issue(ownerId,
-                new IssueCardRequestDto(personalAccount, CardType.BUSINESS)))
-                .isInstanceOf(CardTypeNotForAccountException.class);
+
+        // The bank picks the account, so a personal card never lands on business money, and the other way round.
+        assertThat(cardService.issue(ownerId, new IssueCardRequestDto(CardType.UNIVERSAL, Currency.UAH)).accountId())
+                .isEqualTo(personalAccount);
+        assertThatThrownBy(() -> cardService.issue(ownerId, new IssueCardRequestDto(CardType.BUSINESS, Currency.UAH)))
+                .isInstanceOf(CardAlreadyExistsException.class);
+        assertThatThrownBy(() -> cardService.issue(createUser(), new IssueCardRequestDto(CardType.BUSINESS, Currency.UAH)))
+                .isInstanceOf(BusinessAccountRequiredException.class);
     }
 
     private BusinessResponseDto open(UUID ownerId, TaxGroup group, boolean vatPayer) {

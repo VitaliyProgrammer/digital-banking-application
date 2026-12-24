@@ -38,7 +38,8 @@ public class AccountController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Open an account",
-            description = "Opens a client account in the given currency. One account per currency")
+            description = "Opens a client account in the given currency, if the client has none in it yet. "
+                    + "Further accounts in that currency come with cards: every card has its own")
     public AccountResponseDto openAccount(@CurrentUserId UUID userId,
                                           @Valid @RequestBody OpenAccountRequestDto request) {
 

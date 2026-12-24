@@ -6,10 +6,17 @@ import { Button } from '../Button/Button';
 import { FormAlert } from '../FormAlert/FormAlert';
 import styles from './CurrencyTiles.module.css';
 
-const CURRENCIES: readonly Currency[] = ['UAH', 'USD', 'EUR'];
 const SIGNS: Record<Currency, string> = { UAH: '₴', USD: '$', EUR: '€' };
 
 export interface CurrencyTile {
+  id: string;
+  currency: Currency;
+  name: string;
+  /** Undefined: nothing is opened yet, the tile offers to do it. */
+  content: CurrencyTileContent | undefined;
+}
+
+export interface CurrencyTileContent {
   balance: number;
   /** The line under the balance. */
   note?: ReactNode;
@@ -19,10 +26,10 @@ export interface CurrencyTile {
 
 interface CurrencyTilesProps {
   'aria-label': string;
-  names: Record<Currency, string>;
-  tiles: Record<Currency, CurrencyTile | undefined>;
-  selected: Currency;
-  onSelect: (currency: Currency) => void;
+  tiles: CurrencyTile[];
+  /** The id of the chosen tile. */
+  selected: string | undefined;
+  onSelect: (id: string) => void;
   offer: {
     text: string;
     /** What is worth knowing before opening, e.g. the rate. */
@@ -35,10 +42,9 @@ interface CurrencyTilesProps {
   };
 }
 
-/** One tile per currency: something opened to choose, or an offer to open it. */
+/** Money in different currencies as tiles: something opened to choose, or an offer to open it. */
 export function CurrencyTiles({
   'aria-label': ariaLabel,
-  names,
   tiles,
   selected,
   onSelect,
@@ -46,12 +52,12 @@ export function CurrencyTiles({
 }: CurrencyTilesProps) {
   const language = currentLanguage();
 
-  const heading = (currency: Currency) => (
+  const heading = ({ currency, name }: CurrencyTile) => (
     <span className={styles.heading}>
       <span className={styles.sign} aria-hidden="true">
         {SIGNS[currency]}
       </span>
-      <span className={styles.name}>{names[currency]}</span>
+      <span className={styles.name}>{name}</span>
     </span>
   );
 
@@ -60,13 +66,13 @@ export function CurrencyTiles({
       {offer.error && <FormAlert tone="error">{offer.error}</FormAlert>}
 
       <ul className={styles.tiles} aria-label={ariaLabel}>
-        {CURRENCIES.map((currency) => {
-          const tile = tiles[currency];
+        {tiles.map((tile) => {
+          const { id, currency, content } = tile;
 
-          if (!tile) {
+          if (!content) {
             return (
-              <li key={currency} className={cn(styles.tile, styles.notOpened)}>
-                {heading(currency)}
+              <li key={id} className={cn(styles.tile, styles.notOpened)}>
+                {heading(tile)}
                 <span className={styles.offer}>{offer.text}</span>
                 {offer.notes?.[currency] && <span className={styles.offerNote}>{offer.notes[currency]}</span>}
                 <Button
@@ -82,19 +88,19 @@ export function CurrencyTiles({
             );
           }
 
-          const chosen = currency === selected;
+          const chosen = id === selected;
           return (
-            <li key={currency} className={styles.item}>
+            <li key={id} className={styles.item}>
               <button
                 type="button"
                 className={cn(styles.tile, styles.choice, chosen && styles.chosen)}
                 aria-pressed={chosen}
-                onClick={() => onSelect(currency)}
+                onClick={() => onSelect(id)}
               >
-                {heading(currency)}
-                <span className={styles.balance}>{formatMoney(tile.balance, currency, language)}</span>
-                {tile.note && <span className={styles.note}>{tile.note}</span>}
-                <span className={cn(styles.bottom, styles.footer)}>{tile.footer}</span>
+                {heading(tile)}
+                <span className={styles.balance}>{formatMoney(content.balance, currency, language)}</span>
+                {content.note && <span className={styles.note}>{content.note}</span>}
+                <span className={cn(styles.bottom, styles.footer)}>{content.footer}</span>
               </button>
             </li>
           );

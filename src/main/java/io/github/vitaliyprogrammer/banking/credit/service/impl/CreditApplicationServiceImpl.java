@@ -34,6 +34,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -86,19 +87,22 @@ public class CreditApplicationServiceImpl implements CreditApplicationService {
             throw new CreditApplicationExistsException();
         }
 
-        AccountResponseDto account = accountService.getAccounts(userId).stream()
-                .filter(candidate -> candidate.type() == AccountType.CLIENT && candidate.currency() == Currency.UAH)
-                .findFirst()
+        // The salary may come to one card and the limit live on another, so every hryvnia account counts.
+        List<AccountResponseDto> accounts = accountService.getAccounts(userId).stream()
+                .filter(account -> account.type() == AccountType.CLIENT && account.currency() == Currency.UAH)
+                .toList();
+        Instant clientSince = accounts.stream()
+                .map(AccountResponseDto::createdAt)
+                .min(Comparator.naturalOrder())
                 .orElseThrow(CurrentAccountRequiredException::new);
-
-        if (!cardService.hasCard(userId, account.id(), CardType.UNIVERSAL)) {
-            throw new UniversalCardRequiredException();
-        }
+        UUID universalAccount = universalAccount(userId);
 
         Instant now = clock.instant();
-        long accountAgeDays = Duration.between(account.createdAt(), now).toDays();
-        BigDecimal income = accountService.getIncome(
-                userId, account.id(), now.minus(Duration.ofDays(properties.incomeWindowDays())));
+        long accountAgeDays = Duration.between(clientSince, now).toDays();
+        Instant incomeSince = now.minus(Duration.ofDays(properties.incomeWindowDays()));
+        BigDecimal income = accounts.stream()
+                .map(account -> accountService.getIncome(userId, account.id(), incomeSince))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         ScoringResultDto result = creditScoring.score(accountAgeDays, income, request.requestedLimit());
         log.info("Credit application of {}: {} for {} (affordable {})",
@@ -114,7 +118,7 @@ public class CreditApplicationServiceImpl implements CreditApplicationService {
         }
 
         if (application.getStatus() == CreditApplicationStatus.APPROVED) {
-            creditLineService.open(userId, application.getApprovedLimit());
+            creditLineService.open(userId, universalAccount, application.getApprovedLimit());
         }
         if (!application.isUnderReview()) {
             announceDecision(application);
@@ -157,7 +161,7 @@ public class CreditApplicationServiceImpl implements CreditApplicationService {
 
         CreditApplication application = lockForDecision(reviewerId, applicationId);
         application.approve(reviewerId, request.approvedLimit(), request.comment().strip(), clock.instant());
-        creditLineService.open(application.getUserId(), request.approvedLimit());
+        creditLineService.open(application.getUserId(), universalAccount(application.getUserId()), request.approvedLimit());
         announceDecision(application);
         auditService.record(reviewerId, AuditAction.CREDIT_APPLICATION_APPROVED, AuditTarget.CREDIT_APPLICATION,
                 applicationId, Map.of("from", "MANUAL_REVIEW", "to", "APPROVED",
@@ -181,6 +185,13 @@ public class CreditApplicationServiceImpl implements CreditApplicationService {
 
         log.info("Credit application {} declined by {}", applicationId, reviewerId);
         return CreditApplicationResponseDto.from(application);
+    }
+
+    /** The limit lives with the hryvnia UNIVERSAL card. Asked again on approval: the card may be closed by then. */
+    private UUID universalAccount(UUID userId) {
+
+        return cardService.findCardAccount(userId, CardType.UNIVERSAL, Currency.UAH)
+                .orElseThrow(UniversalCardRequiredException::new);
     }
 
     /** The client learns the answer from a notification, not by polling GET /credit-applications. */

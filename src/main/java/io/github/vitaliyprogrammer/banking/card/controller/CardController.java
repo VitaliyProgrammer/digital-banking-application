@@ -37,8 +37,8 @@ public class CardController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Issue a card",
-            description = "Issues a UNIVERSAL, PAYROLL, STUDENT or VIRTUAL card for one of your accounts, in any currency. "
-                    + "One open card of each type per account")
+            description = "Issues a UNIVERSAL, PAYROLL, STUDENT or VIRTUAL card in any currency, with an account of its own: "
+                    + "its own IBAN and balance. One open card of each type per currency")
     public CardResponseDto issueCard(@CurrentUserId UUID userId,
                                      @Valid @RequestBody IssueCardRequestDto request) {
 

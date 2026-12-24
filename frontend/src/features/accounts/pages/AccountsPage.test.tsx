@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch } from '@/test/fetchMock';
-import { ACCOUNTS } from '@/test/homeFixtures';
+import { ACCOUNTS, CARDS, PAYROLL_ACCOUNT, PAYROLL_CARD } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
 
 function statementEntry(transactionId: string, createdAt: string, description: string) {
@@ -45,6 +45,9 @@ function layoutAnswer(url: string) {
   if (url === '/notifications/unread-count') {
     return json({ unread: 0 });
   }
+  if (url === '/cards') {
+    return json([...CARDS, PAYROLL_CARD]);
+  }
   return undefined;
 }
 
@@ -80,6 +83,29 @@ describe('AccountsPage', () => {
     expect(await screen.findByText('Підписка на курси')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /^2\sлистопада$/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Показати ще' })).not.toBeInTheDocument();
+  });
+
+  it('shows every card with an IBAN and money of its own', async () => {
+    mockFetch(
+      ({ url }) => layoutAnswer(url),
+      ({ url }) => (url === '/accounts' ? json([...ACCOUNTS, PAYROLL_ACCOUNT]) : undefined),
+      ({ url }) => (url.includes('/transactions') ? json(EMPTY_PAGE) : undefined),
+    );
+    renderApp('/accounts', { loggedIn: true });
+
+    const universal = await screen.findByRole('button', {
+      name: /Універсальна картка ••\s2048/,
+      pressed: true,
+    });
+    const payroll = screen.getByRole('button', { name: /Зарплатна картка ••\s1204/, pressed: false });
+    expect(universal).toHaveTextContent(/48\s215,30\s₴.*6001/);
+    expect(payroll).toHaveTextContent(/9\s100,00\s₴.*6004/);
+
+    await userEvent.click(payroll);
+
+    expect(payroll).toHaveAttribute('aria-pressed', 'true');
+    expect(universal).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByText('Ще не відкрито')).not.toBeInTheDocument();
   });
 
   it('tops up once even when the answer is lost and the client presses the button again', async () => {

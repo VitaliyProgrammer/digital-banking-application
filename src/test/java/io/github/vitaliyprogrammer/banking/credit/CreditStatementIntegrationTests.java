@@ -80,7 +80,7 @@ class CreditStatementIntegrationTests extends IntegrationTest {
         currentAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         jdbcTemplate.update("UPDATE accounts SET created_at = now() - interval '60 days' WHERE id = ?", currentAccount);
         paymentService.topUp(clientId, newKey(), new TopUpRequestDto(currentAccount, new BigDecimal("60000.00")));
-        universalCard = cardService.issue(clientId, new IssueCardRequestDto(currentAccount, CardType.UNIVERSAL)).id();
+        universalCard = cardService.issue(clientId, new IssueCardRequestDto(CardType.UNIVERSAL, Currency.UAH)).id();
         creditApplicationService.apply(clientId, new CreditApplicationRequestDto(new BigDecimal("8000.00")));
         UUID jar = savingsService.open(clientId, new OpenAccountRequestDto(Currency.UAH)).id();
         paymentService.depositToSavings(clientId, newKey(), jar,
@@ -89,7 +89,7 @@ class CreditStatementIntegrationTests extends IntegrationTest {
         UUID recipientId = createUser();
         UUID recipientAccount = accountService.open(recipientId, new OpenAccountRequestDto(Currency.UAH)).id();
         UUID recipientCard = cardService.issue(recipientId,
-                new IssueCardRequestDto(recipientAccount, CardType.PAYROLL)).id();
+                new IssueCardRequestDto(CardType.PAYROLL, Currency.UAH)).id();
         recipientCardNumber = cardService.getCardDetails(recipientId, recipientCard).number();
     }
 

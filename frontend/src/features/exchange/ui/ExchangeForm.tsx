@@ -3,13 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { ACCOUNT_CURRENCIES } from '@/features/accounts/model/clientAccounts';
 import { paymentsApi, type Payment } from '@/features/payments/api/paymentsApi';
 import { usePaymentMutation } from '@/features/payments/model/usePaymentMutation';
 import { SourcePicker, type TransferSource } from '@/features/payments/ui/SourcePicker';
 import { ApiError, NETWORK_ERROR_CODE } from '@/shared/api/ApiError';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
-import { formatMoney } from '@/shared/lib/money';
+import { formatMoney, type Currency } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
@@ -34,7 +35,7 @@ export interface ExchangeResult {
 }
 
 interface ExchangeFormProps {
-  /** At least two accounts, each in its own currency. */
+  /** Accounts in at least two currencies. */
   accounts: TransferSource[];
   initialSourceId: string;
   onDone: (result: ExchangeResult) => void;
@@ -46,6 +47,7 @@ export function ExchangeForm({ accounts, initialSourceId, onDone }: ExchangeForm
   const fieldErrorText = useFieldErrorText();
   const requestErrorText = useRequestErrorText();
   const [sourceId, setSourceId] = useState(initialSourceId);
+  const [targetCurrency, setTargetCurrency] = useState<Currency | null>(null);
   const [targetId, setTargetId] = useState<string | null>(null);
   const [offer, setOffer] = useState<{ quote: ExchangeQuote; deadline: number } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -63,7 +65,12 @@ export function ExchangeForm({ accounts, initialSourceId, onDone }: ExchangeForm
   });
 
   const source = accounts.find((item) => item.id === sourceId) ?? (accounts[0] as TransferSource);
-  const targets = accounts.filter((item) => item.id !== source.id);
+  const currencies = ACCOUNT_CURRENCIES.filter(
+    (currency) => currency !== source.currency && accounts.some((item) => item.currency === currency),
+  );
+  const bought = currencies.find((currency) => currency === targetCurrency) ?? (currencies[0] as Currency);
+  // Every card has an account of its own, so there may be several to put the bought money on.
+  const targets = accounts.filter((item) => item.currency === bought);
   const target = targets.find((item) => item.id === targetId) ?? (targets[0] as TransferSource);
 
   const dropOffer = () => {
@@ -121,17 +128,30 @@ export function ExchangeForm({ accounts, initialSourceId, onDone }: ExchangeForm
           <legend className={styles.legend}>{t('exchange.to')}</legend>
           <SegmentedControl
             name="target"
-            segments={targets.map((item) => ({
-              value: item.id,
-              label: t(`exchange.currencies.${item.currency}`),
+            segments={currencies.map((currency) => ({
+              value: currency,
+              label: t(`exchange.currencies.${currency}`),
             }))}
+            value={bought}
+            onChange={(currency) => {
+              setTargetCurrency(currency);
+              dropOffer();
+            }}
+          />
+        </fieldset>
+
+        {targets.length > 1 && (
+          <SourcePicker
+            name="target-account"
+            legend={t('exchange.toAccount')}
+            sources={targets}
             value={target.id}
             onChange={(id) => {
               setTargetId(id);
               dropOffer();
             }}
           />
-        </fieldset>
+        )}
 
         <TextField
           label={t('exchange.amount')}

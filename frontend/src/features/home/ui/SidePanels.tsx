@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { everydayAccounts } from '@/features/accounts/model/clientAccounts';
 import { useAccounts } from '@/features/accounts/model/queries';
 import { useExchangeRates } from '@/features/exchange/model/queries';
 import { useSavingsJars } from '@/features/savings/model/queries';
 import { currentLanguage } from '@/shared/i18n/i18n';
-import { formatAmount, formatMoney, formatNumber, formatSignedMoney } from '@/shared/lib/money';
+import { formatAmount, formatMoney, formatNumber, formatSignedMoney, sumMoney } from '@/shared/lib/money';
 import { usePayoutDate } from '@/shared/lib/usePayoutDate';
 import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
@@ -26,14 +27,13 @@ export function CurrencyAccountsPanel() {
       ) : (
         <div className={styles.currencies}>
           {FOREIGN_CURRENCIES.map((currency) => {
-            const account = accounts.data?.find(
-              (item) => item.type === 'CLIENT' && item.currency === currency,
-            );
+            const opened = everydayAccounts(accounts.data ?? []).filter((item) => item.currency === currency);
+            const total = sumMoney(opened.map(({ balance }) => balance));
             return (
               <Link key={currency} className={styles.currency} to={`/accounts?currency=${currency}`}>
                 <span className={styles.currencyName}>{t(`home.currency.names.${currency}`)}</span>
-                <span className={account ? styles.currencyAmount : styles.currencyOpen}>
-                  {account ? formatMoney(account.balance, currency, language) : t('home.currency.open')}
+                <span className={opened.length > 0 ? styles.currencyAmount : styles.currencyOpen}>
+                  {opened.length > 0 ? formatMoney(total, currency, language) : t('home.currency.open')}
                 </span>
               </Link>
             );

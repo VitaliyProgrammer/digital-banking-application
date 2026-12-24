@@ -13,7 +13,9 @@ public record ReceiptDocumentDto(
         String secondAmount,
         String operation,
         List<Row> rows,
-        String transactionId
+        /* What the last identifier is: one transaction, or a batch of payments. */
+        String identifierLabel,
+        String identifier
 ) {
 
     /** One "label: value" line. {@code note} is a smaller grey line under the value; {@code total} is bold. */

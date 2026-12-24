@@ -21,7 +21,7 @@ export function refreshAfterPayment(queryClient: QueryClient) {
  * Sends a payment once. When the answer is lost on the way, the client's retry carries the same key,
  * so the bank pays once; any answer of the bank closes the payment, and the next one gets a new key.
  */
-export function usePaymentMutation<T>(send: (payment: T, idempotencyKey: string) => Promise<Payment>) {
+export function usePaymentMutation<T, R = Payment>(send: (payment: T, idempotencyKey: string) => Promise<R>) {
   const queryClient = useQueryClient();
   const { keyFor, settle } = useIdempotencyKey();
 

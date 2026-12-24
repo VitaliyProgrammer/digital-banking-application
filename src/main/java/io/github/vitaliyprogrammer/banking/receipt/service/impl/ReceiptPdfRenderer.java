@@ -223,7 +223,7 @@ public class ReceiptPdfRenderer {
             y = cut(y);
             y = identifier("Номер квитанції", receipt.receiptNumber(), 10.5f, y);
             y += 8;
-            y = identifier("ID транзакції", receipt.transactionId(), 8.8f, y);
+            y = identifier(receipt.identifierLabel(), receipt.identifier(), 8.8f, y);
             y += 16;
             y = footer(y);
 

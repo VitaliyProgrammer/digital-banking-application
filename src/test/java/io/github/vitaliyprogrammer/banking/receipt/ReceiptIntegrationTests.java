@@ -17,6 +17,7 @@ import io.github.vitaliyprogrammer.banking.card.service.CardService;
 import io.github.vitaliyprogrammer.banking.exchange.dto.request.ExchangeQuoteRequestDto;
 import io.github.vitaliyprogrammer.banking.exchange.service.ExchangeQuoteService;
 import io.github.vitaliyprogrammer.banking.identity.service.UserService;
+import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.ExchangeRequestDto;
@@ -35,6 +36,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -126,6 +128,31 @@ class ReceiptIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void billsPaidTogetherShareOneReceiptWithOnlyTheServicesThatWerePaid() throws IOException {
+        wireMock.stubFor(post(urlPathMatching("/.+/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
+        List<PaymentResponseDto> six = payTogether("city-power", "city-water", "gas-network", "heat-supply", "fiber-net",
+                "mobile-one");
+        assertThatThrownBy(() -> receiptService.getReceipt(clientId, six.getFirst().id()))
+                .isInstanceOf(ReceiptNotAvailableException.class);
+        billPaymentProcessor.processPending();
+
+        ReceiptFileDto receipt = receiptService.getReceipt(clientId, six.getFirst().id());
+        assertThat(textOf(receipt, "batch-six"))
+                .contains("Коваль Олена", "Львів, вул. Зелена, 5", "Оплачено послуг: 6", "Електроенергія", "Вода", "Газ",
+                        "Опалення", "Інтернет", "Мобільний", "600,00 ₴", six.getFirst().batchId().toString());
+        // Whichever bill is asked about, it is the same receipt.
+        assertThat(receiptService.getReceipt(clientId, six.getLast().id()).fileName()).isEqualTo(receipt.fileName());
+
+        wireMock.stubFor(post(urlPathMatching("/city-water/payments")).willReturn(okJson("{\"status\": \"REJECTED\"}")));
+        List<PaymentResponseDto> three = payTogether("city-power", "city-water", "gas-network");
+        billPaymentProcessor.processPending();
+
+        assertThat(textOf(receiptService.getReceipt(clientId, three.getFirst().id()), "batch-refused"))
+                .contains("Оплачено послуг: 2", "Електроенергія", "Газ", "200,00 ₴")
+                .doesNotContain("Вода");
+    }
+
+    @Test
     void noReceiptForAnUnfinishedPaymentOrForSomeoneElse() {
         // The provider never answers in this test, so the bill payment stays PROCESSING.
         PaymentResponseDto processing = payBill("city-water", "777", "100.00");
@@ -192,6 +219,17 @@ class ReceiptIntegrationTests extends IntegrationTest {
     }
 
     /** Saves the PDF for a look by eye and returns its text, as a PDF reader would extract it. */
+    /** 100.00 for every provider. */
+    private List<PaymentResponseDto> payTogether(String... providerCodes) {
+        List<BillBatchRequestDto.Bill> bills = Stream.of(providerCodes)
+                .map(code -> new BillBatchRequestDto.Bill(
+                        jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = ?", UUID.class, code),
+                        "4410012345", new BigDecimal("100.00")))
+                .toList();
+        return paymentService.payBills(clientId, newKey(),
+                new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", uahAccount, bills));
+    }
+
     private static String textOf(ReceiptFileDto receipt, String name) throws IOException {
         Path folder = Files.createDirectories(Path.of("target", "receipts"));
         Files.write(folder.resolve(name + ".pdf"), receipt.content());

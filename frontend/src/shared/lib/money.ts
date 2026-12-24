@@ -61,3 +61,8 @@ export function formatSignedMoney(amount: number | string, currency: Currency, l
   const sign = Number(amount) < 0 ? '−' : '+';
   return sign + formatMoney(Math.abs(Number(amount)), currency, language);
 }
+
+/** Adds amounts in whole kopiykas: 0.1 + 0.2 stays 0.3. */
+export function sumMoney(amounts: number[]): number {
+  return amounts.reduce((sum, amount) => sum + Math.round(amount * 100), 0) / 100;
+}

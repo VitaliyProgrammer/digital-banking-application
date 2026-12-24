@@ -1,6 +1,13 @@
-import { keepPreviousData, skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, skipToken, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { paymentsApi, type Payment, type PaymentStatus } from '../api/paymentsApi';
+import { sumMoney } from '@/shared/lib/money';
+import {
+  paymentsApi,
+  type BillBatchRequest,
+  type FeeQuote,
+  type Payment,
+  type PaymentStatus,
+} from '../api/paymentsApi';
 import { refreshAfterPayment, usePaymentMutation } from './usePaymentMutation';
 
 /** The provider usually answers in a couple of seconds; an unclear answer is checked by the bank less often. */
@@ -14,39 +21,53 @@ export function useProviders() {
   });
 }
 
-/** The fee of a bill, asked from the bank; undefined amount means there is nothing to price yet. */
-export function useBillFeeQuote(providerId: string, amount: number | undefined) {
+export function usePayBills() {
+  return usePaymentMutation(paymentsApi.payBills);
+}
+
+export type Bill = Omit<BillBatchRequest['bills'][number], 'accountNumber'>;
+
+/** The fees of several bills added up; an empty list means there is nothing to price yet. */
+export function useBillsFeeQuote(bills: Bill[]) {
   return useQuery({
-    queryKey: ['fee', 'bill', providerId, amount],
-    queryFn: amount === undefined ? skipToken : () => paymentsApi.billFee(providerId, amount),
+    queryKey: ['fee', 'bills', bills],
+    queryFn:
+      bills.length === 0
+        ? skipToken
+        : async (): Promise<FeeQuote> => {
+            const quotes = await Promise.all(
+              bills.map(({ providerId, amount }) => paymentsApi.billFee(providerId, amount)),
+            );
+            const sum = (part: 'amount' | 'fee' | 'total') => sumMoney(quotes.map((quote) => quote[part]));
+            return { currency: 'UAH', amount: sum('amount'), fee: sum('fee'), total: sum('total') };
+          },
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
 }
 
-export function usePayBill() {
-  return usePaymentMutation(paymentsApi.payBill);
-}
-
 /**
- * Follows an accepted bill until the provider answers. The money is held at once, so a refusal brings it back:
- * balances are refreshed again when the result is known, together with the cashback it earned.
+ * Follows accepted bills until their providers answer. The money is held at once, so a refusal brings it back:
+ * balances are refreshed again with every result, together with the cashback it earned.
  */
-export function useBillPaymentResult(accepted: Payment): Payment {
+export function useBillPaymentResults(accepted: Payment[]): Payment[] {
   const queryClient = useQueryClient();
-  const { data: payment } = useQuery({
-    queryKey: ['payments', accepted.id],
-    queryFn: () => paymentsApi.payment(accepted.id),
-    initialData: accepted,
-    refetchInterval: ({ state }) => POLL_MS[state.data?.status ?? 'PROCESSING'] ?? false,
-  });
-  const settled = payment.status === 'COMPLETED' || payment.status === 'FAILED';
+  const payments = useQueries({
+    queries: accepted.map((payment) => ({
+      queryKey: ['payments', payment.id],
+      queryFn: () => paymentsApi.payment(payment.id),
+      initialData: payment,
+      refetchInterval: ({ state }: { state: { data: Payment | undefined } }) =>
+        POLL_MS[state.data?.status ?? 'PROCESSING'] ?? false,
+    })),
+  }).map((query) => query.data);
+  const settled = payments.filter(({ status }) => status === 'COMPLETED' || status === 'FAILED').length;
 
   useEffect(() => {
-    if (settled) {
+    if (settled > 0) {
       void refreshAfterPayment(queryClient);
     }
   }, [settled, queryClient]);
 
-  return payment;
+  return payments;
 }

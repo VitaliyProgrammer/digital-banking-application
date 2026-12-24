@@ -1,0 +1,24 @@
+.icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+}
+
+/* The colours of the cashback pills: the same category looks the same on every screen. */
+.utilities {
+  background: var(--pill-utilities);
+  color: var(--pill-utilities-text);
+}
+
+.internet {
+  background: var(--pill-internet);
+  color: var(--pill-internet-text);
+}
+
+.mobile {
+  background: var(--pill-mobile);
+  color: var(--pill-mobile-text);
+}

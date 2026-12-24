@@ -1,5 +1,6 @@
 package io.github.vitaliyprogrammer.banking.payment.service;
 
+import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.ExchangeRequestDto;
@@ -8,8 +9,8 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
-import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -35,6 +36,9 @@ public interface PaymentService {
     /** Holds the money and returns at once with status PROCESSING; the provider is called in the background. */
     PaymentResponseDto payBill(UUID userId, String idempotencyKey, BillPaymentRequestDto request);
 
+    /** Several bills at once: the money of all of them is held, or of none. Every bill is then a payment of its own. */
+    List<PaymentResponseDto> payBills(UUID userId, String idempotencyKey, BillBatchRequestDto request);
+
     /** Spends a quote: exactly the amounts and the rate the client saw, or an error if it expired or was used. */
     PaymentResponseDto exchange(UUID userId, String idempotencyKey, ExchangeRequestDto request);
 
@@ -59,6 +63,9 @@ public interface PaymentService {
     ProviderResponseDto getProvider(UUID providerId);
 
     PaymentResponseDto getPayment(UUID userId, UUID paymentId);
+
+    /** The bills paid together, in the order they were created. */
+    List<PaymentResponseDto> getBatch(UUID userId, UUID batchId);
 
     /** Where the client's money went between two days, both included, in Kyiv time. */
     SpendingResponseDto getSpending(UUID userId, LocalDate from, LocalDate to);

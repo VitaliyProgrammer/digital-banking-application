@@ -3,12 +3,14 @@ package io.github.vitaliyprogrammer.banking.payment.service.impl;
 import io.github.vitaliyprogrammer.banking.account.dto.request.PostingRequestDto;
 import io.github.vitaliyprogrammer.banking.account.dto.response.AccountReferenceDto;
 import io.github.vitaliyprogrammer.banking.account.entity.status.AccountType;
-import io.github.vitaliyprogrammer.banking.account.exception.AccountNotFoundException;
 import io.github.vitaliyprogrammer.banking.account.entity.status.Currency;
 import io.github.vitaliyprogrammer.banking.account.entity.status.EntryDirection;
 import io.github.vitaliyprogrammer.banking.account.entity.status.TransactionType;
+import io.github.vitaliyprogrammer.banking.account.exception.AccountNotFoundException;
 import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.account.service.LedgerService;
+import io.github.vitaliyprogrammer.banking.business.dto.response.IncomeTaxDto;
+import io.github.vitaliyprogrammer.banking.business.service.BusinessService;
 import io.github.vitaliyprogrammer.banking.card.dto.response.CardReferenceDto;
 import io.github.vitaliyprogrammer.banking.card.exception.CardNotUsableException;
 import io.github.vitaliyprogrammer.banking.card.service.CardService;
@@ -19,6 +21,7 @@ import io.github.vitaliyprogrammer.banking.exchange.service.ExchangeQuoteService
 import io.github.vitaliyprogrammer.banking.identity.service.UserService;
 import io.github.vitaliyprogrammer.banking.outbox.event.OutboxEventType;
 import io.github.vitaliyprogrammer.banking.outbox.service.OutboxService;
+import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.CardTransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.ExchangeRequestDto;
@@ -33,8 +36,6 @@ import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponse
 import io.github.vitaliyprogrammer.banking.payment.entity.Payment;
 import io.github.vitaliyprogrammer.banking.payment.entity.Provider;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
-import io.github.vitaliyprogrammer.banking.business.dto.response.IncomeTaxDto;
-import io.github.vitaliyprogrammer.banking.business.service.BusinessService;
 import io.github.vitaliyprogrammer.banking.payment.event.PaymentMessage;
 import io.github.vitaliyprogrammer.banking.payment.exception.CurrencyMismatchException;
 import io.github.vitaliyprogrammer.banking.payment.exception.IdempotencyKeyReusedException;
@@ -60,6 +61,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -169,7 +171,40 @@ public class PaymentServiceImpl implements PaymentService {
                 request.fromAccountId(), request.amount());
 
         return executeOnce(userId, idempotencyKey, requestHash,
-                () -> createBillPayment(userId, idempotencyKey, requestHash, accountNumber, request));
+                () -> createBillPayment(userId, idempotencyKey, requestHash, BillOrder.of(request, accountNumber)));
+    }
+
+    /**
+     * The same three cases as {@link #executeOnce}, for a list. Every bill gets its own key, made from the key of the
+     * request and the bill's place in it. The first place always exists and every row carries the hash of the whole
+     * request, so a key used again for a different list is noticed however the lists differ.
+     */
+    @Override
+    public List<PaymentResponseDto> payBills(UUID userId, String idempotencyKey, BillBatchRequestDto request) {
+
+        userService.requireConfirmedEmail(userId);
+
+        List<Object> parts = new ArrayList<>(List.of("BATCH", request.fromAccountId(),
+                request.payerName(), request.payerAddress()));
+        request.bills().forEach(bill -> parts.addAll(List.of(bill.providerId(), bill.accountNumber(), bill.amount())));
+        String requestHash = hash(parts.toArray());
+
+        Optional<List<PaymentResponseDto>> existing = replayBatch(userId, idempotencyKey, requestHash, request);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
+        UUID batchId = UUID.randomUUID();
+        try {
+            List<Payment> payments = Objects.requireNonNull(transactionTemplate.execute(_ ->
+                    IntStream.range(0, request.bills().size())
+                            .mapToObj(place -> createBillPayment(userId, billKey(idempotencyKey, place), requestHash,
+                                    BillOrder.of(batchId, request, request.bills().get(place))))
+                            .toList()));
+            return payments.stream().map(PaymentResponseDto::from).toList();
+        } catch (DataIntegrityViolationException e) {
+            return replayBatch(userId, idempotencyKey, requestHash, request).orElseThrow(() -> e);
+        }
     }
 
     @Override
@@ -246,6 +281,15 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<PaymentResponseDto> getBatch(UUID userId, UUID batchId) {
+
+        return paymentRepository.findAllByBatchIdAndInitiatorIdOrderByCreatedAtAscIdAsc(batchId, userId).stream()
+                .map(PaymentResponseDto::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public SpendingResponseDto getSpending(UUID userId, LocalDate from, LocalDate to) {
 
         SpendingReport.checkPeriod(from, to);
@@ -313,6 +357,32 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         return PaymentResponseDto.from(payment);
+    }
+
+    /** Empty if the first bill of the request was never created: then none of them was. */
+    private Optional<List<PaymentResponseDto>> replayBatch(UUID userId, String idempotencyKey, String requestHash,
+                                                           BillBatchRequestDto request) {
+
+        Optional<Payment> first = paymentRepository.findByInitiatorIdAndIdempotencyKey(userId, billKey(idempotencyKey, 0));
+        if (first.isEmpty()) {
+            return Optional.empty();
+        }
+
+        // Checks the hash: from here on the request is the same one, so every place in it has its payment.
+        replay(first.get(), requestHash);
+
+        return Optional.of(IntStream.range(0, request.bills().size())
+                .mapToObj(place -> paymentRepository
+                        .findByInitiatorIdAndIdempotencyKey(userId, billKey(idempotencyKey, place))
+                        .map(PaymentResponseDto::from)
+                        .orElseThrow(PaymentNotFoundException::new))
+                .toList());
+    }
+
+    /** A hash, because the client's key may already take all 64 characters of the column. */
+    private static String billKey(String idempotencyKey, int place) {
+
+        return UUID.nameUUIDFromBytes((idempotencyKey + "|" + place).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
     private Payment createTopUp(UUID userId, String idempotencyKey, String requestHash, TopUpRequestDto request) {
@@ -400,31 +470,31 @@ public class PaymentServiceImpl implements PaymentService {
      * (it cannot be spent twice), but nothing has left the bank yet. The provider is called later by
      * {@link BillPaymentProcessor}, outside of any database transaction.
      */
-    private Payment createBillPayment(UUID userId,
-                                      String idempotencyKey,
-                                      String requestHash,
-                                      String accountNumber,
-                                      BillPaymentRequestDto request) {
+    private Payment createBillPayment(UUID userId, String idempotencyKey, String requestHash, BillOrder order) {
 
-        Provider provider = payableProvider(request.providerId());
-        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, request.fromAccountId());
+        Provider provider = payableProvider(order.providerId());
+        AccountReferenceDto from = accountService.getOwnedAccountReference(userId, order.fromAccountId());
 
         if (from.currency() != provider.getCurrency()) {
             throw new CurrencyMismatchException();
         }
 
-        BigDecimal fee = billFee(provider, request.amount());
-        String description = provider.getName() + ", " + accountNumber;
+        BigDecimal fee = billFee(provider, order.amount());
+        String description = provider.getName() + ", " + order.accountNumber();
 
-        Payment payment = paymentRepository.saveAndFlush(Payment.pendingBill(
-                userId, idempotencyKey, requestHash, from.id(), from.currency(), request.amount(), fee,
-                provider.getId(), accountNumber, description, clock.instant()));
+        Payment payment = Payment.pendingBill(
+                userId, idempotencyKey, requestHash, from.id(), from.currency(), order.amount(), fee,
+                provider.getId(), order.accountNumber(), description, clock.instant());
+        if (order.batchId() != null) {
+            payment.joinBatch(order.batchId(), order.payerName(), order.payerAddress());
+        }
+        paymentRepository.saveAndFlush(payment);
 
         UUID holdTransactionId = ledgerService.post(PostingRequestDto.transfer(
                 TransactionType.HOLD, description,
                 from.id(),
                 ledgerService.getBankAccountId(AccountType.HOLD, from.currency()),
-                request.amount().add(fee)));
+                order.amount().add(fee)));
 
         payment.startProcessing(holdTransactionId, clock.instant());
 
@@ -655,6 +725,28 @@ public class PaymentServiceImpl implements PaymentService {
             return HexFormat.of().formatHex(digest.digest(canonical.toString().getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is not available", e);
+        }
+    }
+
+    /** One bill to pay, whichever form it came from. The batch and the payer are only for bills paid together. */
+    private record BillOrder(
+            UUID providerId,
+            String accountNumber,
+            UUID fromAccountId,
+            BigDecimal amount,
+            UUID batchId,
+            String payerName,
+            String payerAddress
+    ) {
+
+        static BillOrder of(BillPaymentRequestDto request, String accountNumber) {
+            return new BillOrder(request.providerId(), accountNumber, request.fromAccountId(), request.amount(),
+                    null, null, null);
+        }
+
+        static BillOrder of(UUID batchId, BillBatchRequestDto request, BillBatchRequestDto.Bill bill) {
+            return new BillOrder(bill.providerId(), bill.accountNumber(), request.fromAccountId(), bill.amount(),
+                    batchId, request.payerName(), request.payerAddress());
         }
     }
 }

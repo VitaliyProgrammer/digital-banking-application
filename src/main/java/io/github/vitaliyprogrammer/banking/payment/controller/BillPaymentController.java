@@ -2,6 +2,7 @@ package io.github.vitaliyprogrammer.banking.payment.controller;
 
 import io.github.vitaliyprogrammer.banking.common.configuration.OpenApiConfiguration;
 import io.github.vitaliyprogrammer.banking.common.security.CurrentUserId;
+import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
@@ -76,5 +77,20 @@ public class BillPaymentController {
                                       @Valid @RequestBody BillPaymentRequestDto request) {
 
         return paymentService.payBill(userId, idempotencyKey, request);
+    }
+
+    @PostMapping("/batch")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(summary = "Pay several bills at once",
+            description = "One payer and address for all of them. The money of every bill is held "
+                    + "together: if it is not enough for all, none is paid. Then every bill is a payment of its own, "
+                    + "with its own status. The receipt is one for the whole batch: ask for it with any completed payment")
+    public List<PaymentResponseDto> payBills(@CurrentUserId UUID userId,
+                                             @Parameter(description = "A new unique value (e.g. a UUID) for every batch")
+                                             @RequestHeader(IDEMPOTENCY_KEY) @NotBlank @Size(max = 64)
+                                             String idempotencyKey,
+                                             @Valid @RequestBody BillBatchRequestDto request) {
+
+        return paymentService.payBills(userId, idempotencyKey, request);
     }
 }

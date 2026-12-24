@@ -431,7 +431,42 @@ export const en: Messages = {
   },
   payments: {
     title: 'Pay a bill',
-    provider: 'What to pay',
+    bills: {
+      payer: 'Payer and address',
+      city: 'City',
+      cityExample: 'Kyiv',
+      address: 'Address',
+      addressExample: '1 Khreshchatyk St, apt 10',
+      accountHint: 'One for all the services except mobile',
+      amounts: 'Sums for the services',
+      amountsHint: 'Leave empty what you are not paying now',
+      noAmounts: 'Enter a sum for at least one service',
+      submit: 'Pay all together',
+      done: {
+        titles: {
+          waiting: 'Payments are being processed',
+          success: 'All services are paid',
+          partial: 'Some services were not paid',
+          failure: 'The payments did not go through',
+        },
+        notes: {
+          waiting: 'Waiting for the providers. It usually takes a few seconds. Do not pay again.',
+          partial: 'The money for the unpaid services is back on the account together with the fee.',
+          failure:
+            'The money is back on the account together with the fee. Check the personal account and try again.',
+        },
+        statuses: {
+          PENDING: 'being processed',
+          PROCESSING: 'being processed',
+          UNKNOWN: 'the bank is checking the result',
+          COMPLETED: 'paid',
+          FAILED: 'not paid, the money is back',
+        },
+        another: 'New payment',
+        payer: 'Payer',
+        bills: 'Paid services',
+      },
+    },
     categories: {
       ELECTRICITY: 'Electricity',
       WATER: 'Water',
@@ -447,30 +482,6 @@ export const en: Messages = {
         account: '4410012345',
         phone: '067 123 45 67',
       },
-      hint: {
-        account: 'Printed on the bill or in the contract',
-        phone: 'The number to top up',
-      },
-    },
-    amount: 'Amount',
-    submit: 'Pay',
-    done: {
-      titles: {
-        PENDING: 'The payment is being processed',
-        PROCESSING: 'The payment is being processed',
-        UNKNOWN: 'Checking the result',
-        COMPLETED: 'Payment completed',
-        FAILED: 'The payment did not go through',
-      },
-      notes: {
-        PENDING: 'Waiting for the provider’s answer. It usually takes a few seconds.',
-        PROCESSING: 'Waiting for the provider’s answer. It usually takes a few seconds.',
-        UNKNOWN:
-          'The provider did not answer in time. The bank will check the payment itself, so do not pay again. You can close this page.',
-        FAILED: 'The money and the fee are back on your account. Check the number and try again.',
-      },
-      provider: 'Provider',
-      another: 'New payment',
     },
     noAccount: 'There is no active hryvnia account to pay from.',
     noProviders: 'There are no providers to pay right now.',

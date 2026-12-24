@@ -140,6 +140,33 @@ export const HeatingIcon = () => (
   </Icon>
 );
 
+export const TvIcon = () => (
+  <Icon strokeWidth={2}>
+    <rect x="3" y="7" width="18" height="12" rx="2.5" />
+    <path d="m8 3 4 4 4-4M8 22h8" />
+  </Icon>
+);
+
+export const WasteIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+  </Icon>
+);
+
+export const MeterIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="M4 18a9 9 0 1 1 16 0M12 14l4-5M8 21h8" />
+    <circle cx="12" cy="14" r="1" />
+  </Icon>
+);
+
+/** Any other service of a home. */
+export const HomeServiceIcon = () => (
+  <Icon strokeWidth={2}>
+    <path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M12 12v5M9.5 14.5h5" />
+  </Icon>
+);
+
 export const WifiIcon = () => (
   <Icon strokeWidth={2}>
     <path d="M3 9.5a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M9.5 16.5a3.5 3.5 0 0 1 5 0M12 20h.01" />

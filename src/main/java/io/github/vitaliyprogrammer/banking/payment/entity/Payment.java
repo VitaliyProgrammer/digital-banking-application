@@ -78,6 +78,11 @@ public class Payment {
 
     private String payerAddress;
 
+    /** Only for a bill of the OTHER category: what is paid and to whom, as the client typed it. */
+    private String serviceName;
+
+    private String companyName;
+
     private UUID holdTransactionId;
 
     private int attempts;
@@ -158,6 +163,12 @@ public class Payment {
         this.batchId = batchId;
         this.payerName = payerName;
         this.payerAddress = payerAddress;
+    }
+
+    public void nameService(String serviceName, String companyName) {
+
+        this.serviceName = serviceName;
+        this.companyName = companyName;
     }
 
     /** {@code amount} is what leaves in the source currency; {@code creditedAmount} is what arrives in the other. */

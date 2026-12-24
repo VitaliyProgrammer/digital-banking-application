@@ -27,7 +27,9 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
+import io.github.vitaliyprogrammer.banking.payment.exception.CurrencyMismatchException;
 import io.github.vitaliyprogrammer.banking.payment.exception.IdempotencyKeyReusedException;
+import io.github.vitaliyprogrammer.banking.payment.exception.ServiceNameRequiredException;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
 import io.github.vitaliyprogrammer.banking.payment.service.impl.BillPaymentProcessor;
 import java.math.BigDecimal;
@@ -132,6 +134,40 @@ class BillPaymentIntegrationTests extends IntegrationTest {
         assertThat(balanceOf(clientAccount)).isEqualByComparingTo("497.50");
         assertThatThrownBy(() -> paymentService.payBills(clientId, key, batch("300.00", "201.00")))
                 .isInstanceOf(IdempotencyKeyReusedException.class);
+    }
+
+    @Test
+    void anUnlistedServiceIsPaidUnderTheNamesTheClientGave() {
+        assertThatThrownBy(() -> paymentService.payBills(clientId, newKey(), other(card, "other-uah", " ", "ТОВ Щит")))
+                .isInstanceOf(ServiceNameRequiredException.class);
+
+        String key = newKey();
+        PaymentResponseDto payment = paymentService
+                .payBills(clientId, key, other(card, "other-uah", " Охорона ", "ТОВ Щит")).getFirst();
+
+        assertThat(payment.serviceName()).isEqualTo("Охорона");
+        assertThat(payment.companyName()).isEqualTo("ТОВ Щит");
+        assertThat(payment.description()).isEqualTo("ТОВ Щит, 4410012345");
+        // Another service under the same key is another request, not a repeated one.
+        assertThatThrownBy(() -> paymentService.payBills(clientId, key, other(card, "other-uah", "Ліфт", "ТОВ Щит")))
+                .isInstanceOf(IdempotencyKeyReusedException.class);
+    }
+
+    @Test
+    void aHomeAbroadIsPaidWithACardInItsCurrency() {
+        UUID euroAccount = accountService.open(clientId, new OpenAccountRequestDto(Currency.EUR)).id();
+        paymentService.topUp(clientId, newKey(), new TopUpRequestDto(euroAccount, new BigDecimal("100.00")));
+        UUID euroCard = cardService.issue(clientId, new IssueCardRequestDto(euroAccount, CardType.STUDENT)).id();
+
+        PaymentResponseDto payment = paymentService
+                .payBills(clientId, newKey(), other(euroCard, "euro-strom", null, null)).getFirst();
+
+        assertThat(payment.currency()).isEqualTo(Currency.EUR);
+        assertThat(payment.serviceName()).isNull();
+        // 50.00 and the 0.5% fee.
+        assertThat(balanceOf(euroAccount)).isEqualByComparingTo("49.75");
+        assertThatThrownBy(() -> paymentService.payBills(clientId, newKey(), other(card, "euro-strom", null, null)))
+                .isInstanceOf(CurrencyMismatchException.class);
     }
 
     @Test
@@ -241,10 +277,19 @@ class BillPaymentIntegrationTests extends IntegrationTest {
         return UUID.randomUUID().toString();
     }
 
+    /** 50.00 to one provider. */
+    private BillBatchRequestDto other(UUID fromCard, String providerCode, String serviceName, String companyName) {
+        UUID provider = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = ?", UUID.class, providerCode);
+        return new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", "12", fromCard,
+                List.of(new BillBatchRequestDto.Bill(provider, "4410012345", new BigDecimal("50.00"),
+                        serviceName, companyName)));
+    }
+
     private BillBatchRequestDto batch(String electricity, String water) {
         UUID waterProvider = jdbcTemplate.queryForObject("SELECT id FROM providers WHERE code = 'city-water'", UUID.class);
         return new BillBatchRequestDto("Олена", "Коваль", "Львів", "вул. Зелена, 5", "12", card,
-                List.of(new BillBatchRequestDto.Bill(electricityProvider(), "4410012345", new BigDecimal(electricity)),
-                        new BillBatchRequestDto.Bill(waterProvider, "7720054321", new BigDecimal(water))));
+                List.of(new BillBatchRequestDto.Bill(electricityProvider(), "4410012345", new BigDecimal(electricity),
+                                null, null),
+                        new BillBatchRequestDto.Bill(waterProvider, "7720054321", new BigDecimal(water), null, null)));
     }
 }

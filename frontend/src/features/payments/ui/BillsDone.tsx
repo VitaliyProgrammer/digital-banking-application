@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { ProviderCategory } from '@/features/cashback/api/cashbackApi';
 import { ReceiptActions } from '@/features/receipts/ui/ReceiptActions';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { formatMoney, sumMoney } from '@/shared/lib/money';
@@ -32,8 +33,8 @@ interface BillsDoneProps {
   result: BillsResult;
   providers: Provider[];
   source: TransferSource;
-  /** With the companies whose bills were refused: those are worth trying again. */
-  onAnother: (refusedProviderIds: string[]) => void;
+  /** With the services whose bills were refused: those are worth trying again. */
+  onAnother: (refused: ProviderCategory[]) => void;
 }
 
 /** Every bill after "pay": each provider answers for itself, so each has its own result. */
@@ -52,7 +53,7 @@ export function BillsDone({ result, providers, source, onAnother }: BillsDonePro
     .join(', ');
   const refused = request.bills
     .filter((_, index) => payments[index]?.status === 'FAILED')
-    .map(({ providerId }) => providerId);
+    .flatMap(({ providerId }) => providers.find(({ id }) => id === providerId)?.category ?? []);
   const paid = payments.find(({ status }) => status === 'COMPLETED');
   // The money of a refused bill is back, so it is not a part of what was paid.
   const charged = outcome === 'failure' ? payments : payments.filter(({ status }) => status !== 'FAILED');
@@ -72,16 +73,19 @@ export function BillsDone({ result, providers, source, onAnother }: BillsDonePro
     >
       <ul className={styles.bills} aria-label={t('payments.bills.done.bills')}>
         {payments.map((payment, index) => {
-          const provider = providers.find(({ id }) => id === request.bills[index]?.providerId);
+          const bill = request.bills[index];
+          const provider = providers.find(({ id }) => id === bill?.providerId);
           return (
             provider && (
               <li key={payment.id} className={styles.bill}>
                 <div className={styles.line}>
                   <CategoryIcon category={provider.category} />
                   <span className={styles.text}>
-                    <span className={styles.name}>{t(`payments.categories.${provider.category}`)}</span>
+                    <span className={styles.name}>
+                      {bill?.serviceName ?? t(`payments.categories.${provider.category}`)}
+                    </span>
                     <span className={styles.status}>
-                      {provider.name}, {request.bills[index]?.accountNumber} ·{' '}
+                      {bill?.companyName ?? provider.name}, {bill?.accountNumber} ·{' '}
                       {t(`payments.bills.done.statuses.${payment.status}`)}
                     </span>
                     {payment.failureReason && <span className={styles.reason}>{payment.failureReason}</span>}

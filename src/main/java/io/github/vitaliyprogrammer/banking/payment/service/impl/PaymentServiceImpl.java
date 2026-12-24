@@ -36,6 +36,7 @@ import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponse
 import io.github.vitaliyprogrammer.banking.payment.entity.Payment;
 import io.github.vitaliyprogrammer.banking.payment.entity.Provider;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentType;
+import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategory;
 import io.github.vitaliyprogrammer.banking.payment.event.PaymentMessage;
 import io.github.vitaliyprogrammer.banking.payment.exception.CurrencyMismatchException;
 import io.github.vitaliyprogrammer.banking.payment.exception.IdempotencyKeyReusedException;
@@ -43,6 +44,7 @@ import io.github.vitaliyprogrammer.banking.payment.exception.PaymentNotFoundExce
 import io.github.vitaliyprogrammer.banking.payment.exception.ProviderNotFoundException;
 import io.github.vitaliyprogrammer.banking.payment.exception.RecipientNotFoundException;
 import io.github.vitaliyprogrammer.banking.payment.exception.SameAccountTransferException;
+import io.github.vitaliyprogrammer.banking.payment.exception.ServiceNameRequiredException;
 import io.github.vitaliyprogrammer.banking.payment.repository.PaymentRepository;
 import io.github.vitaliyprogrammer.banking.payment.repository.ProviderRepository;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
@@ -62,6 +64,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -186,7 +189,10 @@ public class PaymentServiceImpl implements PaymentService {
 
         List<Object> parts = new ArrayList<>(List.of("BATCH", request.fromCardId(),
                 request.payerName(), request.payerAddress()));
-        request.bills().forEach(bill -> parts.addAll(List.of(bill.providerId(), bill.accountNumber(), bill.amount())));
+        request.bills().forEach(bill -> {
+            parts.addAll(List.of(bill.providerId(), bill.accountNumber(), bill.amount()));
+            Stream.of(bill.serviceName(), bill.companyName()).filter(Objects::nonNull).forEach(parts::add);
+        });
         String requestHash = hash(parts.toArray());
 
         Optional<List<PaymentResponseDto>> existing = replayBatch(userId, idempotencyKey, requestHash, request);
@@ -480,8 +486,14 @@ public class PaymentServiceImpl implements PaymentService {
             throw new CurrencyMismatchException();
         }
 
+        boolean namedByClient = provider.getCategory() == ProviderCategory.OTHER;
+        if (namedByClient && (isBlank(order.serviceName()) || isBlank(order.companyName()))) {
+            throw new ServiceNameRequiredException();
+        }
+
         BigDecimal fee = billFee(provider, order.amount());
-        String description = provider.getName() + ", " + order.accountNumber();
+        String company = namedByClient ? order.companyName().strip() : provider.getName();
+        String description = company + ", " + order.accountNumber();
 
         Payment payment = Payment.pendingBill(
                 userId, idempotencyKey, requestHash, from.id(), from.currency(), order.amount(), fee,
@@ -489,6 +501,9 @@ public class PaymentServiceImpl implements PaymentService {
         payment.attachCards(card.id(), null);
         if (order.batchId() != null) {
             payment.joinBatch(order.batchId(), order.payerName(), order.payerAddress());
+        }
+        if (namedByClient) {
+            payment.nameService(order.serviceName().strip(), company);
         }
         paymentRepository.saveAndFlush(payment);
 
@@ -631,6 +646,11 @@ public class PaymentServiceImpl implements PaymentService {
                 FeeRequest.forBill(amount, provider.getCurrency(), provider.getCategory()));
     }
 
+    private static boolean isBlank(String text) {
+
+        return text == null || text.isBlank();
+    }
+
     private Provider payableProvider(UUID providerId) {
 
         return providerRepository.findById(providerId)
@@ -738,17 +758,19 @@ public class PaymentServiceImpl implements PaymentService {
             BigDecimal amount,
             UUID batchId,
             String payerName,
-            String payerAddress
+            String payerAddress,
+            String serviceName,
+            String companyName
     ) {
 
         static BillOrder of(BillPaymentRequestDto request, String accountNumber) {
             return new BillOrder(request.providerId(), accountNumber, request.fromCardId(), request.amount(),
-                    null, null, null);
+                    null, null, null, null, null);
         }
 
         static BillOrder of(UUID batchId, BillBatchRequestDto request, BillBatchRequestDto.Bill bill) {
             return new BillOrder(bill.providerId(), bill.accountNumber(), request.fromCardId(), bill.amount(),
-                    batchId, request.payerName(), request.payerAddress());
+                    batchId, request.payerName(), request.payerAddress(), bill.serviceName(), bill.companyName());
         }
     }
 }

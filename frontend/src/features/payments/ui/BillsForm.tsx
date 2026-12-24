@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
 import { useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';
 import { Button } from '@/shared/ui/Button/Button';
@@ -33,6 +34,7 @@ export interface BillsResult {
 }
 
 interface BillsFormProps {
+  /** Only those the card can pay: the companies of its currency. */
   providers: Provider[];
   /** The card that pays. */
   source: TransferSource;
@@ -52,6 +54,7 @@ export function BillsForm({ providers, source, initial, onDone }: BillsFormProps
     register,
     handleSubmit,
     getValues,
+    setValue,
     setFocus,
     control,
     formState: { errors },
@@ -65,27 +68,46 @@ export function BillsForm({ providers, source, initial, onDone }: BillsFormProps
     companies: providers.filter((provider) => provider.category === category),
   })).filter(({ companies }) => companies.length > 0);
 
+  const otherProvider = providers.find(({ category }) => category === 'OTHER');
+
+  // A card in another currency pays other companies: a choice it cannot pay is cleared, the rest stays as typed.
+  useEffect(() => {
+    HOME_SERVICES.forEach((category) => {
+      const chosen = getValues(`services.${category}.providerId`);
+      if (chosen && !providers.some(({ id }) => id === chosen)) {
+        setValue(`services.${category}.providerId`, '');
+      }
+    });
+  }, [providers, getValues, setValue]);
+
   // As text, so that the delay compares what is typed and not the identity of an object.
-  const typed = JSON.stringify(useWatch({ control, name: 'services' }));
+  const typed = JSON.stringify(useWatch({ control, name: ['services', 'other.amount'] }));
   const settled = useDebouncedValue(typed, FEE_QUOTE_DELAY_MS);
   const priced = useMemo(() => {
-    const values = JSON.parse(settled) as BillsFormInput['services'];
-    return HOME_SERVICES.flatMap((category): Bill[] => {
-      const amount = billAmountSchema.safeParse(values[category]?.amount).data;
-      // The fee depends on the service, not on the company, so it is known before the company is chosen.
-      const providerId =
-        values[category]?.providerId || providers.find((provider) => provider.category === category)?.id;
+    const [values, otherAmount] = JSON.parse(settled) as [BillsFormInput['services'], string];
+    // The fee depends on the service, not on the company, so it is known before the company is chosen.
+    const price = (category: Provider['category'], typedAmount: string): Bill[] => {
+      const amount = billAmountSchema.safeParse(typedAmount).data;
+      const providerId = providers.find((provider) => provider.category === category)?.id;
       return amount === undefined || !providerId ? [] : [{ providerId, amount }];
-    });
+    };
+    return [
+      ...HOME_SERVICES.flatMap((category) => price(category, values[category].amount)),
+      ...price('OTHER', otherAmount),
+    ];
   }, [settled, providers]);
   const feeQuote = useBillsFeeQuote(priced);
 
-  const onSubmit = ({ services: filled, accountNumber, ...payer }: BillsFormOutput) => {
+  const onSubmit = ({ services: filled, other, accountNumber, ...payer }: BillsFormOutput) => {
     setFailure(null);
-    const bills = HOME_SERVICES.flatMap((category) => {
+    const bills: BillBatchRequest['bills'] = HOME_SERVICES.flatMap((category) => {
       const bill = filled[category];
       return bill ? [{ ...bill, accountNumber }] : [];
     });
+
+    if (other && otherProvider) {
+      bills.push({ ...other, providerId: otherProvider.id, accountNumber });
+    }
 
     if (bills.length === 0) {
       setFailure(t('payments.bills.noAmounts'));
@@ -161,7 +183,7 @@ export function BillsForm({ providers, source, initial, onDone }: BillsFormProps
         {services.map(({ category, companies }) => (
           <div
             key={category}
-            className={styles.service}
+            className={cn(styles.service, styles.listed)}
             role="group"
             aria-label={t(`payments.categories.${category}`)}
           >
@@ -189,6 +211,39 @@ export function BillsForm({ providers, source, initial, onDone }: BillsFormProps
             </div>
           </div>
         ))}
+        {otherProvider && (
+          <div className={styles.service} role="group" aria-label={t('payments.categories.OTHER')}>
+            <div className={styles.name}>
+              <CategoryIcon category="OTHER" />
+              {t('payments.categories.OTHER')}
+            </div>
+            <div className={styles.other}>
+              <TextField
+                label={t('payments.bills.otherService')}
+                placeholder={t('payments.bills.otherServiceExample')}
+                autoComplete="off"
+                error={fieldErrorText(errors.other?.serviceName)}
+                {...register('other.serviceName')}
+              />
+              <TextField
+                label={t('payments.bills.otherCompany')}
+                placeholder={t('payments.bills.otherCompanyExample')}
+                autoComplete="off"
+                error={fieldErrorText(errors.other?.companyName)}
+                {...register('other.companyName')}
+              />
+              <TextField
+                label={t('payments.amount')}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0,00"
+                error={fieldErrorText(errors.other?.amount)}
+                endAdornment={<span className={styles.currency}>{source.currency}</span>}
+                {...register('other.amount')}
+              />
+            </div>
+          </div>
+        )}
       </fieldset>
 
       <FeeSummary

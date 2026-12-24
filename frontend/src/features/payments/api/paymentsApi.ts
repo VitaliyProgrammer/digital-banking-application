@@ -43,6 +43,8 @@ export interface Provider {
   code: string;
   name: string;
   category: ProviderCategory;
+  /** Only a card in the same currency can pay it. */
+  currency: Currency;
 }
 
 export interface BillPaymentRequest {
@@ -63,7 +65,14 @@ export interface BillBatchRequest {
   apartment: string;
   fromCardId: string;
   /** The number is the personal account at the provider, or a phone number for a mobile operator. */
-  bills: { providerId: string; accountNumber: string; amount: number }[];
+  bills: {
+    providerId: string;
+    accountNumber: string;
+    amount: number;
+    /** What is paid and to whom, only for the OTHER category. */
+    serviceName?: string;
+    companyName?: string;
+  }[];
 }
 
 /** Into a jar or out of it; the names are the bank's paths. */

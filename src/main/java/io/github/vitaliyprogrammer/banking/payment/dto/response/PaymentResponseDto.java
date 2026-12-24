@@ -24,6 +24,9 @@ public record PaymentResponseDto(
         UUID batchId,
         String payerName,
         String payerAddress,
+        /* Only for an OTHER bill, in the words of the client. */
+        String serviceName,
+        String companyName,
         Currency currency,
         BigDecimal amount,
         BigDecimal fee,
@@ -51,6 +54,8 @@ public record PaymentResponseDto(
                 payment.getBatchId(),
                 payment.getPayerName(),
                 payment.getPayerAddress(),
+                payment.getServiceName(),
+                payment.getCompanyName(),
                 payment.getCurrency(),
                 money(payment.getAmount()),
                 money(payment.getFee()),

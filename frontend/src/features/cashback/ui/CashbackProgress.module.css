@@ -1,13 +1,14 @@
 .progress {
   height: 12px;
   margin-top: 14px;
-  overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--color-segment);
+  box-shadow: var(--progress-track-shadow);
 }
 
 .fill {
   height: 100%;
   border-radius: var(--radius-pill);
   background: var(--progress-fill);
+  box-shadow: var(--progress-fill-shadow);
 }

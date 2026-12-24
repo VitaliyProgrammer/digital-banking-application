@@ -59,7 +59,14 @@ public record BillBatchRequestDto(
             @DecimalMin("1.00")
             @DecimalMax("50000.00")
             @Digits(integer = 13, fraction = 2)
-            BigDecimal amount
+            BigDecimal amount,
+
+            /* Needed when the provider is of the OTHER category, ignored for the rest: what is paid and to whom. */
+            @Size(max = 60)
+            String serviceName,
+
+            @Size(max = 100)
+            String companyName
     ) {
     }
 

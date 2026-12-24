@@ -1,6 +1,7 @@
 import { request } from '@/shared/api/http';
 
-export type ProviderCategory = 'ELECTRICITY' | 'WATER' | 'GAS' | 'HEATING' | 'INTERNET' | 'MOBILE';
+export type ProviderCategory =
+  'ELECTRICITY' | 'WATER' | 'GAS' | 'HEATING' | 'INTERNET' | 'TV' | 'WASTE' | 'METERS' | 'OTHER' | 'MOBILE';
 
 /** Cashback for one paid bill. */
 export interface CashbackItem {

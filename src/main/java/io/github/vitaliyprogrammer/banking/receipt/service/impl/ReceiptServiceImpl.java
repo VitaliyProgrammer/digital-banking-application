@@ -245,7 +245,7 @@ public class ReceiptServiceImpl implements ReceiptService {
         for (PaymentResponseDto bill : paid) {
             ProviderResponseDto provider = paymentService.getProvider(bill.providerId());
             rows.add(Row.of(service(provider.category()), money(bill.amount(), bill.currency()),
-                    provider.name() + ", " + bill.providerAccountNumber()));
+                    paidTo(bill, provider) + ", " + bill.providerAccountNumber()));
         }
         rows.add(Row.of("Сума", money(amount, first.currency())));
         rows.add(Row.of("Комісія", money(fee, first.currency())));
@@ -255,6 +255,12 @@ public class ReceiptServiceImpl implements ReceiptService {
         return new ReceiptDocumentDto(issueNumber(first), "Квитанція про оплату",
                 MINUS + money(amount.add(fee), first.currency()), null, "Оплачено послуг: " + paid.size(), rows,
                 "ID групи платежів", first.batchId().toString());
+    }
+
+    /** For OTHER both the service and the company are the client's words: "Охорона, ТОВ «Щит»". */
+    private static String paidTo(PaymentResponseDto bill, ProviderResponseDto provider) {
+
+        return bill.serviceName() == null ? provider.name() : bill.serviceName() + ", " + bill.companyName();
     }
 
     /** Bills paid before the client could choose a card have only an account. */
@@ -396,6 +402,10 @@ public class ReceiptServiceImpl implements ReceiptService {
             case GAS -> "Газ";
             case HEATING -> "Опалення";
             case INTERNET -> "Інтернет";
+            case TV -> "Телебачення";
+            case WASTE -> "Вивіз сміття";
+            case METERS -> "Лічильники";
+            case OTHER -> "Інша послуга";
             case MOBILE -> "Мобільний";
         };
     }
@@ -408,6 +418,10 @@ public class ReceiptServiceImpl implements ReceiptService {
             case GAS -> "Комунальні послуги: газопостачання";
             case HEATING -> "Комунальні послуги: опалення";
             case INTERNET -> "Оплата інтернету";
+            case TV -> "Оплата телебачення";
+            case WASTE -> "Комунальні послуги: вивіз сміття";
+            case METERS -> "Комунальні послуги: обслуговування лічильників";
+            case OTHER -> "Оплата послуг";
             case MOBILE -> "Поповнення мобільного";
         };
     }

@@ -54,6 +54,18 @@
   --color-danger-tint: #fef2f2;
   --color-on-danger: #ffffff;
 
+  /* The result of a payment: green, amber and red mean the same in every theme, so no theme changes them */
+  --outcome-icon: #ffffff;
+  --outcome-success: linear-gradient(180deg, #34c268, #15803d);
+  --outcome-success-shadow: 0 12px 20px -8px rgba(21, 128, 61, 0.65);
+  --outcome-waiting: linear-gradient(180deg, #f0a32b, #b45309);
+  --outcome-waiting-shadow: 0 12px 20px -8px rgba(180, 83, 9, 0.6);
+  --outcome-failure: linear-gradient(180deg, #ef5350, #b91c1c);
+  --outcome-failure-shadow: 0 12px 20px -8px rgba(185, 28, 28, 0.6);
+  --outcome-relief:
+    0 3px 6px rgba(0, 0, 0, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.16);
+
   /* Primary button of the mockup */
   --button-primary-text: #0b3b1e;
   --button-primary-background: linear-gradient(180deg, #bef264, #4ade80);
@@ -113,6 +125,11 @@
   --pill-utilities: #fdf2cb;
   --pill-utilities-text: #92400e;
   --progress-fill: linear-gradient(90deg, #bef264, #22c55e);
+  /* A groove with a rounded bar lying in it */
+  --progress-track-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --progress-fill-shadow:
+    0 3px 5px -1px rgba(0, 0, 0, 0.28), inset 0 2px 2px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.16);
 
   /* Logo bars, top to bottom of each gradient */
   --logo-bar-low: linear-gradient(180deg, #d9f99d 0%, #a3e635 100%);

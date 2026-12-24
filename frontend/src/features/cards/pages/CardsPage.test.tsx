@@ -16,7 +16,8 @@ const VIRTUAL = {
 };
 
 /** A fake bank that keeps the cards it is told about, so a change shows on the page like it would for real. */
-function mockCardsBank(initialCards: unknown[]) {
+function mockCardsBank(initialCards: unknown[], initialAccounts: unknown[] = ACCOUNTS) {
+  let accounts = [...initialAccounts];
   let cards = [...initialCards] as (typeof UNIVERSAL)[];
   const requests: { url: string; method: string; body: unknown }[] = [];
 
@@ -24,7 +25,12 @@ function mockCardsBank(initialCards: unknown[]) {
     requests.push({ url, method, body });
     if (url === '/users/me') return json(TEST_USER);
     if (url === '/notifications/unread-count') return json({ unread: 0 });
-    if (url === '/accounts') return json(ACCOUNTS);
+    if (url === '/accounts' && method === 'POST') {
+      const opened = { ...ACCOUNTS[0], id: 'acc-new', currency: (body as { currency: string }).currency };
+      accounts = [...accounts, opened];
+      return json(opened, 201);
+    }
+    if (url === '/accounts') return json(accounts);
     if (url === '/cards' && method === 'GET') return json(cards);
     if (url === '/cards' && method === 'POST') {
       const issued = { ...VIRTUAL, id: 'card-new', maskedNumber: '**** **** **** 5521' };
@@ -168,5 +174,33 @@ describe('CardsPage', () => {
       accountId: 'acc-usd',
       type: 'STUDENT',
     });
+  });
+
+  it('gives a new client the universal card and opens the account it needs', async () => {
+    const bank = mockCardsBank([], []);
+    renderApp('/cards', { loggedIn: true });
+
+    await userEvent.click(await screen.findByRole('radio', { name: 'EUR' }));
+    expect(screen.getByRole('radio', { name: /Універсальна картка/ })).toBeChecked();
+    expect(screen.getByText(/Рахунку в EUR ще немає/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Випустити картку' }));
+
+    expect(await screen.findByRole('button', { name: /•• 5521/, pressed: true })).toBeInTheDocument();
+    const posts = bank.requests.filter(({ method }) => method === 'POST');
+    expect(posts.map(({ url, body }) => [url, body])).toEqual(
+      expect.arrayContaining([
+        ['/accounts', { currency: 'EUR' }],
+        ['/cards', { accountId: 'acc-new', type: 'UNIVERSAL' }],
+      ]),
+    );
+  });
+
+  it('does not offer a card the client already has in that currency, but offers it in another', async () => {
+    mockCardsBank([UNIVERSAL]);
+    renderApp('/cards', { loggedIn: true });
+
+    expect(await screen.findByRole('radio', { name: /Універсальна картка/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole('radio', { name: 'USD' }));
+    expect(screen.getByRole('radio', { name: /Універсальна картка/ })).toBeEnabled();
   });
 });

@@ -153,6 +153,10 @@ banking:
       WATER: 1.00
       GAS: 1.00
       HEATING: 1.00
+      TV: 1.00
+      WASTE: 1.00
+      METERS: 1.00
+      # OTHER earns nothing: its payee is typed by the client, so it could be anyone.
 
   credit:
     min-account-age-days: 30

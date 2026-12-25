@@ -43,7 +43,7 @@ export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
           const jar = jars[currency];
           const picture = (
             <span className={styles.picture}>
-              <JarPicture currency={currency} balance={jar?.balance ?? 0} opened={jar !== undefined} />
+              <JarPicture jarId={jar?.id} currency={currency} balance={jar?.balance ?? 0} />
             </span>
           );
           const name = <span className={styles.name}>{t(`savings.names.${currency}`)}</span>;

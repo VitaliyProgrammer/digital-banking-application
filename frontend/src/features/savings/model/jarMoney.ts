@@ -7,6 +7,9 @@ export interface Cash {
 /** The jar is drawn full with this many notes; there is still room for money, only not in the picture. */
 export const FULL_JAR = 34;
 
+/** So many coins cover the bottom from wall to wall. */
+export const FULL_ROW = 5;
+
 /** [up to this amount, notes that fly]. The sums are the same in every currency. */
 const FLYING_NOTES: [number, number][] = [
   [100, 2],
@@ -60,6 +63,17 @@ export function lyingCash(balance: number): Cash {
   const [fromBalance, fromNotes] = LYING_NOTES[next - 1] ?? [0, toNotes];
   const share = (balance - fromBalance) / (toBalance - fromBalance);
   return { notes: next < 0 ? FULL_JAR : Math.ceil(fromNotes + (toNotes - fromNotes) * share), coins };
+}
+
+/**
+ * The coins that lie in the jar, so that they gather with every deposit. The balance alone cannot tell it: after 0.50 and
+ * 0.50 there are no cents in it. Still, an empty jar has no coins, and cents are never without one.
+ */
+export function keepCoins(coins: number, balance: number): number {
+  if (balance <= 0) {
+    return 0;
+  }
+  return Math.min(Math.max(coins, coinsOf(balance) > 0 ? 1 : 0), FULL_ROW);
 }
 
 export interface Turn {

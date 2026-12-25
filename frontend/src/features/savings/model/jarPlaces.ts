@@ -25,6 +25,8 @@ export interface Place {
   x: number;
   y: number;
   tilt: number;
+  /** Gets here by rolling over the things in the middle: to the left wall (-1) or to the right one (1). */
+  rolls?: -1 | 1;
 }
 
 /** Where a note of the pile lies: from the bottom up, scattered, but every time the same. */
@@ -44,14 +46,18 @@ export function noteAt(index: number): Place {
   };
 }
 
-/** Coins slip down between the notes and lie at the front of the bottom. */
+/** Coins lie in a row at the front of the bottom: first in the middle, then at the walls. */
 export function coinAt(index: number): Place {
-  switch (index % 3) {
+  switch (index % 5) {
     case 0:
       return { x: 71, y: 191, tilt: -14 };
     case 1:
-      return { x: 128, y: 191, tilt: 18 };
-    default:
+      return { x: 129, y: 191, tilt: 18 };
+    case 2:
       return { x: 100, y: 193, tilt: 6 };
+    case 3:
+      return { x: 42.5, y: 186, tilt: -20, rolls: -1 };
+    default:
+      return { x: 157.5, y: 186, tilt: 16, rolls: 1 };
   }
 }

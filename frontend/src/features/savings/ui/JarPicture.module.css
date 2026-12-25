@@ -200,6 +200,43 @@
   }
 }
 
+/* Down on the coin in the middle, over the coin next to it, and down to the wall. --side: -1 left, 1 right. */
+@keyframes roll {
+  0% {
+    opacity: 0;
+    transform: translate(var(--mouth-x), calc(var(--mouth-y) - 24px)) rotate(0deg);
+  }
+
+  7% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(calc(var(--side) * -57px), -19px) rotate(calc(var(--side) * 40deg));
+    animation-timing-function: ease-in;
+  }
+
+  60% {
+    transform: translate(calc(var(--side) * -43px), -16px) rotate(calc(var(--side) * 100deg));
+    animation-timing-function: linear;
+  }
+
+  74% {
+    transform: translate(calc(var(--side) * -27px), -21px) rotate(calc(var(--side) * 180deg));
+    animation-timing-function: linear;
+  }
+
+  86% {
+    transform: translate(calc(var(--side) * -9px), -14px) rotate(calc(var(--side) * 270deg));
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(calc(var(--side) * 360deg));
+  }
+}
+
 @keyframes appear {
   from {
     opacity: 0;
@@ -219,6 +256,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .falling {
     animation: fall 0.9s linear backwards;
+  }
+
+  .rolling {
+    animation: roll 1.5s linear backwards;
   }
 
   .appearing {

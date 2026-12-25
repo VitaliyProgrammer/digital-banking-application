@@ -39,7 +39,7 @@ What makes it more than CRUD is **what happens when things go wrong**: two reque
 | 💳 | **Cards** | Payroll, student, virtual and credit cards; PIN with a lock after 3 wrong attempts |
 | 💱 | **Exchange** | Daily NBU rates, the bank's buy/sell rates, quotes that hold a price for 30 s |
 | 📄 | **Receipts** | PDF receipts (downloaded or emailed) with a numbered stamp |
-| 🫙 | **Savings** | Jars with daily interest accrual and a monthly payout |
+| 🫙 | **Savings** | Jars with daily interest accrual and a monthly payout. In the web client the jar is animated: its lid opens and notes and coins fly in on a deposit and out on a withdrawal, their number depending on the amount |
 | 🎁 | **Cashback** | By bill category, with a monthly cap, paid monthly |
 | 🏛️ | **Credit** | Automatic scoring with manual review of the grey zone; credit line, statements, minimum payment, interest and late fees |
 | 🔔 | **Notifications** | In-app notifications for every event, email for the important ones |

@@ -95,6 +95,11 @@
   color: var(--color-text-muted);
 }
 
+/* Two classes: stronger than the size of the pill itself. */
+.text .rate {
+  font-size: 15.5px;
+}
+
 .open {
   min-height: 40px;
   margin-top: auto;

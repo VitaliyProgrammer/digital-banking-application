@@ -27,7 +27,10 @@ export function CurrencyAccountsPanel() {
       ) : (
         <div className={styles.currencies}>
           {FOREIGN_CURRENCIES.map((currency) => {
-            const opened = everydayAccounts(accounts.data ?? []).filter((item) => item.currency === currency);
+            // Only their sum is shown, so the cards that set the order are not needed.
+            const opened = everydayAccounts(accounts.data ?? [], []).filter(
+              (item) => item.currency === currency,
+            );
             const total = sumMoney(opened.map(({ balance }) => balance));
             return (
               <Link key={currency} className={styles.currency} to={`/accounts?currency=${currency}`}>

@@ -11,12 +11,15 @@ export function isCurrency(value: string | null): value is Currency {
 }
 
 /**
- * The client's everyday accounts, hryvnia first: one with every card, and maybe some without a card. Savings jars,
- * the business account and the tax jar have their own sections.
+ * The client's everyday accounts, hryvnia first, and within a currency the one of the universal card first: one with
+ * every card, and maybe some without a card. Savings jars, the business account and the tax jar have their own sections.
  */
-export function everydayAccounts(accounts: Account[]): Account[] {
+export function everydayAccounts(accounts: Account[], cards: Card[]): Account[] {
+  const isMain = (account: Account) => cardOfAccount(cards, account.id)?.type === 'UNIVERSAL';
   return ACCOUNT_CURRENCIES.flatMap((currency) =>
-    accounts.filter((account) => account.type === 'CLIENT' && account.currency === currency),
+    accounts
+      .filter((account) => account.type === 'CLIENT' && account.currency === currency)
+      .sort((a, b) => Number(isMain(b)) - Number(isMain(a))),
   );
 }
 

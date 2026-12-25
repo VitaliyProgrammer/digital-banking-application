@@ -38,7 +38,7 @@ export function AccountsPage() {
     return <BrandLoader area="section" />;
   }
 
-  const list = everydayAccounts(accounts.data);
+  const list = everydayAccounts(accounts.data, cards.data ?? []);
   const account =
     list.find(({ id }) => id === searchParams.get(ACCOUNT_PARAM)) ??
     list.find(({ currency }) => currency === searchParams.get(CURRENCY_PARAM)) ??

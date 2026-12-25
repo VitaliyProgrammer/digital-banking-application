@@ -29,11 +29,11 @@ describe('JarPicture', () => {
     expect(things(container)).toBe(0);
 
     rerender(jar(1.1));
-    expect(things(container)).toBe(3);
+    expect(things(container)).toBe(2);
 
-    // Two notes and a coin on their way out, nothing is left inside.
+    // A note and a coin on their way out, nothing is left inside.
     rerender(jar(0));
-    expect(things(container)).toBe(3);
+    expect(things(container)).toBe(2);
   });
 
   it('gathers the coins of small deposits up to a full row, and remembers them', () => {

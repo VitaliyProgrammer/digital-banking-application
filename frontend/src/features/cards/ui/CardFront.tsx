@@ -4,6 +4,33 @@ import { Logo } from '@/shared/ui/Logo/Logo';
 import type { Card } from '../api/cardsApi';
 import styles from './BankCard.module.css';
 
+/**
+ * The gold chip: four contacts on each side and one in the middle. The gaps between them are borders and not a drawing:
+ * a browser puts borders on whole pixels, so all of them are equally sharp on a card of any size.
+ */
+function CardChip() {
+  const side = (
+    <span className={styles.contacts}>
+      <span />
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+
+  return (
+    <span className={styles.chip} aria-hidden="true">
+      {side}
+      <span className={styles.middle}>
+        <span className={styles.gap} />
+        <span className={styles.pad} />
+        <span className={styles.gap} />
+      </span>
+      {side}
+    </span>
+  );
+}
+
 interface CardFrontProps {
   type: Card['type'];
   currency: Currency;
@@ -26,13 +53,7 @@ export function CardFront({ type, currency, number, holderName }: CardFrontProps
         </span>
       </span>
 
-      <span className={styles.chip} aria-hidden="true">
-        {/* The gaps between the contacts of a real chip: four on each side and one in the middle. */}
-        <svg viewBox="0 0 50 38" className={styles.contacts}>
-          <rect x="17" y="6" width="16" height="26" rx="5" />
-          <path d="M0 10.5 H17 M0 19 H17 M0 27.5 H17 M33 10.5 H50 M33 19 H50 M33 27.5 H50 M25 0 V6 M25 32 V38" />
-        </svg>
-      </span>
+      <CardChip />
 
       <span className={styles.number}>{number}</span>
 

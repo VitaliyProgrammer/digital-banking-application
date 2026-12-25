@@ -60,6 +60,7 @@ export function SourcePicker({ name = 'source', legend, sources, value, onChange
                 type={source.card.type}
                 currency={source.currency}
                 number={printedNumber(source.card.maskedNumber)}
+                listed
                 chosen={source.id === value}
               />
             )}

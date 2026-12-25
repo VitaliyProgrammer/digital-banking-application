@@ -8,24 +8,42 @@
   border-radius: 5.12% / 8.12%;
 }
 
-/* The real card at its full size, scaled down to the frame: every proportion stays the one of the mockup. */
+/* The unit is the share of the real card, so every proportion stays the one of the mockup. */
 .card {
+  --unit: calc(100cqi / 430);
+  --more: 0px;
+  --more-names: 0px;
+  --number-spacing: var(--unit);
+  --number-gap: calc(4 * var(--unit));
+  --card-logo-unit: calc(var(--unit) + var(--more) / 20);
   position: relative;
-  width: 430px;
   aspect-ratio: 1.586;
-  zoom: min(1, calc(100cqi / 430px));
   overflow: hidden;
-  padding: 24px 26px;
+  padding: calc(24 * var(--unit)) calc(26 * var(--unit));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-radius: var(--radius-card);
+  border-radius: 5.12% / 8.12%;
   background: var(--card-front);
-  box-shadow: var(--card-front-shadow);
+  box-shadow: 0 calc(24 * var(--unit)) calc(40 * var(--unit)) calc(-18 * var(--unit))
+    var(--card-front-shadow-color);
   color: var(--color-on-card);
   text-align: left;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/*
+ * In a list: the text is 2px larger than its share of the card, the type and the holder 3px (one unit of it is already
+ * in their own size). A card narrower than 200px takes less, or its first line would not fit.
+ */
+.listed {
+  --more: min(2px, 1cqi);
+  --more-names: calc(min(3px, 1.5cqi) - var(--unit));
+  /* The larger number still ends in line with VISA. */
+  --number-spacing: 0px;
+  --number-gap: 0.12em;
+  padding: calc(22 * var(--unit));
 }
 
 .inactive {

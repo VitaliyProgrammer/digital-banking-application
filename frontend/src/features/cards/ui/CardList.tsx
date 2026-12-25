@@ -43,6 +43,7 @@ export function CardList({ cards, accounts, selectedId, onSelect }: CardListProp
                     type={card.type}
                     currency={currencyOf(card) ?? 'UAH'}
                     number={printedNumber(card.maskedNumber)}
+                    listed
                     chosen={chosen}
                     inactive={!active}
                   />

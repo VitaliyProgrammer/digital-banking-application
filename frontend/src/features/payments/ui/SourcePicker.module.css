@@ -150,6 +150,7 @@
 
   .options:has(.card) .option {
     display: flex;
+    align-items: flex-start;
   }
 
   .options:has(.card) .name {

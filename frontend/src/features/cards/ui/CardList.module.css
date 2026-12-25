@@ -10,21 +10,21 @@
   padding: 4px 0 0;
 }
 
-/* Two cards side by side in the column, more of them when it takes the whole width. */
+/* A card and its name beside it, one under another; more of them in a row when the list takes the whole width. */
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 20px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 18px 24px;
 }
 
 .tile {
   width: 100%;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
@@ -40,7 +40,12 @@
   transform: translateY(-3px);
 }
 
+.tile > :first-child {
+  flex: 0 1 200px;
+}
+
 .text {
+  flex: 1 0 112px;
   min-width: 0;
   display: flex;
   flex-direction: column;

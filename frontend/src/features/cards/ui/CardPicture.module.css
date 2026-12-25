@@ -1,0 +1,56 @@
+/* The corners are those of the card, 22px of 430 × 271, in percent: the ring follows them at any size. */
+.frame {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 430px;
+  border-radius: 5.12% / 8.12%;
+}
+
+/* The real card at its full size, scaled down to the frame: every proportion stays the one of the mockup. */
+.card {
+  position: relative;
+  width: 430px;
+  aspect-ratio: 1.586;
+  zoom: min(1, calc(100cqi / 430px));
+  overflow: hidden;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: var(--radius-card);
+  background: var(--card-front);
+  box-shadow: var(--card-front-shadow);
+  color: var(--color-on-card);
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.inactive {
+  filter: grayscale(0.9);
+  opacity: 0.75;
+}
+
+.chosen {
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 5px var(--color-indicator);
+}
+
+/* On the line of the chip, the only empty place of the card: the corners are taken by the logo, the type and VISA. */
+.mark {
+  position: absolute;
+  top: 40%;
+  right: 6%;
+  width: min(26px, 13cqi);
+  height: min(26px, 13cqi);
+  transform: translateY(-50%);
+}
+
+.frame .mark > * {
+  inset: 0;
+  width: auto;
+  height: auto;
+}

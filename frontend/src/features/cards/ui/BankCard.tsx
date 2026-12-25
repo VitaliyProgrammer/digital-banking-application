@@ -4,6 +4,7 @@ import { cn } from '@/shared/lib/cn';
 import type { Currency } from '@/shared/lib/money';
 import { PadlockIcon } from '@/shared/ui/icons';
 import type { Card } from '../api/cardsApi';
+import { printedNumber } from '../model/cardNumber';
 import { CARD_DETAILS_VISIBLE_MS, useCardDetails } from '../model/queries';
 import styles from './BankCard.module.css';
 import { CardFront } from './CardFront';
@@ -15,11 +16,7 @@ interface BankCardProps {
   holderName: string;
 }
 
-/** "**** **** **** 2048" → "•••• •••• •••• 2048"; "4999993177452048" → "4999 9931 7745 2048". */
-function maskedNumber(masked: string): string {
-  return masked.replace(/\*/g, '•');
-}
-
+/** "4999993177452048" → "4999 9931 7745 2048". */
 function groupedNumber(number: string): string {
   return number.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
@@ -55,7 +52,7 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
           <CardFront
             type={card.type}
             currency={currency}
-            number={maskedNumber(card.maskedNumber)}
+            number={printedNumber(card.maskedNumber)}
             holderName={holderName}
           />
         </span>

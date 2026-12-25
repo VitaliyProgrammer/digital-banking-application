@@ -90,6 +90,15 @@
   box-shadow: var(--card-chip-edge);
 }
 
+.contacts {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--card-chip-line);
+  stroke-width: 1.2;
+}
+
 .number {
   font-family: var(--font-mono);
   font-size: 28px;

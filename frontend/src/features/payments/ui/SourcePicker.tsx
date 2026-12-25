@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import type { Card } from '@/features/cards/api/cardsApi';
+import { printedNumber } from '@/features/cards/model/cardNumber';
+import { CardPicture } from '@/features/cards/ui/CardPicture';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, type Currency } from '@/shared/lib/money';
 import { Iban } from '@/shared/ui/Iban/Iban';
-import { GlassCheck } from '@/shared/ui/GlassCheck/GlassCheck';
 import styles from './SourcePicker.module.css';
 
 /** An account or a card the money can leave from, as the client recognises it. */
@@ -12,8 +13,8 @@ export interface TransferSource {
   id: string;
   /** The account behind it: the same as the id, unless the source is a card. */
   accountId: string;
-  /** Only for a card: it is drawn in the colours of its type. */
-  cardType?: Card['type'];
+  /** The card, or the card of the account: it is drawn as it looks. */
+  card?: Card;
   /** "Гривневий рахунок", "Універсальна картка". */
   name: string;
   /** "UA21 … 6001", "•• 2048". */
@@ -45,11 +46,7 @@ export function SourcePicker({ name = 'source', legend, sources, value, onChange
         {sources.map((source) => (
           <label
             key={source.id}
-            data-card-type={source.cardType}
-            className={cn(
-              source.cardType ? styles.card : styles.option,
-              source.id === value && styles.chosen,
-            )}
+            className={cn(source.card ? styles.card : styles.option, source.id === value && styles.chosen)}
           >
             <input
               type="radio"
@@ -58,7 +55,14 @@ export function SourcePicker({ name = 'source', legend, sources, value, onChange
               checked={source.id === value}
               onChange={() => onChange(source.id)}
             />
-            {source.cardType && source.id === value && <GlassCheck />}
+            {source.card && (
+              <CardPicture
+                type={source.card.type}
+                currency={source.currency}
+                number={printedNumber(source.card.maskedNumber)}
+                chosen={source.id === value}
+              />
+            )}
             <span className={styles.name}>{source.name}</span>
             <span className={styles.number}>
               <Iban>{source.number}</Iban>

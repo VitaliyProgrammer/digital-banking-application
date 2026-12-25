@@ -6,7 +6,18 @@ import { JarPicture } from './JarPicture';
 const things = (container: HTMLElement) => container.querySelectorAll('text').length;
 const jar = (balance: number) => <JarPicture jarId="jar-1" currency="EUR" balance={balance} />;
 
+const moving = (container: HTMLElement) => container.querySelectorAll('[style*="animation-delay"]').length;
+
 describe('JarPicture', () => {
+  it('stands still when the page is opened, and moves only with the money', () => {
+    const { container, rerender } = render(jar(600.3));
+    expect(things(container)).toBeGreaterThan(0);
+    expect(moving(container)).toBe(0);
+
+    rerender(jar(700.3));
+    expect(moving(container)).toBeGreaterThan(0);
+  });
+
   it('throws the notes of a deposit into a jar that is drawn full', () => {
     const { container, rerender } = render(jar(5_000_000));
     expect(things(container)).toBe(FULL_JAR);

@@ -92,12 +92,9 @@
   --card-signature: repeating-linear-gradient(90deg, #e7f5dc 0 8px, #d3ebc3 8px 16px);
   --card-chip: linear-gradient(135deg, #fde68a, #d4a72c);
   --card-chip-edge: inset 0 0 0 1px rgba(120, 80, 0, 0.35);
+  --card-chip-line: rgba(110, 72, 0, 0.6);
   --card-emboss: #f1f5ee;
   --card-emboss-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.22);
-  /* A card in miniature: a soft shadow under it and a thin light on its upper edge */
-  --card-mini-shadow:
-    0 14px 18px -10px rgba(0, 0, 0, 0.42), 0 4px 7px -3px rgba(0, 0, 0, 0.22),
-    inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.14);
   /* The mark on a chosen tile or card: glass in the colour of the theme, so no theme sets it again */
   --glass-check:
     linear-gradient(

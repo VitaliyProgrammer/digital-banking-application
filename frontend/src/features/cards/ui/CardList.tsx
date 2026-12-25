@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { Account } from '@/features/accounts/api/accountsApi';
-import { cn } from '@/shared/lib/cn';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import type { Card } from '../api/cardsApi';
+import { printedNumber } from '../model/cardNumber';
+import { CardPicture } from './CardPicture';
 import styles from './CardList.module.css';
 
 interface CardListProps {
@@ -34,14 +35,16 @@ export function CardList({ cards, accounts, selectedId, onSelect }: CardListProp
               <li key={card.id}>
                 <button
                   type="button"
-                  className={cn(styles.row, chosen && styles.chosen)}
+                  className={styles.tile}
                   aria-pressed={chosen}
                   onClick={() => onSelect(card.id)}
                 >
-                  <span
-                    data-card-type={card.type}
-                    className={cn(styles.thumb, !active && styles.thumbInactive)}
-                    aria-hidden="true"
+                  <CardPicture
+                    type={card.type}
+                    currency={currencyOf(card) ?? 'UAH'}
+                    number={printedNumber(card.maskedNumber)}
+                    chosen={chosen}
+                    inactive={!active}
                   />
                   <span className={styles.text}>
                     <span className={styles.name}>{t(`cards.types.${card.type}`)}</span>

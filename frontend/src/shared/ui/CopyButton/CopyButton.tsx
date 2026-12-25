@@ -46,7 +46,7 @@ export function CopyButton({ text, label, withText = false, className }: CopyBut
         aria-label={withText ? undefined : label}
         title={withText ? undefined : shown}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
+        {copied ? <CheckIcon size={17.5} /> : <CopyIcon />}
         {withText && <span>{shown}</span>}
       </button>
       {/* A screen reader hears "Скопійовано" too: a changed label alone is not announced. */}

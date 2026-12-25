@@ -10,9 +10,9 @@
 /* The card on the left, its facts on the right; one under another when the panel is narrow. */
 .top {
   display: grid;
-  grid-template-columns: minmax(0, 430px) minmax(180px, 1fr);
+  grid-template-columns: minmax(260px, 430px) minmax(370px, 1fr);
   align-items: start;
-  gap: 32px;
+  gap: 40px;
 }
 
 .cardColumn {
@@ -32,9 +32,13 @@
 
 .facts {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 22px 24px;
+}
+
+.wide {
+  grid-column: 1 / -1;
 }
 
 .fact {
@@ -104,7 +108,7 @@
   color: var(--color-danger);
 }
 
-@container (max-width: 640px) {
+@container (max-width: 680px) {
   .top {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
@@ -129,19 +133,17 @@
   }
 }
 
-/* The whole IBAN in two halves, and the button to copy it by its label. */
+/* The button to copy the IBAN is by its label. */
 .ibanLabel {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.account {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  /* A half of the IBAN fits the column in one line. */
-  letter-spacing: -0.03em;
+/* The whole IBAN in one line on any screen: on a phone it is as large as its width allows. */
+.fact .account {
+  font-size: min(17px, 4.5cqi);
+  white-space: nowrap;
 }
 
 /* On the red question the final answer is solid red, so it reads as the button it is. */

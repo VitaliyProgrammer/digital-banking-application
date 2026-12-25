@@ -1,5 +1,6 @@
 /* The card of the approved mockup: 430 px wide at most, the ISO card proportions 85.6 × 54 mm. */
 .card {
+  container-type: inline-size;
   display: block;
   width: 100%;
   max-width: 430px;
@@ -47,10 +48,11 @@
  * type and the holder.
  */
 .front {
-  --unit: 1px;
+  --unit: calc(100cqi / 430);
+  --card-logo-unit: var(--unit);
   --more: 0px;
   --more-names: 0px;
-  padding: 24px 26px;
+  padding: calc(24 * var(--unit)) calc(26 * var(--unit));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -146,8 +148,8 @@
   font-size: calc(28 * var(--unit) + var(--more));
   font-weight: 500;
   line-height: 1;
-  letter-spacing: var(--number-spacing, 1px);
-  word-spacing: var(--number-gap, 4px);
+  letter-spacing: var(--number-spacing, var(--unit));
+  word-spacing: var(--number-gap, calc(4 * var(--unit)));
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--card-emboss);
@@ -262,21 +264,8 @@
   font-size: 14px;
 }
 
-/* On a narrow phone the embossed number keeps one line. */
-@media (max-width: 420px) {
-  .front {
-    padding: 18px 20px;
-  }
-
-  .front .number {
-    font-size: 22px;
-  }
-
-  .front .product {
-    font-size: 11.5px;
-    letter-spacing: 1.2px;
-  }
-
+/* The back of a narrow card: its text is for reading, so it shrinks less than the card. */
+@container (max-width: 370px) {
   .details {
     padding: 14px 20px;
   }
@@ -296,8 +285,8 @@
   }
 }
 
-/* On the narrowest phones the line under the number takes two rows; a thinner stripe makes room for them. */
-@media (max-width: 385px) {
+/* On the narrowest cards the line under the number takes two rows; a thinner stripe makes room for them. */
+@container (max-width: 320px) {
   .stripe {
     height: 34px;
     margin-top: 14px;

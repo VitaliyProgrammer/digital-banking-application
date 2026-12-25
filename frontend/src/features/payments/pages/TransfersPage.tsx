@@ -60,8 +60,8 @@ export function TransfersPage() {
               aria-label={t('transfers.kind')}
               className={styles.kinds}
               segments={[
-                { value: 'iban', label: t('transfers.kinds.iban') },
                 { value: 'card', label: t('transfers.kinds.card') },
+                { value: 'iban', label: t('transfers.kinds.iban') },
               ]}
               value={kind}
               onChange={(next) => setSearchParams({ [KIND_PARAM]: next }, { replace: true })}

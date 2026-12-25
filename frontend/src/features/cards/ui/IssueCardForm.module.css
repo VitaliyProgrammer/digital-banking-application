@@ -1,8 +1,25 @@
+/* The card of the panel above is as wide and has the same place, so the two panels line up. */
 .panel {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(260px, 430px) minmax(370px, 1fr);
+  align-items: start;
+  gap: 18px 40px;
+}
+
+.title {
+  grid-column: 1 / -1;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 10px;
+}
+
+.submit {
+  align-self: flex-start;
+  min-width: 220px;
 }
 
 .form {
@@ -99,4 +116,27 @@
 .optionNote {
   font-size: 14.5px;
   color: var(--color-text-muted);
+}
+
+/* The types stand one under another there, so the form is much taller than the card beside it. */
+@media (max-width: 1200px) {
+  .panel {
+    align-items: center;
+  }
+}
+
+@media (max-width: 780px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 20px;
+  }
+
+  .submit {
+    align-self: stretch;
+  }
 }

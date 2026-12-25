@@ -57,7 +57,7 @@
 
 .name {
   overflow: hidden;
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -65,7 +65,7 @@
 
 .number {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16.5px;
   color: var(--color-text-muted);
 }
 
@@ -159,7 +159,7 @@
   }
 
   .options:has(.card) .number {
-    font-size: 13.5px;
+    font-size: 15px;
   }
 
   .options:has(.card) .balance {

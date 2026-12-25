@@ -5,7 +5,7 @@ import { useCurrentUser } from '@/features/auth/model/AuthContext';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { useRequestErrorText } from '@/shared/lib/forms';
-import { ibanHalves } from '@/shared/lib/iban';
+import { formatIban } from '@/shared/lib/iban';
 import { formatDayMonth, kyivDayOf } from '@/shared/lib/kyivTime';
 import { cardholderName } from '@/shared/lib/transliterate';
 import { Button } from '@/shared/ui/Button/Button';
@@ -41,7 +41,6 @@ export function CardPanel({ card, account }: CardPanelProps) {
 
   const issued = kyivDayOf(new Date(card.createdAt));
   const active = card.status === 'ACTIVE';
-  const [ibanStart, ibanEnd] = ibanHalves(account?.number ?? '');
 
   const run = (action: 'block' | 'unblock' | 'close') => {
     setPinSaved(false);
@@ -61,7 +60,7 @@ export function CardPanel({ card, account }: CardPanelProps) {
         </div>
 
         <dl className={styles.facts}>
-          <div className={styles.fact}>
+          <div className={cn(styles.fact, styles.wide)}>
             <dt>{t(`cards.types.${card.type}`)}</dt>
             <dd>
               <Pill
@@ -76,16 +75,13 @@ export function CardPanel({ card, account }: CardPanelProps) {
             </dd>
           </div>
           {account && (
-            <div className={styles.fact}>
+            <div className={cn(styles.fact, styles.wide)}>
               <dt className={styles.ibanLabel}>
                 {t('accounts.details.iban')}
                 <CopyButton text={account.number} label={t('accounts.details.copyIban')} />
               </dt>
               <dd className={cn(styles.account, styles.mono)}>
-                <span>
-                  <Iban>{ibanStart}</Iban>
-                </span>
-                <span>{ibanEnd}</span>
+                <Iban>{formatIban(account.number)}</Iban>
               </dd>
             </div>
           )}

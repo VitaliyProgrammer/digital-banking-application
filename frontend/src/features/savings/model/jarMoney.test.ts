@@ -1,4 +1,4 @@
-import { flyingCash, FULL_JAR, lyingCash, turnsOf } from './jarMoney';
+import { flyingCash, FULL_JAR, FULL_ROW, keepCoins, lyingCash, turnsOf } from './jarMoney';
 
 describe('flyingCash', () => {
   it.each([
@@ -46,6 +46,19 @@ describe('lyingCash', () => {
       (balance) => lyingCash(balance).notes,
     );
     expect(notes).toEqual([2, 2, 3, 5, 10, 12, FULL_JAR, FULL_JAR]);
+  });
+});
+
+describe('keepCoins', () => {
+  it('lets the coins gather until they cover the bottom', () => {
+    expect(keepCoins(4, 1)).toBe(4);
+    expect(keepCoins(FULL_ROW + 2, 10)).toBe(FULL_ROW);
+  });
+
+  it('leaves no coins in an empty jar, and at least one for the cents', () => {
+    expect(keepCoins(3, 0)).toBe(0);
+    expect(keepCoins(-1, 5)).toBe(0);
+    expect(keepCoins(-1, 5.3)).toBe(1);
   });
 });
 

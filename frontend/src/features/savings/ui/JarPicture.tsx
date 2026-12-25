@@ -1,7 +1,8 @@
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Currency } from '@/shared/lib/money';
-import { flyingCash, lyingCash, turnsOf, type Cash } from '../model/jarMoney';
+import { flyingCash, keepCoins, lyingCash, turnsOf, type Cash } from '../model/jarMoney';
 import { coinAt, MOUTH_X, noteAt, WIDE_PART, type Place } from '../model/jarPlaces';
+import { saveCoins, savedCoins } from '../model/savedCoins';
 import { JarLid } from './JarLid';
 import styles from './JarPicture.module.css';
 
@@ -13,13 +14,13 @@ const GLASS =
 const PAPER = 'M-23 -11 Q-11 -15 0 -12 T23 -12 L23 11 Q11 15 0 12 T-23 12 Z';
 
 /** Milliseconds: the lid opens, the money flies one after another, the lid closes. */
-const LID_OPENS = 380;
+const LID_OPENS = 450;
 const FLIGHT = 900;
 const DEPOSIT_PACE = 110;
 /** All the money of the jar falls in when the page opens, so it is quicker. */
 const OPENING_PACE = 60;
 
-type Motion = 'falling' | 'appearing' | 'melting' | 'rising' | 'vanishing';
+type Motion = 'falling' | 'rolling' | 'appearing' | 'melting' | 'rising' | 'vanishing';
 
 interface MovingProps {
   place: Place;
@@ -29,11 +30,12 @@ interface MovingProps {
 }
 
 /** Keeps the motion it appeared with: a new one would start its animation again with the next deposit. */
-function Moving({ place: { x, y, tilt }, motion, delay, children }: MovingProps) {
+function Moving({ place: { x, y, tilt, rolls }, motion, delay, children }: MovingProps) {
   const [own] = useState({ motion, delay });
   const flight = {
     '--mouth-x': `${MOUTH_X - x}px`,
     '--mouth-y': `${-y}px`,
+    '--side': rolls,
     animationDelay: `${own.delay}ms`,
   } as CSSProperties;
 
@@ -51,6 +53,7 @@ interface Move {
   id: number;
   into: boolean;
   before: Cash;
+  now: Cash;
   flying: Cash;
 }
 
@@ -85,11 +88,13 @@ function Pile({ move, before, now, flying, queued, pace, placeAt, children }: Pi
       {Array.from({ length: now }, (_, index) => {
         const turn = grows ? changed[index - before] : undefined;
         const falls = move.into && turn?.flies;
+        const place = placeAt(index);
+        const fall = place.rolls ? 'rolling' : 'falling';
         return (
           <Moving
             key={index}
-            place={placeAt(index)}
-            motion={falls ? 'falling' : 'appearing'}
+            place={place}
+            motion={falls ? fall : 'appearing'}
             delay={turn ? turnAt(turn.order) + (falls ? 0 : FLIGHT / 2) : 0}
           >
             {children}
@@ -127,10 +132,10 @@ function Pile({ move, before, now, flying, queued, pace, placeAt, children }: Pi
 }
 
 interface JarPictureProps {
+  /** Undefined: the jar is not opened yet, it is drawn pale. */
+  jarId: string | undefined;
   currency: Currency;
   balance: number;
-  /** A jar that is not opened yet is pale. */
-  opened: boolean;
 }
 
 /**
@@ -139,26 +144,30 @@ interface JarPictureProps {
  * full still takes them: they fall past the top of the pile and melt into it. Only a picture: the balance is written
  * next to it.
  */
-export function JarPicture({ currency, balance, opened }: JarPictureProps) {
+export function JarPicture({ jarId, currency, balance }: JarPictureProps) {
   const id = useId();
-  const now = lyingCash(balance);
-  const [seen, setSeen] = useState<{ balance: number; move: Move }>({
-    balance,
-    move: { id: 0, into: true, before: { notes: 0, coins: 0 }, flying: now },
+  const [seen, setSeen] = useState<{ balance: number; move: Move }>(() => {
+    const { notes, coins } = lyingCash(balance);
+    const saved = jarId === undefined ? undefined : savedCoins(jarId);
+    const now = { notes, coins: keepCoins(saved ?? coins, balance) };
+    return { balance, move: { id: 0, into: true, before: { notes: 0, coins: 0 }, now, flying: now } };
   });
   if (seen.balance !== balance) {
-    setSeen({
-      balance,
-      move: {
-        id: seen.move.id + 1,
-        into: balance > seen.balance,
-        before: lyingCash(seen.balance),
-        flying: flyingCash(Math.abs(balance - seen.balance)),
-      },
-    });
+    const before = seen.move.now;
+    const into = balance > seen.balance;
+    const flying = flyingCash(Math.abs(balance - seen.balance));
+    const coins = into ? before.coins + flying.coins : before.coins - flying.coins;
+    const now = { notes: lyingCash(balance).notes, coins: keepCoins(coins, balance) };
+    setSeen({ balance, move: { id: seen.move.id + 1, into, before, now, flying } });
   }
 
   const { move } = seen;
+  const { now } = move;
+  useEffect(() => {
+    if (jarId !== undefined) {
+      saveCoins(jarId, now.coins);
+    }
+  }, [jarId, now.coins]);
   const pace = move.id === 0 ? OPENING_PACE : DEPOSIT_PACE;
   const flyingThings = move.flying.notes + move.flying.coins;
 
@@ -168,7 +177,7 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       viewBox="0 0 200 222"
       aria-hidden="true"
       data-currency={currency}
-      data-opened={opened}
+      data-opened={jarId !== undefined}
     >
       <defs>
         <linearGradient id={`${id}-paper`} x1="0" y1="0" x2="1" y2="1">
@@ -256,7 +265,8 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       <path d="M62 38 V47" className={styles.answer} />
       <JarLid
         key={move.id}
-        openFor={flyingThings === 0 ? 0 : LID_OPENS + (flyingThings - 1) * pace + FLIGHT}
+        opensIn={LID_OPENS}
+        waits={flyingThings === 0 ? 0 : (flyingThings - 1) * pace + FLIGHT}
       />
     </svg>
   );

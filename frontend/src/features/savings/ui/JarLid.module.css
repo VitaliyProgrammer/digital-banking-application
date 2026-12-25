@@ -20,49 +20,51 @@
   stroke-opacity: 0.6;
 }
 
-.hinge {
-  fill: none;
-  stroke: #8d9aa5;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
+/* First straight up, off the neck, and only then aside. */
+@keyframes rise {
+  35% {
+    transform: translate(0, -16px);
+  }
 
-.joint {
-  fill: #c3ccd3;
-  stroke: #74818c;
-  stroke-width: 1;
-}
-
-@keyframes lid-open {
-  to {
-    transform: rotate(-138deg);
+  100% {
+    transform: translate(-80px, -20px) rotate(-26deg);
   }
 }
 
-@keyframes lid-close {
-  from {
-    transform: rotate(-138deg);
+@keyframes come-back {
+  0% {
+    transform: translate(-80px, -20px) rotate(-26deg);
   }
 
-  85% {
-    transform: rotate(0deg);
+  65% {
+    transform: translate(0, -16px) rotate(0deg);
   }
 
-  93% {
-    transform: rotate(-3deg);
+  /* Written out: left out, it would be the end of the rise, and the lid would stay in the air. */
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes sway {
+  25% {
+    transform: translateY(-3px);
   }
 
-  /* Written out: left out, it would be the end of the opening, and the lid would stay open. */
-  to {
-    transform: rotate(0deg);
+  75% {
+    transform: translateY(3px);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .moving {
-    transform-origin: 47.5px 35.5px;
+    transform-origin: 100px 25px;
     animation:
-      lid-open 0.36s ease-out forwards,
-      lid-close 0.45s var(--closes-at) ease-in forwards;
+      rise var(--opens-in) ease-out forwards,
+      come-back 0.55s var(--closes-at) ease-in-out forwards;
+  }
+
+  .swaying {
+    animation: sway var(--sway) var(--opens-in) ease-in-out var(--sways);
   }
 }

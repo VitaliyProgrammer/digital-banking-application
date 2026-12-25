@@ -7,27 +7,38 @@ const BOTTOM = { y: 34, rx: 52, ry: 8.5 };
 const RIBS = 13;
 
 /** A point of the near half of an ellipse, from the left (0) to the right (1). */
-function onEdge({ y, rx, ry }: typeof TOP, share: number, lower = 0) {
+function onEdge({ y, rx, ry }: typeof TOP, share: number, lower: number) {
   const angle = Math.PI * (1 - share);
   return `${(100 + rx * Math.cos(angle)).toFixed(1)} ${(y + lower + ry * Math.sin(angle)).toFixed(1)}`;
 }
 
 /** Equal steps along the circle, so the ribs stand closer to each other at the sides, as on a round lid. */
 const ribs = Array.from({ length: RIBS - 1 }, (_, index) => (index + 1) / RIBS);
-const waves = Array.from(
-  { length: RIBS },
-  (_, index) => `Q${onEdge(BOTTOM, (index + 0.5) / RIBS, 3.4)} ${onEdge(BOTTOM, (index + 1) / RIBS)}`,
-).join(' ');
-const SIDE = `M50 15 C48 17 48 20 48 23 V34 ${waves} V23 C152 20 152 17 150 15 A50 7.5 0 0 1 50 15 Z`;
+const SIDE =
+  'M50 15 C48 17 48 20 48 23 V34 A52 8.5 0 0 0 152 34 V23 C152 20 152 17 150 15 A50 7.5 0 0 1 50 15 Z';
+
+/** Milliseconds: about so long is one sway of the lid in the air. */
+const SWAY = 1100;
 
 interface JarLidProps {
-  /** Milliseconds from the start of the opening to the start of the closing; 0: the lid stays closed. */
-  openFor: number;
+  /** Milliseconds the lid needs to rise. */
+  opensIn: number;
+  /** Milliseconds it hangs in the air then; 0: the lid stays closed. */
+  waits: number;
 }
 
-/** A light brown lid with a ribbed side. It opens to the left, on a small metal hinge of the neck. */
-export function JarLid({ openFor }: JarLidProps) {
+/** A light brown lid with a ribbed side. It rises to the left, sways in the air while the money flies, and comes back. */
+export function JarLid({ opensIn, waits }: JarLidProps) {
   const id = useId();
+  const moves = waits > 0;
+  /** Whole sways only, so the lid starts back from where it stopped. */
+  const sways = Math.max(Math.round(waits / SWAY), 1);
+  const timing = {
+    '--opens-in': `${opensIn}ms`,
+    '--closes-at': `${opensIn + waits}ms`,
+    '--sway': `${waits / sways}ms`,
+    '--sways': sways,
+  } as CSSProperties;
 
   return (
     <>
@@ -43,27 +54,24 @@ export function JarLid({ openFor }: JarLidProps) {
           <stop offset="1" stopColor="#d3a878" />
         </linearGradient>
       </defs>
-      <path d="M54.5 47 Q46.5 46 47 36" className={styles.hinge} />
-      <g
-        className={openFor > 0 ? styles.moving : undefined}
-        style={{ '--closes-at': `${openFor}ms` } as CSSProperties}
-      >
-        <path d={SIDE} fill={`url(#${id}-side)`} className={styles.edge} />
-        <path
-          d={ribs.map((share) => `M${onEdge(TOP, share, 1.5)} L${onEdge(BOTTOM, share, -0.5)}`).join(' ')}
-          className={styles.ribs}
-        />
-        <ellipse
-          cx="100"
-          cy={TOP.y}
-          rx={TOP.rx}
-          ry={TOP.ry}
-          fill={`url(#${id}-top)`}
-          className={styles.edge}
-        />
-        <path d="M62 13.6 Q76 10 98 9.8" className={styles.shine} />
+      <g className={moves ? styles.moving : undefined} style={timing}>
+        <g className={moves ? styles.swaying : undefined}>
+          <path d={SIDE} fill={`url(#${id}-side)`} className={styles.edge} />
+          <path
+            d={ribs.map((share) => `M${onEdge(TOP, share, 1.5)} L${onEdge(BOTTOM, share, -0.5)}`).join(' ')}
+            className={styles.ribs}
+          />
+          <ellipse
+            cx="100"
+            cy={TOP.y}
+            rx={TOP.rx}
+            ry={TOP.ry}
+            fill={`url(#${id}-top)`}
+            className={styles.edge}
+          />
+          <path d="M62 13.6 Q76 10 98 9.8" className={styles.shine} />
+        </g>
       </g>
-      <circle cx="47.5" cy="35.5" r="2.6" className={styles.joint} />
     </>
   );
 }

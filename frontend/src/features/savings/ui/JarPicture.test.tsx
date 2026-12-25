@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
-import { FULL_JAR } from '../model/jarMoney';
+import { FULL_JAR, FULL_ROW } from '../model/jarMoney';
 import { JarPicture } from './JarPicture';
 
 /** Notes and coins, lying and flying. */
 const things = (container: HTMLElement) => container.querySelectorAll('text').length;
-const jar = (balance: number) => <JarPicture currency="EUR" balance={balance} opened />;
+const jar = (balance: number) => <JarPicture jarId="jar-1" currency="EUR" balance={balance} />;
 
 describe('JarPicture', () => {
   it('throws the notes of a deposit into a jar that is drawn full', () => {
@@ -34,5 +34,15 @@ describe('JarPicture', () => {
     // Two notes and a coin on their way out, nothing is left inside.
     rerender(jar(0));
     expect(things(container)).toBe(3);
+  });
+
+  it('gathers the coins of small deposits up to a full row, and remembers them', () => {
+    const { rerender, unmount } = render(jar(0));
+    // Six coins in all, and no cents in the balance at the end.
+    [0.5, 1, 1.5, 2].forEach((balance) => rerender(jar(balance)));
+    unmount();
+
+    const { container } = render(jar(2));
+    expect(things(container)).toBe(2 + FULL_ROW);
   });
 });

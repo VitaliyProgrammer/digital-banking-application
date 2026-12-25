@@ -4,18 +4,19 @@
   gap: 16px;
 }
 
-/* Three columns, the grid of the panels below them. */
 .tiles {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 18px;
 }
 
 .item {
   display: flex;
+  /* Room for the open lid when the page scrolls to the jar. */
+  scroll-margin: 40px;
 }
 
 .tile {
@@ -25,7 +26,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 20px 20px 24px;
+  padding: 20px 12px 24px;
   border: 0;
   border-radius: var(--radius-panel);
   background: var(--color-surface);
@@ -99,8 +100,8 @@
   margin-top: auto;
 }
 
-/* Narrower screens: the jar stands beside its text, so three of them do not push the page down. */
-@media (max-width: 1000px) {
+/* Narrower screens: the jar stands beside its text, and three of them are as high as the form next to them. */
+@media (max-width: 1200px) {
   .tiles {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;

@@ -30,9 +30,11 @@ interface JarTransferFormProps {
   jar: SavingsJar;
   /** The client's accounts in the currency of the jar: the money comes from one and goes back to one. */
   accounts: TransferSource[];
+  /** The money has moved. */
+  onDone: () => void;
 }
 
-export function JarTransferForm({ jar, accounts }: JarTransferFormProps) {
+export function JarTransferForm({ jar, accounts, onDone }: JarTransferFormProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const fieldErrorText = useFieldErrorText();
@@ -84,6 +86,7 @@ export function JarTransferForm({ jar, accounts }: JarTransferFormProps) {
           const moved = formatMoney(payment.amount, payment.currency, language);
           setOutcome({ tone: 'success', text: t(`savings.transfer.done.${direction}`, { amount: moved }) });
           reset();
+          onDone();
         },
         onError: (error) => {
           if (error instanceof ApiError && error.code === 'insufficient-funds') {

@@ -58,7 +58,7 @@
   justify-content: space-between;
   background: var(--card-front);
   box-shadow: 0 calc(24 * var(--unit)) calc(40 * var(--unit)) calc(-18 * var(--unit))
-    var(--card-front-shadow-color);
+    color-mix(in srgb, var(--card-front-shadow-color) var(--card-shadow-strength, 100%), transparent);
   color: var(--color-on-card);
 }
 

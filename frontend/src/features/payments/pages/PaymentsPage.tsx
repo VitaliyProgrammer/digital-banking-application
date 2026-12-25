@@ -89,7 +89,6 @@ export function PaymentsPage() {
         {payable.length > 0 && !source && <PanelMessage>{t(`payments.noCard.${kind}`)}</PanelMessage>}
         {source && !result && (
           <SourcePicker
-            inOneRow
             legend={t('payments.card')}
             sources={sources}
             value={source.id}

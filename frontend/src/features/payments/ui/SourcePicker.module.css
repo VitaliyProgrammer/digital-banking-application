@@ -13,21 +13,21 @@
   color: var(--color-text-secondary);
 }
 
-/* Tiles of one width in a row, as many as fit: three accounts stand side by side on a wide screen. */
-.options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
-  gap: 10px;
+/* Three cards and the edge of the next one beside the panel on the right. */
+.row {
+  --carousel-item: 210px;
 }
 
-/* An account without a card: name, number and balance on a plain tile. */
+/* An account without a card: name, number and balance on a plain tile of the size of a card. */
 .option {
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
   min-width: 0;
-  padding: 12px 14px;
+  aspect-ratio: 1.586;
+  padding: 12px 18px;
   border-radius: var(--radius-lg);
   box-shadow: inset 0 0 0 1px var(--color-border-control);
   cursor: pointer;
@@ -111,77 +111,4 @@
 
 .card .balance {
   margin-top: 2px;
-}
-
-.options:has(.card) {
-  gap: 24px 20px;
-}
-
-.options:has(.card) .option {
-  justify-content: center;
-}
-
-/* One plain tile per line on a phone: name and number on the left, the balance on the right, half as tall. */
-@media (max-width: 640px) {
-  .option {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 12px;
-  }
-
-  .option .name,
-  .option .number {
-    grid-column: 1;
-  }
-
-  .option .balance {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    margin-top: 0;
-    font-size: 16px;
-  }
-
-  /* Two cards side by side. */
-  .options:has(.card) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 16px;
-  }
-
-  .options:has(.card) .option {
-    display: flex;
-    align-items: flex-start;
-  }
-
-  .options:has(.card) .name {
-    font-size: 14.5px;
-    white-space: normal;
-  }
-
-  .options:has(.card) .number {
-    font-size: 15px;
-  }
-
-  .options:has(.card) .balance {
-    font-size: 16px;
-  }
-}
-
-/* In one row: three cards and the edge of the next one beside the client's own details. */
-.row {
-  --carousel-item: 210px;
-}
-
-/* A plain account has the size of a card there. */
-.row .option {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  aspect-ratio: 1.586;
-  padding: 12px 18px;
-}
-
-.row .option .balance {
-  margin-top: 6px;
-  font-size: 19px;
 }

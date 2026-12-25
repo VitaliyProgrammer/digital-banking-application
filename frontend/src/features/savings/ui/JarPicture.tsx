@@ -157,13 +157,6 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
           <stop offset="0.6" stopColor="#ffffff" stopOpacity="0.3" />
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
-        {/* The thread melts into the glass before it reaches the edge of the neck. */}
-        <linearGradient id={`${id}-thread`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" className={styles.threadStop} stopOpacity="0" />
-          <stop offset="0.16" className={styles.threadStop} stopOpacity="0.5" />
-          <stop offset="0.84" className={styles.threadStop} stopOpacity="0.5" />
-          <stop offset="1" className={styles.threadStop} stopOpacity="0" />
-        </linearGradient>
         <radialGradient id={`${id}-ground`}>
           <stop offset="0" className={styles.edge} stopOpacity="0.4" />
           <stop offset="1" className={styles.edge} stopOpacity="0" />
@@ -207,11 +200,7 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       />
       <path d={GLASS} className={styles.outline} />
       {/* The rim with the thread of the lid. */}
-      <path
-        d="M56 42 Q100 52 144 42 M56 48 Q100 58 144 48"
-        stroke={`url(#${id}-thread)`}
-        className={styles.thread}
-      />
+      <path d="M54.9 42 Q100 53 145.1 42 M54.9 47.5 Q100 58.5 145.1 47.5" className={styles.thread} />
       <path d="M54 32 A46 8 0 0 0 146 32" className={styles.rim} />
       <path d="M54 32 A46 8 0 0 1 146 32" className={styles.rimBack} />
       {/* Light from a window on the left, and its weaker answer on the right. */}

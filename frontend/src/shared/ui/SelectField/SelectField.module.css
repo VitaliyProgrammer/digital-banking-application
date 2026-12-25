@@ -70,8 +70,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 11px 12px;
+  gap: 8px;
+  padding: 11px 10px;
   border-radius: var(--radius-sm);
   font-size: 15.5px;
   font-weight: 600;
@@ -92,10 +92,10 @@
 
 .hint {
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
+  color: var(--color-positive);
 }
 
 .error {

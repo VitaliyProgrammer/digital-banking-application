@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { formatShortDateTime } from '@/shared/lib/kyivTime';
 import { formatMoney, formatNumber, formatSignedMoney } from '@/shared/lib/money';
@@ -19,6 +20,9 @@ export function CashbackItems({ items }: { items: CashbackItem[] }) {
       {items.length === 0 ? (
         <div className={styles.message}>
           <PanelMessage>{t('cashback.items.empty')}</PanelMessage>
+          <Link className={styles.link} to="/payments">
+            {t('cashback.items.toPayments')}
+          </Link>
         </div>
       ) : (
         <ul className={styles.list}>

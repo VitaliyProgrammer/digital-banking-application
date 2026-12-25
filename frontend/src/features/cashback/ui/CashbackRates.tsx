@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { formatNumber } from '@/shared/lib/money';
-import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import type { Cashback, ProviderCategory } from '../api/cashbackApi';
 import { CATEGORY_PILLS } from '../model/categoryColors';
 import styles from './CashbackRates.module.css';
 
-/** The bank's percents, the most generous first, and a way to use them. */
+/** The bank's percents, the most generous first. */
 export function CashbackRates({ rates }: { rates: Cashback['rates'] }) {
   const { t } = useTranslation();
   const language = currentLanguage();
@@ -30,7 +29,6 @@ export function CashbackRates({ rates }: { rates: Cashback['rates'] }) {
         ))}
       </dl>
       <p className={styles.note}>{t('cashback.rates.note')}</p>
-      <ButtonLink to="/payments">{t('cashback.rates.pay')}</ButtonLink>
     </Panel>
   );
 }

@@ -24,11 +24,11 @@ describe('JarPicture', () => {
     expect(things(container)).toBe(FULL_JAR + 5);
   });
 
-  it('throws in a coin for the cents, and empties the jar to the last coin', () => {
+  it('throws in coins for the cents, and empties the jar to the last coin', () => {
     const { container, rerender } = render(jar(0));
     expect(things(container)).toBe(0);
 
-    rerender(jar(1.5));
+    rerender(jar(1.1));
     expect(things(container)).toBe(3);
 
     // Two notes and a coin on their way out, nothing is left inside.

@@ -30,12 +30,16 @@ const LYING_NOTES: [number, number][] = [
 /** In cents: the difference of two balances may come as 499.99999999. */
 const inCents = (amount: number) => Math.round(amount * 100);
 
+/** The cents of the sum: up to a quarter one coin, up to a half two, above it three. */
 function coinsOf(amount: number): number {
   const cents = inCents(amount) % 100;
   if (cents === 0) {
     return 0;
   }
-  return cents <= 50 ? 1 : 2;
+  if (cents <= 25) {
+    return 1;
+  }
+  return cents <= 50 ? 2 : 3;
 }
 
 /** What flies into the jar with a deposit, or out of it with a withdrawal. */

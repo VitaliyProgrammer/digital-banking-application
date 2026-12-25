@@ -46,5 +46,12 @@ export function noteAt(index: number): Place {
 
 /** Coins slip down between the notes and lie at the front of the bottom. */
 export function coinAt(index: number): Place {
-  return index === 0 ? { x: 82, y: 196, tilt: -14 } : { x: 121, y: 197, tilt: 18 };
+  switch (index % 3) {
+    case 0:
+      return { x: 71, y: 191, tilt: -14 };
+    case 1:
+      return { x: 128, y: 191, tilt: 18 };
+    default:
+      return { x: 100, y: 193, tilt: 6 };
+  }
 }

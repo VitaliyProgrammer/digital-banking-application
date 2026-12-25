@@ -126,11 +126,12 @@ export function JarTransferForm({ jar, accounts }: JarTransferFormProps) {
             label={t(`savings.transfer.account.${direction}`)}
             options={accounts.map(({ id, name, balance, currency }) => ({
               value: id,
-              label: `${name} · ${formatMoney(balance, currency, language)}`,
+              label: name,
+              hint: formatMoney(balance, currency, language),
             }))}
             value={account.id}
-            onChange={(event) => {
-              setAccountId(event.target.value);
+            onChange={(id) => {
+              setAccountId(id);
               setOutcome(null);
               clearErrors();
             }}

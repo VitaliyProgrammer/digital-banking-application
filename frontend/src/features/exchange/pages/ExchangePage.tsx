@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccounts } from '@/features/accounts/model/queries';
 import { useCards } from '@/features/cards/model/queries';
-import { accountSources } from '@/features/payments/model/accountSources';
+import { accountCardSources } from '@/features/payments/model/accountSources';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
@@ -30,7 +30,7 @@ export function ExchangePage() {
     return <BrandLoader area="section" />;
   }
 
-  const sources = accountSources(accounts.data, cards.data ?? [], t);
+  const sources = accountCardSources(accounts.data, cards.data ?? [], t);
   const [first] = sources;
   const canExchange = new Set(sources.map(({ currency }) => currency)).size > 1;
 

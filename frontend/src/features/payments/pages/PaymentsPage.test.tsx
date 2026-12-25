@@ -387,7 +387,8 @@ describe('PaymentsPage', () => {
     expect(screen.queryByLabelText('Місто')).not.toBeInTheDocument();
     // The card chosen before stays chosen.
     expect(screen.getByRole('radio', { name: /7311/ })).toBeChecked();
-    await userEvent.selectOptions(screen.getByLabelText('Оператор'), 'Мобільний Один');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Оператор' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Мобільний Один' }));
     await type('Номер телефону', '0671234567');
     await type('Сума', '200');
     await userEvent.click(screen.getByRole('button', { name: 'Поповнити' }));

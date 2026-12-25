@@ -1,0 +1,133 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Three columns, the grid of the panels below them. */
+.tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.item {
+  display: flex;
+}
+
+.tile {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 20px 24px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  font: inherit;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.choice {
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+.choice:hover {
+  transform: translateY(-3px);
+}
+
+.chosen,
+.chosen:hover {
+  background: var(--color-tint);
+  box-shadow:
+    var(--shadow-panel),
+    0 0 0 2px var(--color-indicator);
+}
+
+.notOpened {
+  background: var(--color-surface-soft);
+  box-shadow: inset 0 0 0 1.5px var(--color-border);
+}
+
+.picture {
+  flex-shrink: 0;
+  width: 150px;
+  height: 165px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.name {
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.balance {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin-bottom: 4px;
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}
+
+.open {
+  min-height: 40px;
+  margin-top: auto;
+}
+
+/* Narrower screens: the jar stands beside its text, so three of them do not push the page down. */
+@media (max-width: 1000px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .tile {
+    flex-direction: row;
+    gap: 18px;
+    padding: 14px 18px;
+    text-align: left;
+  }
+
+  .picture {
+    width: 96px;
+    height: 106px;
+  }
+
+  .text {
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .balance {
+    font-size: 23px;
+  }
+
+  .open {
+    margin-top: 6px;
+  }
+}

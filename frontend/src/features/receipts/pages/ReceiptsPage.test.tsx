@@ -150,16 +150,18 @@ describe('ReceiptsPage', () => {
 
     expect(await screen.findByText(/Електроенергія, Вода/)).toBeInTheDocument();
     const card = await screen.findByRole('combobox', { name: 'Картка' });
-    await userEvent.selectOptions(card, 'Віртуальна картка •• 7310 · UAH · Закрита');
+    await userEvent.click(card);
+    await userEvent.click(screen.getByRole('option', { name: 'Віртуальна картка •• 7310 · UAH · Закрита' }));
 
     expect(await screen.findByText(/Газмережа, 441/)).toBeInTheDocument();
     expect(screen.queryByText(/Електроенергія, Вода/)).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Перекази' }));
     expect(await screen.findByText('Таких квитанцій ще немає.')).toBeInTheDocument();
-    expect(card).toHaveValue('card-old');
+    expect(card).toHaveTextContent('7310');
 
-    await userEvent.selectOptions(card, 'Усі картки');
+    await userEvent.click(card);
+    await userEvent.click(screen.getByRole('option', { name: 'Усі картки' }));
     expect(await screen.findByText(/За каву/)).toBeInTheDocument();
   });
 

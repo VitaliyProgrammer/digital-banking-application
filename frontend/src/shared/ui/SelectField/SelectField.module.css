@@ -1,4 +1,4 @@
-/* The frame of TextField, so that both stand in one row alike. */
+/* The frame of TextField, so that both stand in one row alike; the list is the one of the spending period. */
 .field {
   composes: field from '../TextField/TextField.module.css';
 }
@@ -11,28 +11,91 @@
   composes: control from '../TextField/TextField.module.css';
 }
 
-.select {
+.button {
   composes: input from '../TextField/TextField.module.css';
-  padding-right: 40px;
-  appearance: none;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
   cursor: pointer;
-}
-
-.select option {
-  background: var(--color-surface);
-  color: var(--color-text);
 }
 
 .invalid {
   composes: invalid from '../TextField/TextField.module.css';
 }
 
-.chevron {
-  composes: adornment from '../TextField/TextField.module.css';
-  right: 14px;
+.value {
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.placeholder {
+  font-weight: 500;
   color: var(--color-text-muted);
-  pointer-events: none;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform 0.2s;
+}
+
+.up {
+  transform: rotate(180deg);
+}
+
+.list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.option:hover,
+.active {
+  background: var(--color-nav-hover);
+}
+
+.option[aria-selected='true'] {
+  background: var(--color-lime-soft);
+  font-weight: 800;
+  color: var(--color-brand-dark);
+}
+
+.hint {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
 
 .error {

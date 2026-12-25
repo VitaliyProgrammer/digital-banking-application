@@ -81,8 +81,8 @@ describe('ExchangePage', () => {
 
     await userEvent.click(await screen.findByRole('radio', { name: /Доларовий рахунок/ }));
     const to = within(screen.getByRole('group', { name: 'Куди зарахувати' }));
-    expect(to.getByRole('radio', { name: /Універсальна картка.*6001/ })).toBeChecked();
-    await userEvent.click(to.getByRole('radio', { name: /Зарплатна картка.*6004/ }));
+    expect(to.getByRole('radio', { name: /Універсальна картка.*2048/ })).toBeChecked();
+    await userEvent.click(to.getByRole('radio', { name: /Зарплатна картка.*1204/ }));
     await userEvent.type(screen.getByLabelText('Скільки віддаєте'), '100');
     await userEvent.click(screen.getByRole('button', { name: 'Дізнатися суму' }));
 

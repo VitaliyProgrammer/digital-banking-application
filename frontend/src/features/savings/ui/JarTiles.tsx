@@ -1,12 +1,16 @@
 import { useTranslation } from 'react-i18next';
+import { ACCOUNT_CURRENCIES } from '@/features/accounts/model/clientAccounts';
 import { currentLanguage } from '@/shared/i18n/i18n';
+import { cn } from '@/shared/lib/cn';
 import { useRequestErrorText } from '@/shared/lib/forms';
-import { formatNumber, formatSignedMoney, type Currency } from '@/shared/lib/money';
-import { ACCOUNT_CURRENCIES, isCurrency } from '@/features/accounts/model/clientAccounts';
-import { CurrencyTiles, type CurrencyTileContent } from '@/shared/ui/CurrencyTiles/CurrencyTiles';
+import { formatMoney, formatNumber, formatSignedMoney, type Currency } from '@/shared/lib/money';
+import { Button } from '@/shared/ui/Button/Button';
+import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import type { SavingsJar } from '../api/savingsApi';
 import { useOpenJar, useSavingsRates } from '../model/queries';
+import { JarPicture } from './JarPicture';
+import styles from './JarTiles.module.css';
 
 interface JarTilesProps {
   jars: Record<Currency, SavingsJar | undefined>;
@@ -14,13 +18,13 @@ interface JarTilesProps {
   onSelect: (currency: Currency) => void;
 }
 
-/** One tile per currency: a jar with its rate and this month's interest, or an offer to open one. */
+/** One jar per currency: a filled one to choose, with its rate and this month's interest, or an empty one to open. */
 export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const requestErrorText = useRequestErrorText();
   const openJar = useOpenJar();
-  // Only a hint on the tiles that are not opened: without it they still can be.
+  // Only a hint on the jars that are not opened: without it they still can be.
   const rates = useSavingsRates().data;
 
   const ratePill = (rate: number | undefined) =>
@@ -30,32 +34,67 @@ export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
       </Pill>
     );
 
-  const content = (jar: SavingsJar | undefined): CurrencyTileContent | undefined =>
-    jar && {
-      balance: jar.balance,
-      note: t('savings.accrued', { amount: formatSignedMoney(jar.accruedInterest, jar.currency, language) }),
-      footer: ratePill(jar.annualRate),
-    };
-
   return (
-    <CurrencyTiles
-      aria-label={t('savings.list')}
-      tiles={ACCOUNT_CURRENCIES.map((currency) => ({
-        id: currency,
-        currency,
-        name: t(`savings.names.${currency}`),
-        content: content(jars[currency]),
-      }))}
-      selected={selected}
-      onSelect={(id) => isCurrency(id) && onSelect(id)}
-      offer={{
-        text: t('savings.notOpened'),
-        notes: { UAH: ratePill(rates?.UAH), USD: ratePill(rates?.USD), EUR: ratePill(rates?.EUR) },
-        action: t('savings.open'),
-        pending: openJar.isPending ? openJar.variables : undefined,
-        error: openJar.isError ? requestErrorText(openJar.error) : undefined,
-        onOpen: (currency) => openJar.mutate(currency, { onSuccess: () => onSelect(currency) }),
-      }}
-    />
+    <div className={styles.wrapper}>
+      {openJar.isError && <FormAlert tone="error">{requestErrorText(openJar.error)}</FormAlert>}
+
+      <ul className={styles.tiles} aria-label={t('savings.list')}>
+        {ACCOUNT_CURRENCIES.map((currency) => {
+          const jar = jars[currency];
+          const picture = (
+            <span className={styles.picture}>
+              <JarPicture currency={currency} balance={jar?.balance} />
+            </span>
+          );
+          const name = <span className={styles.name}>{t(`savings.names.${currency}`)}</span>;
+
+          if (!jar) {
+            return (
+              <li key={currency} className={cn(styles.tile, styles.notOpened)}>
+                {picture}
+                <span className={styles.text}>
+                  {name}
+                  <span className={styles.note}>{t('savings.notOpened')}</span>
+                  {ratePill(rates?.[currency])}
+                  <Button
+                    variant="soft"
+                    className={styles.open}
+                    loading={openJar.isPending && openJar.variables === currency}
+                    disabled={openJar.isPending}
+                    onClick={() => openJar.mutate(currency, { onSuccess: () => onSelect(currency) })}
+                  >
+                    {t('savings.open')}
+                  </Button>
+                </span>
+              </li>
+            );
+          }
+
+          const chosen = currency === selected;
+          return (
+            <li key={currency} className={styles.item}>
+              <button
+                type="button"
+                className={cn(styles.tile, styles.choice, chosen && styles.chosen)}
+                aria-pressed={chosen}
+                onClick={() => onSelect(currency)}
+              >
+                {picture}
+                <span className={styles.text}>
+                  {name}
+                  <span className={styles.balance}>{formatMoney(jar.balance, currency, language)}</span>
+                  <span className={styles.note}>
+                    {t('savings.accrued', {
+                      amount: formatSignedMoney(jar.accruedInterest, currency, language),
+                    })}
+                  </span>
+                  {ratePill(jar.annualRate)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

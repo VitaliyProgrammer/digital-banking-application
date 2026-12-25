@@ -13,7 +13,7 @@ interface CardListProps {
   onSelect: (cardId: string) => void;
 }
 
-/** All the client's cards, a working one first; a click shows it on the left. */
+/** All the client's cards, a working one first; a click shows it in full under the list. */
 export function CardList({ cards, accounts, selectedId, onSelect }: CardListProps) {
   const { t } = useTranslation();
   const currencyOf = (card: Card) => accounts.find((account) => account.id === card.accountId)?.currency;

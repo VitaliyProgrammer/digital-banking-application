@@ -14,7 +14,7 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-control);
-  font: 700 14.5px var(--font-sans);
+  font: 700 15.5px var(--font-sans);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-secondary);
   cursor: pointer;

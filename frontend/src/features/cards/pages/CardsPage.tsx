@@ -18,7 +18,7 @@ function byStatus(cards: Card[]): Card[] {
 }
 
 /**
- * The client's cards: one in full on the left, the list and a new card on the right.
+ * The client's cards: the list, the chosen one in full, and a form for a new one.
  * The chosen card is in the address (/cards?card=…), so the home screen can link straight to it.
  */
 export function CardsPage() {
@@ -46,26 +46,21 @@ export function CardsPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.main}>
-        {card ? (
-          <CardPanel
-            key={card.id}
-            card={card}
-            account={accounts.data.find((account) => account.id === card.accountId)}
-          />
-        ) : (
-          <Panel className={styles.message}>
-            <PanelMessage>{t('cards.empty')}</PanelMessage>
-          </Panel>
-        )}
-      </div>
-
-      <div className={styles.column}>
-        {list.length > 0 && (
-          <CardList cards={list} accounts={accounts.data} selectedId={card?.id} onSelect={select} />
-        )}
-        <IssueCardForm accounts={accounts.data} cards={list} onIssued={(issued) => select(issued.id)} />
-      </div>
+      {list.length > 0 && (
+        <CardList cards={list} accounts={accounts.data} selectedId={card?.id} onSelect={select} />
+      )}
+      {card ? (
+        <CardPanel
+          key={card.id}
+          card={card}
+          account={accounts.data.find((account) => account.id === card.accountId)}
+        />
+      ) : (
+        <Panel className={styles.message}>
+          <PanelMessage>{t('cards.empty')}</PanelMessage>
+        </Panel>
+      )}
+      <IssueCardForm accounts={accounts.data} cards={list} onIssued={(issued) => select(issued.id)} />
     </div>
   );
 }

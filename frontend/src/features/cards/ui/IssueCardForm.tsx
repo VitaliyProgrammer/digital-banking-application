@@ -38,7 +38,7 @@ export function IssueCardForm({ accounts, cards, onIssued }: IssueCardFormProps)
 
   return (
     <Panel className={styles.panel}>
-      <PanelTitle>{t('cards.issue.title')}</PanelTitle>
+      <PanelTitle className={styles.title}>{t('cards.issue.title')}</PanelTitle>
       <CardPreview type={type ?? wanted} currency={currency} />
 
       <form
@@ -65,33 +65,35 @@ export function IssueCardForm({ accounts, cards, onIssued }: IssueCardFormProps)
 
         <fieldset className={styles.group}>
           <legend className={styles.legend}>{t('cards.issue.type')}</legend>
-          {ISSUABLE.map((option) => (
-            <label
-              key={option}
-              className={cn(styles.option, option === type && styles.chosen, isHeld(option) && styles.held)}
-            >
-              <input
-                type="radio"
-                name="type"
-                className={styles.radio}
-                checked={option === type}
-                disabled={isHeld(option)}
-                onChange={() => setWanted(option)}
-              />
-              <span className={styles.thumb} data-card-type={option} aria-hidden="true" />
-              <span className={styles.optionText}>
-                <span className={styles.optionName}>{t(`cards.types.${option}`)}</span>
-                <span className={styles.optionNote}>
-                  {isHeld(option)
-                    ? t('cards.issue.held', { currency })
-                    : t(`cards.issue.descriptions.${option}`)}
+          <div className={styles.options}>
+            {ISSUABLE.map((option) => (
+              <label
+                key={option}
+                className={cn(styles.option, option === type && styles.chosen, isHeld(option) && styles.held)}
+              >
+                <input
+                  type="radio"
+                  name="type"
+                  className={styles.radio}
+                  checked={option === type}
+                  disabled={isHeld(option)}
+                  onChange={() => setWanted(option)}
+                />
+                <span className={styles.thumb} data-card-type={option} aria-hidden="true" />
+                <span className={styles.optionText}>
+                  <span className={styles.optionName}>{t(`cards.types.${option}`)}</span>
+                  <span className={styles.optionNote}>
+                    {isHeld(option)
+                      ? t('cards.issue.held', { currency })
+                      : t(`cards.issue.descriptions.${option}`)}
+                  </span>
                 </span>
-              </span>
-            </label>
-          ))}
+              </label>
+            ))}
+          </div>
         </fieldset>
 
-        <Button type="submit" fullWidth disabled={!type} loading={issueCard.isPending}>
+        <Button type="submit" className={styles.submit} disabled={!type} loading={issueCard.isPending}>
           {t('cards.issue.submit')}
         </Button>
       </form>

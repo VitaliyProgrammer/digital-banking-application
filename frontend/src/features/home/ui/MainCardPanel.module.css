@@ -35,7 +35,8 @@
 }
 
 .caption {
-  font-size: 16.5px;
+  font-size: 18.5px;
+  text-wrap: balance;
   color: var(--color-text-muted);
 }
 

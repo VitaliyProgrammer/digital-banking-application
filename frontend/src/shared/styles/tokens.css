@@ -83,8 +83,8 @@
 
   /* The bank card: the universal one; the other types are at the end of this file */
   --card-front: linear-gradient(135deg, #14532d 0%, #15803d 45%, #65a30d 100%);
-  --card-front-glow: radial-gradient(440px 210px at 85% 0%, rgba(255, 255, 255, 0.18), transparent 60%);
-  --card-front-shadow: 0 24px 40px -18px rgba(21, 128, 61, 0.7);
+  --card-front-glow: radial-gradient(102% 77% at 85% 0%, rgba(255, 255, 255, 0.18), transparent 60%);
+  --card-front-shadow-color: rgba(21, 128, 61, 0.7);
   --card-back: linear-gradient(135deg, #14532d, #178a43);
   --card-back-text: #f0fdf4;
   --card-stripe: #0b1b2b;
@@ -200,10 +200,10 @@
 [data-card-type='PAYROLL'] {
   --card-front: linear-gradient(135deg, #0b1f4d 0%, #1547c0 52%, #0e8fb8 100%);
   --card-front-glow:
-    radial-gradient(340px 240px at 100% 100%, rgba(103, 232, 249, 0.42), transparent 72%),
-    radial-gradient(300px 130px at 62% 46%, rgba(96, 165, 250, 0.3), transparent 72%),
-    radial-gradient(420px 200px at 84% 0%, rgba(147, 197, 253, 0.34), transparent 68%);
-  --card-front-shadow: 0 24px 40px -18px rgba(29, 78, 216, 0.65);
+    radial-gradient(79% 89% at 100% 100%, rgba(103, 232, 249, 0.42), transparent 72%),
+    radial-gradient(70% 48% at 62% 46%, rgba(96, 165, 250, 0.3), transparent 72%),
+    radial-gradient(98% 74% at 84% 0%, rgba(147, 197, 253, 0.34), transparent 68%);
+  --card-front-shadow-color: rgba(29, 78, 216, 0.65);
   --card-back: linear-gradient(135deg, #1e3a8a, #2563eb);
   --color-on-card-accent: #bae6fd;
 }
@@ -211,8 +211,8 @@
 /* The student: violet. */
 [data-card-type='STUDENT'] {
   --card-front: linear-gradient(135deg, #2e1065 0%, #6d28d9 48%, #a78bfa 100%);
-  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(196, 181, 253, 0.34), transparent 65%);
-  --card-front-shadow: 0 24px 40px -18px rgba(109, 40, 217, 0.6);
+  --card-front-glow: radial-gradient(98% 74% at 80% 0%, rgba(196, 181, 253, 0.34), transparent 65%);
+  --card-front-shadow-color: rgba(109, 40, 217, 0.6);
   --card-back: linear-gradient(135deg, #4c1d95, #7c3aed);
   --color-on-card-accent: #ddd6fe;
 }
@@ -220,8 +220,8 @@
 /* The virtual one: amber, the brightest of all. */
 [data-card-type='VIRTUAL'] {
   --card-front: linear-gradient(135deg, #b4410b 0%, #e0600a 48%, #f7a326 100%);
-  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(254, 215, 170, 0.38), transparent 65%);
-  --card-front-shadow: 0 24px 40px -18px rgba(234, 88, 12, 0.55);
+  --card-front-glow: radial-gradient(98% 74% at 80% 0%, rgba(254, 215, 170, 0.38), transparent 65%);
+  --card-front-shadow-color: rgba(234, 88, 12, 0.55);
   --card-back: linear-gradient(135deg, #9a3412, #d4570a);
   --color-on-card-accent: #ffedd5;
 }
@@ -229,8 +229,8 @@
 /* The business: graphite. */
 [data-card-type='BUSINESS'] {
   --card-front: linear-gradient(135deg, #1c1f26 0%, #434a57 48%, #8b95a5 100%);
-  --card-front-glow: radial-gradient(420px 200px at 80% 0%, rgba(226, 232, 240, 0.24), transparent 65%);
-  --card-front-shadow: 0 24px 40px -18px rgba(51, 65, 85, 0.6);
+  --card-front-glow: radial-gradient(98% 74% at 80% 0%, rgba(226, 232, 240, 0.24), transparent 65%);
+  --card-front-shadow-color: rgba(51, 65, 85, 0.6);
   --card-back: linear-gradient(135deg, #3b4250, #5b6575);
   --color-on-card-accent: #fde68a;
 }

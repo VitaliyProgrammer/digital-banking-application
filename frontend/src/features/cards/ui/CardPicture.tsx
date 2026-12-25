@@ -12,6 +12,8 @@ interface CardPictureProps {
   currency: Currency;
   /** As printed: "•••• •••• •••• 2048". */
   number: string;
+  /** One of several small cards: its text is a little larger, to be read. */
+  listed?: boolean;
   /** Chosen in a list: ringed and marked. */
   chosen?: boolean;
   /** A card that cannot pay loses its colour. */
@@ -22,12 +24,15 @@ interface CardPictureProps {
  * The front of the client's card, as wide as the place it is given. Only a picture: the text next to it says the same
  * in words.
  */
-export function CardPicture({ type, currency, number, chosen, inactive }: CardPictureProps) {
+export function CardPicture({ type, currency, number, listed, chosen, inactive }: CardPictureProps) {
   const { firstName, lastName } = useCurrentUser();
 
   return (
     <span className={cn(styles.frame, chosen && styles.chosen)} aria-hidden="true">
-      <span className={cn(styles.card, inactive && styles.inactive)} data-card-type={type}>
+      <span
+        className={cn(styles.card, listed && styles.listed, inactive && styles.inactive)}
+        data-card-type={type}
+      >
         <CardFront
           type={type}
           currency={currency}

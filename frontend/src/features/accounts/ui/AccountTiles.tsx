@@ -42,6 +42,7 @@ export function AccountTiles({ accounts, cards, selected, onSelect }: AccountTil
           type={card.type}
           currency={account.currency}
           number={printedNumber(card.maskedNumber)}
+          listed
           chosen={account.id === selected}
           inactive={card.status !== 'ACTIVE'}
         />

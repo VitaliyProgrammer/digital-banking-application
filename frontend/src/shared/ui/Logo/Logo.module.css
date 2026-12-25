@@ -115,18 +115,19 @@
   text-shadow: var(--logo-text-shadow);
 }
 
-/* On the green bank card: lighter tallest bar and text, so they read on the dark background. */
+/* On the green bank card: lighter tallest bar and text, so they read on the dark background. A small card sets the unit. */
 .card {
-  gap: 9px;
+  --logo-unit: var(--card-logo-unit, 1px);
+  gap: calc(9 * var(--logo-unit));
 }
 
 .card .mark {
-  gap: 3.5px;
+  gap: calc(3.5 * var(--logo-unit));
 }
 
 .card .bar {
-  width: 8px;
-  border-radius: 3px;
+  width: calc(8 * var(--logo-unit));
+  border-radius: calc(3 * var(--logo-unit));
 }
 
 .card .barHigh {
@@ -134,13 +135,14 @@
 }
 
 .card .name {
-  font-size: 20px;
-  letter-spacing: -0.5px;
+  font-size: calc(20 * var(--logo-unit));
+  letter-spacing: calc(-0.5 * var(--logo-unit));
   color: var(--color-on-card);
 }
 
 .card .subtitle {
-  font-size: 14px;
+  margin-top: calc(6 * var(--logo-unit));
+  font-size: calc(14 * var(--logo-unit));
   font-weight: 600;
   color: var(--color-on-card-accent);
 }

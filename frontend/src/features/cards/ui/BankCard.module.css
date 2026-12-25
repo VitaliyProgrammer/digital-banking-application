@@ -41,13 +41,22 @@
   -webkit-backface-visibility: hidden;
 }
 
+/*
+ * Everything printed on the front is measured in --unit, one pixel of the full-size card, so a small card in a list is
+ * the same card. There the text is also a little larger than its share: --more for all of it, --more-names for the
+ * type and the holder.
+ */
 .front {
+  --unit: 1px;
+  --more: 0px;
+  --more-names: 0px;
   padding: 24px 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background: var(--card-front);
-  box-shadow: var(--card-front-shadow);
+  box-shadow: 0 calc(24 * var(--unit)) calc(40 * var(--unit)) calc(-18 * var(--unit))
+    var(--card-front-shadow-color);
   color: var(--color-on-card);
 }
 
@@ -72,40 +81,73 @@
 
 /* Measured with a ruler on the approved mockup: the caps line up with "Taborovets", the right edge with VISA. */
 .product {
-  margin-top: 3.25px;
-  margin-right: -2.5px;
-  font-size: 13px;
+  margin-top: calc(3.25 * var(--unit));
+  margin-right: calc(-2.5 * var(--unit));
+  font-size: calc(14 * var(--unit) + var(--more-names));
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: calc(2 * var(--unit));
   white-space: nowrap;
   opacity: 0.9;
 }
 
 .chip {
-  display: block;
-  width: 50px;
-  height: 38px;
-  border-radius: 7px;
+  --chip-line: max(1px, 1.6 * var(--unit));
+  display: flex;
+  overflow: hidden;
+  width: calc(50 * var(--unit) + 1.3 * var(--more));
+  height: calc(38 * var(--unit) + var(--more));
+  border-radius: calc(7 * var(--unit));
   background: var(--card-chip);
   box-shadow: var(--card-chip-edge);
 }
 
+/* A border loses its fraction of a pixel: without this the lines would be thin on a screen that is not scaled. */
+@media (max-resolution: 1.1dppx) {
+  .chip {
+    --chip-line: max(1px, 2 * var(--unit));
+  }
+}
+
 .contacts {
-  display: block;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.contacts > span {
+  flex: 1;
+}
+
+.contacts > span:not(:last-child) {
+  border-bottom: var(--chip-line) solid var(--card-chip-line);
+}
+
+.middle {
+  flex: 0 0 34%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gap {
+  flex: 0 0 15%;
+  border-left: var(--chip-line) solid var(--card-chip-line);
+}
+
+.pad {
+  flex: 1;
   width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--card-chip-line);
-  stroke-width: 1.2;
+  border: var(--chip-line) solid var(--card-chip-line);
+  border-radius: calc(5 * var(--unit));
 }
 
 .number {
   font-family: var(--font-mono);
-  font-size: 28px;
+  font-size: calc(28 * var(--unit) + var(--more));
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 1px;
-  word-spacing: 4px;
+  letter-spacing: var(--number-spacing, 1px);
+  word-spacing: var(--number-gap, 4px);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--card-emboss);
@@ -120,18 +162,19 @@
 
 .holder {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: calc(16 * var(--unit) + var(--more-names));
   font-weight: 500;
-  letter-spacing: 1.5px;
+  letter-spacing: calc(1.5 * var(--unit));
+  white-space: nowrap;
   color: var(--card-emboss);
   text-shadow: var(--card-emboss-shadow);
 }
 
 .network {
-  font-size: 26px;
+  font-size: calc(26 * var(--unit) + var(--more));
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.5px;
+  letter-spacing: calc(-0.5 * var(--unit));
   color: var(--color-on-accent);
   text-shadow: var(--card-network-shadow);
 }
@@ -225,12 +268,12 @@
     padding: 18px 20px;
   }
 
-  .number {
+  .front .number {
     font-size: 22px;
   }
 
-  .product {
-    font-size: 10.5px;
+  .front .product {
+    font-size: 11.5px;
     letter-spacing: 1.2px;
   }
 

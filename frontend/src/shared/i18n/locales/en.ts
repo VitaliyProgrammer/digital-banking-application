@@ -309,7 +309,7 @@ export const en: Messages = {
       direction: 'What to do',
       directions: { deposits: 'Put in', withdrawals: 'Take out' },
       account: { deposits: 'From', withdrawals: 'To' },
-      available: { deposits: 'On your account', withdrawals: 'In the jar' },
+      available: { deposits: 'On your account:', withdrawals: 'In the jar:' },
       amount: 'Amount',
       quick: 'Quick amount',
       all: 'All',
@@ -341,12 +341,12 @@ export const en: Messages = {
     items: {
       title: 'What it was earned for',
       empty: 'No cashback this month. It appears after you pay for mobile, internet or utilities.',
+      toPayments: 'To payments',
       from: '{{rate}}% of {{amount}}',
     },
     rates: {
       title: 'How much comes back',
       note: 'Cashback is earned as soon as a payment is completed and comes on the 1st to the account you paid from.',
-      pay: 'Pay a bill',
     },
   },
   exchange: {

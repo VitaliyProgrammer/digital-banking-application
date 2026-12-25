@@ -306,7 +306,7 @@ export const uk = {
       direction: 'Що зробити',
       directions: { deposits: 'Поповнити', withdrawals: 'Зняти' },
       account: { deposits: 'Звідки', withdrawals: 'Куди' },
-      available: { deposits: 'На вашому рахунку', withdrawals: 'У скарбничці' },
+      available: { deposits: 'На вашому рахунку:', withdrawals: 'У скарбничці:' },
       amount: 'Сума',
       quick: 'Швидка сума',
       all: 'Усе',
@@ -338,12 +338,12 @@ export const uk = {
     items: {
       title: 'За що нараховано',
       empty: 'За цей місяць кешбеку немає. Він з’являється після оплати мобільного, інтернету чи комуналки.',
+      toPayments: 'До платежів',
       from: '{{rate}}% від {{amount}}',
     },
     rates: {
       title: 'Скільки повертаємо',
       note: 'Кешбек нараховується, щойно платіж виконано, і приходить 1-го числа на рахунок, з якого ви платили.',
-      pay: 'Оплатити послугу',
     },
   },
   exchange: {

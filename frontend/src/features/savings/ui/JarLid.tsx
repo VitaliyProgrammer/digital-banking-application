@@ -1,33 +1,69 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import styles from './JarLid.module.css';
+
+/** The top of the lid is an ellipse, its bottom edge is the same one, a little wider and lower. */
+const TOP = { y: 15, rx: 50, ry: 7.5 };
+const BOTTOM = { y: 34, rx: 52, ry: 8.5 };
+const RIBS = 13;
+
+/** A point of the near half of an ellipse, from the left (0) to the right (1). */
+function onEdge({ y, rx, ry }: typeof TOP, share: number, lower = 0) {
+  const angle = Math.PI * (1 - share);
+  return `${(100 + rx * Math.cos(angle)).toFixed(1)} ${(y + lower + ry * Math.sin(angle)).toFixed(1)}`;
+}
+
+/** Equal steps along the circle, so the ribs stand closer to each other at the sides, as on a round lid. */
+const ribs = Array.from({ length: RIBS - 1 }, (_, index) => (index + 1) / RIBS);
+const waves = Array.from(
+  { length: RIBS },
+  (_, index) => `Q${onEdge(BOTTOM, (index + 0.5) / RIBS, 3.4)} ${onEdge(BOTTOM, (index + 1) / RIBS)}`,
+).join(' ');
+const SIDE = `M50 15 C48 17 48 20 48 23 V34 ${waves} V23 C152 20 152 17 150 15 A50 7.5 0 0 1 50 15 Z`;
 
 interface JarLidProps {
   /** Milliseconds from the start of the opening to the start of the closing; 0: the lid stays closed. */
   openFor: number;
 }
 
-/** The glass lid of a swing-top jar: it turns on a wire hinge at the right, a wire clasp at the left holds it shut. */
+/** A light brown lid with a ribbed side. It opens to the left, on a small metal hinge of the neck. */
 export function JarLid({ openFor }: JarLidProps) {
-  const closing = { '--closes-at': `${openFor}ms` } as CSSProperties;
-  const moves = openFor > 0;
+  const id = useId();
 
   return (
-    <g style={closing}>
-      <g className={moves ? styles.lid : undefined}>
+    <>
+      <defs>
+        <linearGradient id={`${id}-side`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#a97b4d" />
+          <stop offset="0.28" stopColor="#e2bd90" />
+          <stop offset="0.6" stopColor="#cfa273" />
+          <stop offset="1" stopColor="#9a6d42" />
+        </linearGradient>
+        <linearGradient id={`${id}-top`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f3d9b5" />
+          <stop offset="1" stopColor="#d3a878" />
+        </linearGradient>
+      </defs>
+      <path d="M54.5 47 Q46.5 46 47 36" className={styles.hinge} />
+      <g
+        className={openFor > 0 ? styles.moving : undefined}
+        style={{ '--closes-at': `${openFor}ms` } as CSSProperties}
+      >
+        <path d={SIDE} fill={`url(#${id}-side)`} className={styles.edge} />
         <path
-          d="M53 27 Q53 14 72 11 Q100 6 128 11 Q147 14 147 27 A47 7 0 0 1 53 27 Z"
-          className={styles.glass}
+          d={ribs.map((share) => `M${onEdge(TOP, share, 1.5)} L${onEdge(BOTTOM, share, -0.5)}`).join(' ')}
+          className={styles.ribs}
         />
-        <path d="M61 19 Q66 14.5 80 12.8" className={styles.shine} />
-        <path d="M52 28 A48 7.5 0 0 0 148 28" className={styles.seal} />
-        <path d="M66 12.5 Q100 5 134 12.5 L149 27" className={styles.wire} />
+        <ellipse
+          cx="100"
+          cy={TOP.y}
+          rx={TOP.rx}
+          ry={TOP.ry}
+          fill={`url(#${id}-top)`}
+          className={styles.edge}
+        />
+        <path d="M62 13.6 Q76 10 98 9.8" className={styles.shine} />
       </g>
-      <path d="M145 47 Q155 46 153.5 36 L149 27" className={styles.wire} />
-      <circle cx="149" cy="27.5" r="2.6" className={styles.joint} />
-      <g className={moves ? styles.clasp : undefined}>
-        <path d="M54 46 Q43 45 45 33 Q47 17 66 12.5" className={styles.wire} />
-      </g>
-      <circle cx="54" cy="46" r="2.4" className={styles.joint} />
-    </g>
+      <circle cx="47.5" cy="35.5" r="2.6" className={styles.joint} />
+    </>
   );
 }

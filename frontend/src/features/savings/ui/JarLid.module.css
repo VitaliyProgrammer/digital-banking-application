@@ -1,31 +1,30 @@
-.glass {
-  fill: color-mix(in srgb, #dff0f5 55%, transparent);
-  stroke: color-mix(in srgb, var(--color-text) 38%, #9cc3d3);
-  stroke-width: 1.8;
+.edge {
+  stroke: #85592f;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.ribs {
+  fill: none;
+  stroke: #85592f;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-opacity: 0.6;
 }
 
 .shine {
   fill: none;
   stroke: #ffffff;
-  stroke-width: 2.6;
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-opacity: 0.85;
+  stroke-opacity: 0.6;
 }
 
-/* The rubber ring between the lid and the rim. */
-.seal {
-  fill: none;
-  stroke: #e58a5b;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-.wire {
+.hinge {
   fill: none;
   stroke: #8d9aa5;
-  stroke-width: 2.2;
+  stroke-width: 2.4;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .joint {
@@ -36,13 +35,13 @@
 
 @keyframes lid-open {
   to {
-    transform: rotate(142deg);
+    transform: rotate(-138deg);
   }
 }
 
 @keyframes lid-close {
   from {
-    transform: rotate(142deg);
+    transform: rotate(-138deg);
   }
 
   85% {
@@ -50,7 +49,7 @@
   }
 
   93% {
-    transform: rotate(3deg);
+    transform: rotate(-3deg);
   }
 
   /* Written out: left out, it would be the end of the opening, and the lid would stay open. */
@@ -59,35 +58,11 @@
   }
 }
 
-@keyframes clasp-open {
-  to {
-    transform: rotate(-105deg);
-  }
-}
-
-@keyframes clasp-close {
-  from {
-    transform: rotate(-105deg);
-  }
-
-  to {
-    transform: rotate(0deg);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .lid {
-    transform-origin: 149px 27.5px;
+  .moving {
+    transform-origin: 47.5px 35.5px;
     animation:
-      lid-open 0.32s 0.06s ease-out forwards,
+      lid-open 0.36s ease-out forwards,
       lid-close 0.45s var(--closes-at) ease-in forwards;
-  }
-
-  /* Lets the lid go first, and catches it last. */
-  .clasp {
-    transform-origin: 54px 46px;
-    animation:
-      clasp-open 0.18s ease-out forwards,
-      clasp-close 0.2s calc(var(--closes-at) + 0.42s) ease-in forwards;
   }
 }

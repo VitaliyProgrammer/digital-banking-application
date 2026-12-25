@@ -179,8 +179,8 @@ public class ReceiptServiceImpl implements ReceiptService {
 
         AccountReferenceDto from = accountService.getAccountReference(payment.fromAccountId());
         AccountReferenceDto to = accountService.getAccountReference(payment.toAccountId());
-        String fromKind = payment.type() == PaymentType.SAVINGS_WITHDRAWAL ? "скарбничка" : "поточний рахунок";
-        String toKind = payment.type() == PaymentType.SAVINGS_DEPOSIT ? "скарбничка" : "поточний рахунок";
+        String fromKind = payment.type() == PaymentType.SAVINGS_WITHDRAWAL ? "банка накопичення" : "поточний рахунок";
+        String toKind = payment.type() == PaymentType.SAVINGS_DEPOSIT ? "банка накопичення" : "поточний рахунок";
 
         List<Row> rows = new ArrayList<>();
         rows.add(Row.of("Списано з", iban(from.number()), fromKind));

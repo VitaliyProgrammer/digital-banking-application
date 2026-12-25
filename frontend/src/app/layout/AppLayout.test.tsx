@@ -103,8 +103,11 @@ describe('AppLayout', () => {
     renderApp('/savings', { loggedIn: true });
 
     const menu = await screen.findByRole('navigation', { name: 'Головне меню' });
-    expect(within(menu).getByRole('link', { name: 'Скарбнички' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('heading', { level: 1, name: 'Скарбнички' })).toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Банки накопичення' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Банки накопичення' })).toBeInTheDocument();
   });
 
   it('shows the unread count on the bell and marks everything as read', async () => {

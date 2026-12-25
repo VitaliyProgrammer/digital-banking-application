@@ -145,7 +145,6 @@ export function ExchangeForm({ accounts, initialSourceId, onDone }: ExchangeForm
             name="target-account"
             legend={t('exchange.toAccount')}
             sources={targets}
-            sizedFor={accounts.length}
             value={target.id}
             onChange={(id) => {
               setTargetId(id);

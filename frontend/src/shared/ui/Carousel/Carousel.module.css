@@ -3,9 +3,6 @@
   --gutter: 28px;
   /* A narrower place sets a smaller item of its own. */
   --item: var(--carousel-item, 260px);
-  --gap: 24px;
-  /* An item grows no wider than in a row of so many: two rows of a form then have items of one size. */
-  --fill: var(--carousel-fill, 1);
   position: relative;
   min-width: 0;
 }
@@ -15,7 +12,7 @@
   padding: 10px var(--gutter) 20px;
   list-style: none;
   display: flex;
-  gap: var(--gap);
+  gap: 24px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -41,7 +38,7 @@
 .row > * {
   flex: 1 0 var(--item);
   min-width: 0;
-  max-width: min(430px, max(var(--item), (100% - (var(--fill) - 1) * var(--gap)) / var(--fill)));
+  max-width: 430px;
   scroll-snap-align: start;
 }
 
@@ -103,8 +100,11 @@
 @media (max-width: 600px) {
   .carousel {
     --gutter: 16px;
-    --gap: 16px;
     --item: min(240px, 70vw);
+  }
+
+  .row {
+    gap: 16px;
   }
 
   .arrow {

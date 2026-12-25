@@ -78,7 +78,6 @@
 }
 
 .outline,
-.thread,
 .rim,
 .rimBack {
   fill: none;
@@ -92,8 +91,12 @@
 }
 
 .thread {
+  fill: none;
   stroke-width: 1.6;
-  stroke-opacity: 0.4;
+}
+
+.threadStop {
+  stop-color: color-mix(in srgb, var(--color-text) 38%, #9cc3d3);
 }
 
 .rim {
@@ -118,8 +121,8 @@
   stroke-opacity: 0.5;
 }
 
-/* Notes of a deposit are seen only while they fly: the pile has its own. */
-.thrown {
+/* Lands exactly on a note of the pile and melts into it. */
+.landing {
   opacity: 0;
 }
 
@@ -160,7 +163,7 @@
     animation: fall 0.75s cubic-bezier(0.4, 0.1, 0.5, 1) backwards;
   }
 
-  .thrown {
+  .landing {
     animation:
       fall 0.9s cubic-bezier(0.4, 0.1, 0.5, 1) backwards,
       sink 1.3s backwards;

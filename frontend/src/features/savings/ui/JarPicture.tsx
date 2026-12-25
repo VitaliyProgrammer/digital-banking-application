@@ -16,11 +16,10 @@ const PAPER = 'M-23 -11 Q-11 -15 0 -12 T23 -12 L23 11 Q11 15 0 12 T-23 12 Z';
 /** Milliseconds: the lid opens, the money flies one after another, the lid closes. */
 const LID_OPENS = 450;
 const FLIGHT = 900;
-const DEPOSIT_PACE = 110;
-/** All the money of the jar falls in when the page opens, so it is quicker. */
-const OPENING_PACE = 60;
+const PACE = 110;
 
-type Motion = 'falling' | 'rolling' | 'appearing' | 'melting' | 'rising' | 'vanishing';
+/** Still: what lay in the jar when the page was opened. */
+type Motion = 'still' | 'falling' | 'rolling' | 'appearing' | 'melting' | 'rising' | 'vanishing';
 
 interface MovingProps {
   place: Place;
@@ -36,7 +35,7 @@ function Moving({ place: { x, y, tilt, rolls }, motion, delay, children }: Movin
     '--mouth-x': `${MOUTH_X - x}px`,
     '--mouth-y': `${-y}px`,
     '--side': rolls,
-    animationDelay: `${own.delay}ms`,
+    animationDelay: own.motion === 'still' ? undefined : `${own.delay}ms`,
   } as CSSProperties;
 
   return (
@@ -64,14 +63,13 @@ interface PileProps {
   flying: number;
   /** Things of the same move that fly before these. */
   queued: number;
-  pace: number;
   placeAt: (index: number) => Place;
   children: ReactNode;
 }
 
 /** The notes or the coins of the jar: those that lie in it, and those that only fly through its mouth. */
-function Pile({ move, before, now, flying, queued, pace, placeAt, children }: PileProps) {
-  const turnAt = (order: number) => LID_OPENS + (queued + order) * pace;
+function Pile({ move, before, now, flying, queued, placeAt, children }: PileProps) {
+  const turnAt = (order: number) => LID_OPENS + (queued + order) * PACE;
   const changed = turnsOf(Math.abs(now - before), flying);
   const grows = now > before;
   /** Notes that fly although the pile has not changed so much: from or to somewhere inside it. */
@@ -94,7 +92,7 @@ function Pile({ move, before, now, flying, queued, pace, placeAt, children }: Pi
           <Moving
             key={index}
             place={place}
-            motion={falls ? fall : 'appearing'}
+            motion={!turn ? 'still' : falls ? fall : 'appearing'}
             delay={turn ? turnAt(turn.order) + (falls ? 0 : FLIGHT / 2) : 0}
           >
             {children}
@@ -139,7 +137,7 @@ interface JarPictureProps {
 }
 
 /**
- * A glass jar with notes and coins of the currency. The lid opens, the money falls in one after another, and the lid
+ * A glass jar with notes and coins of the currency. It moves only when the balance changes: the lid opens, the money falls in one after another, and the lid
  * closes; with a withdrawal it flies out the same way. The more money moves, the more notes fly, and a jar that is drawn
  * full still takes them: they fall past the top of the pile and melt into it. Only a picture: the balance is written
  * next to it.
@@ -150,7 +148,7 @@ export function JarPicture({ jarId, currency, balance }: JarPictureProps) {
     const { notes, coins } = lyingCash(balance);
     const saved = jarId === undefined ? undefined : savedCoins(jarId);
     const now = { notes, coins: keepCoins(saved ?? coins, balance) };
-    return { balance, move: { id: 0, into: true, before: { notes: 0, coins: 0 }, now, flying: now } };
+    return { balance, move: { id: 0, into: true, before: now, now, flying: { notes: 0, coins: 0 } } };
   });
   if (seen.balance !== balance) {
     const before = seen.move.now;
@@ -168,7 +166,6 @@ export function JarPicture({ jarId, currency, balance }: JarPictureProps) {
       saveCoins(jarId, now.coins);
     }
   }, [jarId, now.coins]);
-  const pace = move.id === 0 ? OPENING_PACE : DEPOSIT_PACE;
   const flyingThings = move.flying.notes + move.flying.coins;
 
   return (
@@ -218,7 +215,6 @@ export function JarPicture({ jarId, currency, balance }: JarPictureProps) {
         now={now.notes}
         flying={move.flying.notes}
         queued={0}
-        pace={pace}
         placeAt={noteAt}
       >
         <path d={PAPER} className={styles.shadow} transform="translate(0.8 2.2)" />
@@ -235,7 +231,6 @@ export function JarPicture({ jarId, currency, balance }: JarPictureProps) {
         now={now.coins}
         flying={move.flying.coins}
         queued={move.flying.notes}
-        pace={pace}
         placeAt={coinAt}
       >
         <circle r="13" className={styles.shadow} cx="0.8" cy="2" />
@@ -265,7 +260,7 @@ export function JarPicture({ jarId, currency, balance }: JarPictureProps) {
       <JarLid
         key={move.id}
         opensIn={LID_OPENS}
-        waits={flyingThings === 0 ? 0 : (flyingThings - 1) * pace + FLIGHT}
+        waits={flyingThings === 0 ? 0 : (flyingThings - 1) * PACE + FLIGHT}
       />
     </svg>
   );

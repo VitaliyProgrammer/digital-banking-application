@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Card } from '@/features/cards/api/cardsApi';
+import { printedNumber } from '@/features/cards/model/cardNumber';
+import { CardPicture } from '@/features/cards/ui/CardPicture';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { useRequestErrorText } from '@/shared/lib/forms';
 import { shortIban } from '@/shared/lib/iban';
@@ -12,7 +14,7 @@ import {
 import { Iban } from '@/shared/ui/Iban/Iban';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import type { Account } from '../api/accountsApi';
-import { ACCOUNT_CURRENCIES, accountName } from '../model/clientAccounts';
+import { ACCOUNT_CURRENCIES, accountName, cardOfAccount } from '../model/clientAccounts';
 import { useOpenAccount } from '../model/queries';
 import styles from './AccountTiles.module.css';
 
@@ -24,7 +26,7 @@ interface AccountTilesProps {
   onSelect: (accountId: string) => void;
 }
 
-/** Every account to choose, known by its card, and an offer to open one in a currency the client does not have. */
+/** Every account to choose, drawn as its card, and an offer to open one in a currency the client does not have. */
 export function AccountTiles({ accounts, cards, selected, onSelect }: AccountTilesProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
@@ -33,7 +35,17 @@ export function AccountTiles({ accounts, cards, selected, onSelect }: AccountTil
 
   const content = (account: Account): CurrencyTileContent => {
     const creditLimit = account.creditLimit ?? 0;
+    const card = cardOfAccount(cards, account.id);
     return {
+      picture: card && (
+        <CardPicture
+          type={card.type}
+          currency={account.currency}
+          number={printedNumber(card.maskedNumber)}
+          chosen={account.id === selected}
+          inactive={card.status !== 'ACTIVE'}
+        />
+      ),
       balance: account.balance,
       note:
         creditLimit > 0 &&

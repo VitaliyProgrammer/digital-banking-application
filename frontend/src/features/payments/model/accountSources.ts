@@ -14,7 +14,8 @@ export function accountSources(accounts: Account[], cards: Card[], t: TFunction)
       return {
         id: account.id,
         accountId: account.id,
-        // Without the card's number: its place on the tile is taken by the IBAN, and a type is never repeated in a currency.
+        card,
+        // Without the card's number: its place under the card is taken by the IBAN.
         name: card ? t(`cards.types.${card.type}`) : t(`accounts.names.${account.currency}`),
         number: shortIban(account.number),
         currency: account.currency,
@@ -24,10 +25,9 @@ export function accountSources(accounts: Account[], cards: Card[], t: TFunction)
     });
 }
 
-/** The same accounts drawn as the cards they belong to, the way the payments page shows them. */
+/** The same accounts, known by the numbers of their cards and not by the IBAN. */
 export function accountCardSources(accounts: Account[], cards: Card[], t: TFunction): TransferSource[] {
-  return accountSources(accounts, cards, t).map((source) => {
-    const card = cardOfAccount(cards, source.accountId);
-    return card ? { ...source, cardType: card.type, number: `•• ${card.maskedNumber.slice(-4)}` } : source;
-  });
+  return accountSources(accounts, cards, t).map((source) =>
+    source.card ? { ...source, number: `•• ${source.card.maskedNumber.slice(-4)}` } : source,
+  );
 }

@@ -20,7 +20,7 @@
   gap: 10px;
 }
 
-/* Name over number on the left; the balance on the last line, so every tile reads the same way. */
+/* An account without a card: name, number and balance on a plain tile. */
 .option {
   position: relative;
   display: flex;
@@ -77,22 +77,15 @@
   white-space: nowrap;
 }
 
-/* A card in miniature: the colours of its type, as on the card itself. The chosen one is lifted and ringed. */
+/* The card itself, its name, number and balance under it. The chosen one is ringed. */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 132px;
-  padding: 14px 16px;
-  border-radius: var(--radius-xl);
-  background: var(--card-front-glow), var(--card-front);
-  box-shadow: var(--card-mini-shadow);
-  color: var(--color-on-card);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+  transition: transform 0.2s;
 }
 
 .card:hover {
@@ -101,48 +94,34 @@
 
 .card:has(.radio:focus-visible) {
   outline: 2px solid var(--color-indicator);
-  outline-offset: 5px;
-}
-
-.card.chosen {
-  background: var(--card-front-glow), var(--card-front);
-  box-shadow:
-    0 0 0 3px var(--color-surface),
-    0 0 0 5px var(--color-indicator),
-    var(--card-mini-shadow);
+  outline-offset: 8px;
 }
 
 .card .name {
-  padding-right: 26px;
+  margin-top: 14px;
   line-height: 1.25;
   white-space: normal;
 }
 
-.card .number {
-  color: var(--color-on-card-accent);
+.card.chosen,
+.card.chosen:hover {
+  background: none;
+  box-shadow: none;
 }
 
 .card .balance {
-  margin-top: auto;
+  margin-top: 2px;
 }
 
-/* An account without a card among the cards: a plain tile of the same size. */
+.options:has(.card) {
+  gap: 24px 20px;
+}
+
 .options:has(.card) .option {
-  min-height: 132px;
-  padding: 14px 16px;
-  border-radius: var(--radius-xl);
+  justify-content: center;
 }
 
-.options:has(.card) .option .name {
-  line-height: 1.25;
-  white-space: normal;
-}
-
-.options:has(.card) .option .balance {
-  margin-top: auto;
-}
-
-/* One tile per line on a phone: name and number on the left, the balance on the right, half as tall. */
+/* One plain tile per line on a phone: name and number on the left, the balance on the right, half as tall. */
 @media (max-width: 640px) {
   .option {
     display: grid;
@@ -166,21 +145,20 @@
   /* Two cards side by side. */
   .options:has(.card) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 20px 16px;
   }
 
   .options:has(.card) .option {
     display: flex;
   }
 
-  .card,
-  .options:has(.card) .option {
-    min-height: 116px;
-    padding: 12px;
-  }
-
   .options:has(.card) .name {
     font-size: 14.5px;
+    white-space: normal;
+  }
+
+  .options:has(.card) .number {
+    font-size: 13.5px;
   }
 
   .options:has(.card) .balance {

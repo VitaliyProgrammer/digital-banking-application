@@ -5,10 +5,7 @@
   gap: 28px;
 }
 
-/*
- * The same three columns as the tiles above, so every edge lines up:
- * the statement takes two of them, the actions the third.
- */
+/* Three columns: the statement takes two of them, the actions the third. */
 .bottom {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

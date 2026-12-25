@@ -14,7 +14,7 @@ export function cardSources(cards: Card[], accounts: Account[], t: TFunction): T
       {
         id: card.id,
         accountId: account.id,
-        cardType: card.type,
+        card,
         name: t(`cards.types.${card.type}`),
         number: `•• ${card.maskedNumber.slice(-4)}`,
         currency: account.currency,

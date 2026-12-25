@@ -17,6 +17,8 @@ export interface CurrencyTile {
 }
 
 export interface CurrencyTileContent {
+  /** Drawn above the text; without it the tile is a plain one with the sign of its currency. */
+  picture?: ReactNode;
   balance: number;
   /** The line under the balance. */
   note?: ReactNode;
@@ -90,11 +92,16 @@ export function CurrencyTiles({
             <li key={id} className={styles.item}>
               <button
                 type="button"
-                className={cn(styles.tile, styles.choice, chosen && styles.chosen)}
+                className={cn(
+                  styles.choice,
+                  content.picture ? styles.pictured : styles.tile,
+                  chosen && styles.chosen,
+                )}
                 aria-pressed={chosen}
                 onClick={() => onSelect(id)}
               >
-                {heading(tile)}
+                {content.picture}
+                {content.picture ? <span className={styles.name}>{tile.name}</span> : heading(tile)}
                 <span className={styles.balance}>{formatMoney(content.balance, currency, language)}</span>
                 {content.note && <span className={styles.note}>{content.note}</span>}
                 <span className={cn(styles.bottom, styles.footer)}>{content.footer}</span>

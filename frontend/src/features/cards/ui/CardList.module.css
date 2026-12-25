@@ -10,13 +10,8 @@
   padding: 4px 0 0;
 }
 
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 22px 20px;
+.row {
+  --carousel-item: 230px;
 }
 
 .tile {
@@ -62,22 +57,8 @@
   color: var(--color-danger);
 }
 
-/* Two cards side by side on a phone. */
 @media (max-width: 600px) {
   .panel {
     padding: 20px;
-  }
-
-  .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 16px;
-  }
-
-  .name {
-    font-size: 14.5px;
-  }
-
-  .meta {
-    font-size: 14px;
   }
 }

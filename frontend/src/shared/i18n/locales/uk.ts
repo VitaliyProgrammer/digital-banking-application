@@ -4,6 +4,8 @@ export const uk = {
     loading: 'Завантаження…',
     logout: 'Вийти',
     copied: 'Скопійовано',
+    back: 'Гортати назад',
+    forward: 'Гортати вперед',
   },
   validation: {
     required: 'Заповніть це поле',

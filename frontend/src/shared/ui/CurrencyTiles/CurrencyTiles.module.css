@@ -4,16 +4,6 @@
   gap: 16px;
 }
 
-.tiles {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  /* Four in a row on a wide screen, the size of a card in the hand. */
-  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
-  gap: 28px 24px;
-}
-
 .item {
   display: flex;
 }
@@ -167,45 +157,8 @@
   margin-top: auto;
 }
 
-/* On a phone two tiles stand side by side: compact, so the top-up is still close. */
 @media (max-width: 600px) {
-  .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 16px;
-  }
-
-  .pictured .name {
-    font-size: 15px;
-  }
-
-  .pictured .balance {
-    margin-top: 2px;
-    font-size: 18px;
-  }
-
   .tile {
-    padding: 14px;
-  }
-
-  /* The name needs the whole width of so narrow a tile. */
-  .sign {
-    display: none;
-  }
-
-  .balance {
-    margin-top: 10px;
-    font-size: 22px;
-  }
-
-  .offer {
-    margin-top: 10px;
-  }
-
-  .footer {
-    padding-top: 8px;
-  }
-
-  .notOpened .bottom {
-    margin-top: 12px;
+    padding: 18px;
   }
 }

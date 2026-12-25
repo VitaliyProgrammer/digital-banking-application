@@ -3,6 +3,7 @@ import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, type Currency } from '@/shared/lib/money';
 import { Button } from '../Button/Button';
+import { Carousel } from '../Carousel/Carousel';
 import { FormAlert } from '../FormAlert/FormAlert';
 import styles from './CurrencyTiles.module.css';
 
@@ -42,7 +43,7 @@ interface CurrencyTilesProps {
   };
 }
 
-/** Money in different currencies as tiles: something opened to choose, or an offer to open it. */
+/** Money in different currencies as a row of tiles: something opened to choose, or an offer to open it. */
 export function CurrencyTiles({
   'aria-label': ariaLabel,
   tiles,
@@ -65,24 +66,26 @@ export function CurrencyTiles({
     <div className={styles.wrapper}>
       {offer.error && <FormAlert tone="error">{offer.error}</FormAlert>}
 
-      <ul className={styles.tiles} aria-label={ariaLabel}>
+      <Carousel aria-label={ariaLabel} current={tiles.findIndex(({ id }) => id === selected)}>
         {tiles.map((tile) => {
           const { id, currency, content } = tile;
 
           if (!content) {
             return (
-              <li key={id} className={cn(styles.tile, styles.notOpened)}>
-                {heading(tile)}
-                <span className={styles.offer}>{offer.text}</span>
-                <Button
-                  variant="soft"
-                  className={styles.bottom}
-                  loading={offer.pending === currency}
-                  disabled={offer.pending !== undefined}
-                  onClick={() => offer.onOpen(currency)}
-                >
-                  {offer.action}
-                </Button>
+              <li key={id} className={styles.item}>
+                <div className={cn(styles.tile, styles.notOpened)}>
+                  {heading(tile)}
+                  <span className={styles.offer}>{offer.text}</span>
+                  <Button
+                    variant="soft"
+                    className={styles.bottom}
+                    loading={offer.pending === currency}
+                    disabled={offer.pending !== undefined}
+                    onClick={() => offer.onOpen(currency)}
+                  >
+                    {offer.action}
+                  </Button>
+                </div>
               </li>
             );
           }
@@ -109,7 +112,7 @@ export function CurrencyTiles({
             </li>
           );
         })}
-      </ul>
+      </Carousel>
     </div>
   );
 }

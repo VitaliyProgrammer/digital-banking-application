@@ -166,3 +166,22 @@
     font-size: 16px;
   }
 }
+
+/* In one row: three cards and the edge of the next one beside the client's own details. */
+.row {
+  --carousel-item: 210px;
+}
+
+/* A plain account has the size of a card there. */
+.row .option {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  aspect-ratio: 1.586;
+  padding: 12px 18px;
+}
+
+.row .option .balance {
+  margin-top: 6px;
+  font-size: 19px;
+}

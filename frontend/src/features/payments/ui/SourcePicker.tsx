@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Card } from '@/features/cards/api/cardsApi';
 import { printedNumber } from '@/features/cards/model/cardNumber';
@@ -5,6 +6,7 @@ import { CardPicture } from '@/features/cards/ui/CardPicture';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney, type Currency } from '@/shared/lib/money';
+import { Carousel } from '@/shared/ui/Carousel/Carousel';
 import { Iban } from '@/shared/ui/Iban/Iban';
 import styles from './SourcePicker.module.css';
 
@@ -32,46 +34,68 @@ interface SourcePickerProps {
   legend?: string;
   sources: TransferSource[];
   value: string;
+  /** One row to scroll instead of as many rows as it takes. */
+  inOneRow?: boolean;
   onChange: (sourceId: string) => void;
 }
 
-export function SourcePicker({ name = 'source', legend, sources, value, onChange }: SourcePickerProps) {
+export function SourcePicker({
+  name = 'source',
+  legend,
+  sources,
+  value,
+  inOneRow = false,
+  onChange,
+}: SourcePickerProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
 
+  const title = legend ?? t('transfers.from');
+
+  const option = (source: TransferSource) => (
+    <label className={cn(source.card ? styles.card : styles.option, source.id === value && styles.chosen)}>
+      <input
+        type="radio"
+        name={name}
+        className={styles.radio}
+        checked={source.id === value}
+        onChange={() => onChange(source.id)}
+      />
+      {source.card && (
+        <CardPicture
+          type={source.card.type}
+          currency={source.currency}
+          number={printedNumber(source.card.maskedNumber)}
+          listed
+          chosen={source.id === value}
+        />
+      )}
+      <span className={styles.name}>{source.name}</span>
+      <span className={styles.number}>
+        <Iban>{source.number}</Iban>
+      </span>
+      <span className={styles.balance}>{formatMoney(source.balance, source.currency, language)}</span>
+    </label>
+  );
+
   return (
     <fieldset className={styles.group}>
-      <legend className={styles.legend}>{legend ?? t('transfers.from')}</legend>
-      <div className={styles.options}>
-        {sources.map((source) => (
-          <label
-            key={source.id}
-            className={cn(source.card ? styles.card : styles.option, source.id === value && styles.chosen)}
-          >
-            <input
-              type="radio"
-              name={name}
-              className={styles.radio}
-              checked={source.id === value}
-              onChange={() => onChange(source.id)}
-            />
-            {source.card && (
-              <CardPicture
-                type={source.card.type}
-                currency={source.currency}
-                number={printedNumber(source.card.maskedNumber)}
-                listed
-                chosen={source.id === value}
-              />
-            )}
-            <span className={styles.name}>{source.name}</span>
-            <span className={styles.number}>
-              <Iban>{source.number}</Iban>
-            </span>
-            <span className={styles.balance}>{formatMoney(source.balance, source.currency, language)}</span>
-          </label>
-        ))}
-      </div>
+      <legend className={styles.legend}>{title}</legend>
+      {inOneRow ? (
+        <div className={styles.row}>
+          <Carousel aria-label={title} current={sources.findIndex(({ id }) => id === value)}>
+            {sources.map((source) => (
+              <li key={source.id}>{option(source)}</li>
+            ))}
+          </Carousel>
+        </div>
+      ) : (
+        <div className={styles.options}>
+          {sources.map((source) => (
+            <Fragment key={source.id}>{option(source)}</Fragment>
+          ))}
+        </div>
+      )}
     </fieldset>
   );
 }

@@ -1,0 +1,122 @@
+/* The gutter is the place of the shadows and of the ring of the chosen item: a scrolled row cuts off all that is outside. */
+.carousel {
+  --gutter: 28px;
+  /* A narrower place sets a smaller item of its own. */
+  --item: var(--carousel-item, 260px);
+  position: relative;
+  min-width: 0;
+}
+
+.row {
+  margin: -10px calc(-1 * var(--gutter)) -20px;
+  padding: 10px var(--gutter) 20px;
+  list-style: none;
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  /* A soft edge instead of a cut, only as wide as it takes: a wider one lies on the cards like a white haze. */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    rgb(0 0 0 / 75%) 5px,
+    #000 14px,
+    #000 calc(100% - 14px),
+    rgb(0 0 0 / 75%) calc(100% - 5px),
+    transparent
+  );
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+/* A few items grow and fill the row, so there is no empty place on the right; many keep their size and scroll. */
+.row > * {
+  flex: 1 0 var(--item);
+  min-width: 0;
+  max-width: 430px;
+  scroll-snap-align: start;
+}
+
+/* In the middle of the card pictures, half of the button is outside the row. */
+.arrow {
+  position: absolute;
+  top: calc(var(--item) / 1.586 / 2);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-positive);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background-color 0.15s,
+    transform 0.15s;
+  animation: appear 0.2s ease-out;
+}
+
+.arrow:hover {
+  background: var(--color-mint);
+  transform: translateY(-50%) scale(1.07);
+}
+
+.back {
+  left: -23px;
+}
+
+.forward {
+  right: -23px;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+}
+
+.back .icon {
+  transform: translateX(-1px) rotate(90deg);
+}
+
+.forward .icon {
+  transform: translateX(1px) rotate(-90deg);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The next card looks out from the edge of a phone, so it is clear that the row goes on. */
+@media (max-width: 600px) {
+  .carousel {
+    --gutter: 16px;
+    --item: min(240px, 70vw);
+  }
+
+  .row {
+    gap: 16px;
+  }
+
+  .arrow {
+    width: 40px;
+    height: 40px;
+  }
+
+  .back {
+    left: -10px;
+  }
+
+  .forward {
+    right: -10px;
+  }
+}

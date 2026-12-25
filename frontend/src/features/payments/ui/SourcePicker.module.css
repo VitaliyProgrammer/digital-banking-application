@@ -13,11 +13,6 @@
   color: var(--color-text-secondary);
 }
 
-/* Three cards and the edge of the next one beside the panel on the right. */
-.row {
-  --carousel-item: 210px;
-}
-
 /* An account without a card: name, number and balance on a plain tile of the size of a card. */
 .option {
   position: relative;

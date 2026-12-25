@@ -45,44 +45,37 @@ export function SourcePicker({ name = 'source', legend, sources, value, onChange
   return (
     <fieldset className={styles.group}>
       <legend className={styles.legend}>{title}</legend>
-      <div className={styles.row}>
-        <Carousel aria-label={title} current={sources.findIndex(({ id }) => id === value)}>
-          {sources.map((source) => (
-            <li key={source.id}>
-              <label
-                className={cn(
-                  source.card ? styles.card : styles.option,
-                  source.id === value && styles.chosen,
-                )}
-              >
-                <input
-                  type="radio"
-                  name={name}
-                  className={styles.radio}
-                  checked={source.id === value}
-                  onChange={() => onChange(source.id)}
+      <Carousel aria-label={title} current={sources.findIndex(({ id }) => id === value)}>
+        {sources.map((source) => (
+          <li key={source.id}>
+            <label
+              className={cn(source.card ? styles.card : styles.option, source.id === value && styles.chosen)}
+            >
+              <input
+                type="radio"
+                name={name}
+                className={styles.radio}
+                checked={source.id === value}
+                onChange={() => onChange(source.id)}
+              />
+              {source.card && (
+                <CardPicture
+                  type={source.card.type}
+                  currency={source.currency}
+                  number={printedNumber(source.card.maskedNumber)}
+                  listed
+                  chosen={source.id === value}
                 />
-                {source.card && (
-                  <CardPicture
-                    type={source.card.type}
-                    currency={source.currency}
-                    number={printedNumber(source.card.maskedNumber)}
-                    listed
-                    chosen={source.id === value}
-                  />
-                )}
-                <span className={styles.name}>{source.name}</span>
-                <span className={styles.number}>
-                  <Iban>{source.number}</Iban>
-                </span>
-                <span className={styles.balance}>
-                  {formatMoney(source.balance, source.currency, language)}
-                </span>
-              </label>
-            </li>
-          ))}
-        </Carousel>
-      </div>
+              )}
+              <span className={styles.name}>{source.name}</span>
+              <span className={styles.number}>
+                <Iban>{source.number}</Iban>
+              </span>
+              <span className={styles.balance}>{formatMoney(source.balance, source.currency, language)}</span>
+            </label>
+          </li>
+        ))}
+      </Carousel>
     </fieldset>
   );
 }

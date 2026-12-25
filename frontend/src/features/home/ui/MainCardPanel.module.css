@@ -1,5 +1,7 @@
 .panel {
   padding: 28px;
+  /* The buttons stand right under the card: a full shadow would hide their upper edge. */
+  --card-shadow-strength: 72%;
   display: flex;
   flex-direction: column;
   align-items: center;

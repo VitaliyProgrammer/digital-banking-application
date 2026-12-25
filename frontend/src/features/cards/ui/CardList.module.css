@@ -10,10 +10,6 @@
   padding: 4px 0 0;
 }
 
-.row {
-  --carousel-item: 230px;
-}
-
 .tile {
   width: 100%;
   display: flex;

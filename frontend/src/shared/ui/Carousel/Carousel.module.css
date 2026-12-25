@@ -1,8 +1,7 @@
 /* The gutter is the place of the shadows and of the ring of the chosen item: a scrolled row cuts off all that is outside. */
 .carousel {
   --gutter: 28px;
-  /* A narrower place sets a smaller item of its own. */
-  --item: var(--carousel-item, 260px);
+  --item: 260px;
   position: relative;
   min-width: 0;
 }

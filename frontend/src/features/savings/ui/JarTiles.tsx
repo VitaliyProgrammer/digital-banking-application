@@ -32,7 +32,11 @@ export function JarTiles({ jars, selected, chosenRef, onSelect }: JarTilesProps)
 
   const ratePill = (rate: number | undefined) =>
     rate !== undefined && (
-      <Pill size="large" colors={{ background: 'var(--pill-savings)', color: 'var(--pill-savings-text)' }}>
+      <Pill
+        size="large"
+        className={styles.rate}
+        colors={{ background: 'var(--pill-savings)', color: 'var(--pill-savings-text)' }}
+      >
         {t('savings.rate', { rate: formatNumber(rate, language) })}
       </Pill>
     );

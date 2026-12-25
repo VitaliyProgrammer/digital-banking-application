@@ -1,7 +1,7 @@
 import type { Currency } from '@/shared/lib/money';
 
-/** An amount worth a few notes: about the same in every currency. */
-const HANDFUL: Record<Currency, number> = { UAH: 100, USD: 2.5, EUR: 2.5 };
+/** From this balance on the jar is drawn full: about the same money in every currency. */
+const FULL_FROM: Record<Currency, number> = { UAH: 15_000, USD: 400, EUR: 400 };
 
 /** From these amounts on a deposit is one step bigger: round sums, about the same in every currency. */
 const DEPOSIT_STEPS: Record<Currency, number[]> = {
@@ -16,14 +16,14 @@ const NOTES_OF_STEP = [2, 4, 7, 11, 16, 22];
 export const FULL_JAR = 34;
 
 /**
- * How many notes lie in the drawn jar. A picture of the balance, not a progress to a goal: on a logarithmic scale the
- * first hundred is as visible as the first hundred thousand.
+ * How many notes lie in the drawn jar. A picture of the balance, not a progress to a goal. The square root makes the
+ * first small deposits visible too, and the pile grows by about as many notes as a deposit throws in.
  */
 export function jarNotes(balance: number, currency: Currency): number {
   if (balance <= 0) {
     return 0;
   }
-  return Math.min(Math.round(2 + 10 * Math.log10(1 + balance / HANDFUL[currency])), FULL_JAR);
+  return Math.min(Math.ceil(FULL_JAR * Math.sqrt(balance / FULL_FROM[currency])), FULL_JAR);
 }
 
 /** How many notes fly into the jar with a deposit. It depends on the amount only, not on how full the jar is. */

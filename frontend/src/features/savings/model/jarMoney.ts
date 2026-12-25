@@ -12,6 +12,7 @@ export const FULL_ROW = 5;
 
 /** [up to this amount, notes that fly]. The sums are the same in every currency. */
 const FLYING_NOTES: [number, number][] = [
+  [1.99, 1],
   [100, 2],
   [500, 3],
   [1_000, 5],
@@ -22,6 +23,7 @@ const MOST_FLYING_NOTES = 12;
 
 /** [balance, notes in the jar], a straight line between two points. A jar grows by about what a deposit throws in. */
 const LYING_NOTES: [number, number][] = [
+  [1.99, 1],
   [100, 2],
   [500, 3],
   [1_000, 5],

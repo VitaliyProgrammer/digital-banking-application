@@ -2,7 +2,9 @@ import { flyingCash, FULL_JAR, FULL_ROW, keepCoins, lyingCash, turnsOf } from '.
 
 describe('flyingCash', () => {
   it.each([
-    [1, 2],
+    [1, 1],
+    [1.99, 1],
+    [2, 2],
     [100, 2],
     [100.01, 3],
     [500, 3],
@@ -27,7 +29,7 @@ describe('flyingCash', () => {
   });
 
   it('adds coins to the notes for the cents of a bigger sum', () => {
-    expect(flyingCash(1.5)).toEqual({ notes: 2, coins: 2 });
+    expect(flyingCash(1.5)).toEqual({ notes: 1, coins: 2 });
   });
 
   it('is not misled by the difference of two balances', () => {
@@ -42,10 +44,10 @@ describe('lyingCash', () => {
   });
 
   it('adds notes with the balance until the jar is full', () => {
-    const notes = [1, 100, 500, 1_000, 5_000, 7_000, 15_000, 20_000_000].map(
+    const notes = [1, 2, 100, 500, 1_000, 5_000, 7_000, 15_000, 20_000_000].map(
       (balance) => lyingCash(balance).notes,
     );
-    expect(notes).toEqual([2, 2, 3, 5, 10, 12, FULL_JAR, FULL_JAR]);
+    expect(notes).toEqual([1, 2, 2, 3, 5, 10, 12, FULL_JAR, FULL_JAR]);
   });
 });
 

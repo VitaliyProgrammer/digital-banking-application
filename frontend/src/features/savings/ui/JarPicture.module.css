@@ -120,12 +120,12 @@
   stroke-opacity: 0.75;
 }
 
-/* Flat ends, right at the inner side of the glass: round ones would stick out of the neck. */
+/* The same line as the outline. Flat ends, right at the inner side of the glass: round ones would stick out of the neck. */
 .thread {
   fill: none;
   stroke: color-mix(in srgb, var(--color-text) 38%, #9cc3d3);
-  stroke-width: 1.6;
-  stroke-opacity: 0.5;
+  stroke-width: 1.8;
+  stroke-opacity: 0.75;
 }
 
 .rim {

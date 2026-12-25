@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Account } from '@/features/accounts/api/accountsApi';
+import { Carousel } from '@/shared/ui/Carousel/Carousel';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import type { Card } from '../api/cardsApi';
 import { printedNumber } from '../model/cardNumber';
@@ -27,41 +28,43 @@ export function CardList({ cards, accounts, selectedId, onSelect }: CardListProp
           <PanelMessage>{t('cards.empty')}</PanelMessage>
         </div>
       ) : (
-        <ul className={styles.list}>
-          {cards.map((card) => {
-            const chosen = card.id === selectedId;
-            const active = card.status === 'ACTIVE';
-            return (
-              <li key={card.id}>
-                <button
-                  type="button"
-                  className={styles.tile}
-                  aria-pressed={chosen}
-                  onClick={() => onSelect(card.id)}
-                >
-                  <CardPicture
-                    type={card.type}
-                    currency={currencyOf(card) ?? 'UAH'}
-                    number={printedNumber(card.maskedNumber)}
-                    listed
-                    chosen={chosen}
-                    inactive={!active}
-                  />
-                  <span className={styles.text}>
-                    <span className={styles.name}>{t(`cards.types.${card.type}`)}</span>
-                    <span className={styles.meta}>
-                      •• {card.maskedNumber.slice(-4)} · {currencyOf(card)}
-                      {/* In the second line, so a long card name keeps its full width. */}
-                      {!active && (
-                        <span className={styles.status}> · {t(`cards.statuses.${card.status}`)}</span>
-                      )}
+        <div className={styles.row}>
+          <Carousel aria-label={t('cards.list')} current={cards.findIndex(({ id }) => id === selectedId)}>
+            {cards.map((card) => {
+              const chosen = card.id === selectedId;
+              const active = card.status === 'ACTIVE';
+              return (
+                <li key={card.id}>
+                  <button
+                    type="button"
+                    className={styles.tile}
+                    aria-pressed={chosen}
+                    onClick={() => onSelect(card.id)}
+                  >
+                    <CardPicture
+                      type={card.type}
+                      currency={currencyOf(card) ?? 'UAH'}
+                      number={printedNumber(card.maskedNumber)}
+                      listed
+                      chosen={chosen}
+                      inactive={!active}
+                    />
+                    <span className={styles.text}>
+                      <span className={styles.name}>{t(`cards.types.${card.type}`)}</span>
+                      <span className={styles.meta}>
+                        •• {card.maskedNumber.slice(-4)} · {currencyOf(card)}
+                        {/* In the second line, so a long card name keeps its full width. */}
+                        {!active && (
+                          <span className={styles.status}> · {t(`cards.statuses.${card.status}`)}</span>
+                        )}
+                      </span>
                     </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  </button>
+                </li>
+              );
+            })}
+          </Carousel>
+        </div>
       )}
     </Panel>
   );

@@ -121,7 +121,7 @@ export function TransferForm({ kind, sources, initialSourceId, onDone }: Transfe
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-      <SourcePicker sources={sources} value={source.id} onChange={setSourceId} />
+      <SourcePicker inOneRow sources={sources} value={source.id} onChange={setSourceId} />
 
       <TextField
         className={styles.recipient}

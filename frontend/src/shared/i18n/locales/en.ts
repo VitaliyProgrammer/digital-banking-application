@@ -6,6 +6,8 @@ export const en: Messages = {
     loading: 'Loading…',
     logout: 'Log out',
     copied: 'Copied',
+    back: 'Scroll back',
+    forward: 'Scroll forward',
   },
   validation: {
     required: 'Fill in this field',

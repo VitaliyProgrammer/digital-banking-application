@@ -63,10 +63,9 @@ export function ReceiptsPage() {
           <div className={styles.card}>
             <SelectField
               label={t('receipts.card')}
-              placeholder={t('receipts.allCards')}
-              options={cards}
+              options={[{ value: '', label: t('receipts.allCards') }, ...cards]}
               value={cardId ?? ''}
-              onChange={(event) => filterBy(CARD_PARAM, event.target.value)}
+              onChange={(value) => filterBy(CARD_PARAM, value)}
             />
           </div>
         )}

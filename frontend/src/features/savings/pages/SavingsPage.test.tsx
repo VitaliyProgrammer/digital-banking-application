@@ -117,7 +117,8 @@ describe('SavingsPage', () => {
     );
     renderApp('/savings', { loggedIn: true });
 
-    await userEvent.selectOptions(await screen.findByLabelText('Звідки'), 'acc-payroll');
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Звідки' }));
+    await userEvent.click(screen.getByRole('option', { name: /Зарплатна картка/ }));
     expect(screen.getByText(/^9\s100,00\s₴$/)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Сума'), '500');
     await userEvent.click(screen.getByRole('button', { name: 'Покласти у скарбничку' }));

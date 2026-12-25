@@ -32,8 +32,6 @@ interface CurrencyTilesProps {
   onSelect: (id: string) => void;
   offer: {
     text: string;
-    /** What is worth knowing before opening, e.g. the rate. */
-    notes?: Record<Currency, ReactNode>;
     action: string;
     /** The currency being opened right now. */
     pending: Currency | undefined;
@@ -74,7 +72,6 @@ export function CurrencyTiles({
               <li key={id} className={cn(styles.tile, styles.notOpened)}>
                 {heading(tile)}
                 <span className={styles.offer}>{offer.text}</span>
-                {offer.notes?.[currency] && <span className={styles.offerNote}>{offer.notes[currency]}</span>}
                 <Button
                   variant="soft"
                   className={styles.bottom}

@@ -23,3 +23,11 @@ export function accountSources(accounts: Account[], cards: Card[], t: TFunction)
       };
     });
 }
+
+/** The same accounts drawn as the cards they belong to, the way the payments page shows them. */
+export function accountCardSources(accounts: Account[], cards: Card[], t: TFunction): TransferSource[] {
+  return accountSources(accounts, cards, t).map((source) => {
+    const card = cardOfAccount(cards, source.accountId);
+    return card ? { ...source, cardType: card.type, number: `•• ${card.maskedNumber.slice(-4)}` } : source;
+  });
+}

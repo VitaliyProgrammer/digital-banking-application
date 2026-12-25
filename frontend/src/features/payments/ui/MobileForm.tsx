@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState, type FocusEvent } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
 import { formatUaPhone } from '@/shared/lib/phone';
@@ -82,12 +82,18 @@ export function MobileForm({ operators, source, onDone }: MobileFormProps) {
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
       <div className={styles.mobile}>
-        <SelectField
-          label={t('payments.mobile.operator')}
-          placeholder={t('payments.mobile.chooseOperator')}
-          options={operators.map(({ id, name }) => ({ value: id, label: name }))}
-          error={fieldErrorText(errors.providerId)}
-          {...register('providerId')}
+        <Controller
+          control={control}
+          name="providerId"
+          render={({ field }) => (
+            <SelectField
+              label={t('payments.mobile.operator')}
+              placeholder={t('payments.mobile.chooseOperator')}
+              options={operators.map(({ id, name }) => ({ value: id, label: name }))}
+              error={fieldErrorText(errors.providerId)}
+              {...field}
+            />
+          )}
         />
         <TextField
           label={t('payments.accountNumber.phone')}

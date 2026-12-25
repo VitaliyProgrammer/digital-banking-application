@@ -126,6 +126,22 @@
   margin-top: auto;
 }
 
+/* An account without a card among the cards: a plain tile of the same size. */
+.options:has(.card) .option {
+  min-height: 132px;
+  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+}
+
+.options:has(.card) .option .name {
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.options:has(.card) .option .balance {
+  margin-top: auto;
+}
+
 /* One tile per line on a phone: name and number on the left, the balance on the right, half as tall. */
 @media (max-width: 640px) {
   .option {
@@ -153,16 +169,21 @@
     gap: 14px;
   }
 
-  .card {
+  .options:has(.card) .option {
+    display: flex;
+  }
+
+  .card,
+  .options:has(.card) .option {
     min-height: 116px;
     padding: 12px;
   }
 
-  .card .name {
+  .options:has(.card) .name {
     font-size: 14.5px;
   }
 
-  .card .balance {
+  .options:has(.card) .balance {
     font-size: 16px;
   }
 }

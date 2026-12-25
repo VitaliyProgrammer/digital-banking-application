@@ -48,10 +48,10 @@ export function noteAt(index: number): Place {
 export function coinAt(index: number): Place {
   switch (index % 3) {
     case 0:
-      return { x: 82, y: 196, tilt: -14 };
+      return { x: 71, y: 191, tilt: -14 };
     case 1:
-      return { x: 121, y: 197, tilt: 18 };
+      return { x: 128, y: 191, tilt: 18 };
     default:
-      return { x: 101, y: 198, tilt: 6 };
+      return { x: 100, y: 193, tilt: 6 };
   }
 }

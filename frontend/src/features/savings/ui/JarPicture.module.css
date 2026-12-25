@@ -3,9 +3,10 @@
   --paper-light: #fbe6b8;
   --paper-deep: #dda550;
   --paper-ink: #6f3f0c;
-  --coin-light: #ffffff;
-  --coin-deep: #a9b4bd;
-  --coin-ink: #46525c;
+  /* Coins are bright yellow in every currency, brighter than the sandy notes under them. */
+  --coin-light: #fff59a;
+  --coin-deep: #f7c600;
+  --coin-ink: #6b4a00;
 
   display: block;
   width: 100%;
@@ -13,23 +14,16 @@
   overflow: visible;
 }
 
-/* Hryvnia coins are of silver, so they are seen on the golden notes; the others are golden. */
 .jar[data-currency='USD'] {
   --paper-light: #c9f2d9;
   --paper-deep: #5fc792;
   --paper-ink: #0b5a3c;
-  --coin-light: #fff0b3;
-  --coin-deep: #e0a92e;
-  --coin-ink: #6b4708;
 }
 
 .jar[data-currency='EUR'] {
   --paper-light: #e6dcff;
   --paper-deep: #aa8cf0;
   --paper-ink: #4f2a9e;
-  --coin-light: #fff0b3;
-  --coin-deep: #e0a92e;
-  --coin-ink: #6b4708;
 }
 
 .jar[data-opened='false'] {
@@ -84,8 +78,8 @@
 .coin,
 .coinEdge {
   stroke: var(--coin-ink);
-  stroke-width: 0.9;
-  stroke-opacity: 0.7;
+  stroke-width: 1.2;
+  stroke-opacity: 0.85;
 }
 
 .coinEdge {
@@ -94,7 +88,7 @@
 }
 
 .coinSign {
-  font-size: 10.5px;
+  font-size: 15px;
   font-weight: 800;
   fill: var(--coin-ink);
 }

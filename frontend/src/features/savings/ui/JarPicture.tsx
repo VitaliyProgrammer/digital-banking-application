@@ -229,10 +229,10 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
         pace={pace}
         placeAt={coinAt}
       >
-        <circle r="9" className={styles.shadow} cx="0.6" cy="1.8" />
-        <circle r="9" fill={`url(#${id}-coin)`} className={styles.coin} />
-        <circle r="6.9" className={styles.coinEdge} />
-        <text className={styles.coinSign} y="3.7" textAnchor="middle">
+        <circle r="13" className={styles.shadow} cx="0.8" cy="2" />
+        <circle r="13" fill={`url(#${id}-coin)`} className={styles.coin} />
+        <circle r="10.4" className={styles.coinEdge} />
+        <text className={styles.coinSign} y="5.3" textAnchor="middle">
           {SIGNS[currency]}
         </text>
       </Pile>

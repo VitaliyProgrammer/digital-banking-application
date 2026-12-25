@@ -1,7 +1,15 @@
 /// <reference types="vitest/config" />
-import { fileURLToPath, URL } from 'node:url';
+import { realpathSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+
+/**
+ * The folder as it is really spelled on the disk. Windows opens d:\projects and D:\Projects alike, but for Vite they are
+ * two folders: React would be loaded twice, and the page would stay blank.
+ */
+const ROOT = realpathSync.native(fileURLToPath(new URL('.', import.meta.url)));
 
 const BACKEND_URL = 'http://localhost:8080';
 
@@ -27,11 +35,12 @@ const API_PREFIXES = [
 ];
 
 export default defineConfig({
+  root: ROOT,
   base: '/app/',
   plugins: [react()],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@': join(ROOT, 'src'),
     },
   },
   server: {

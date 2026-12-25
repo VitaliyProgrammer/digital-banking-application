@@ -15,10 +15,19 @@ describe('flyingCash', () => {
     expect(flyingCash(amount).notes).toBe(notes);
   });
 
-  it('shows the cents as coins, and less than one as coins only', () => {
-    expect(flyingCash(1.5)).toEqual({ notes: 2, coins: 1 });
-    expect(flyingCash(0.5)).toEqual({ notes: 0, coins: 1 });
-    expect(flyingCash(0.99)).toEqual({ notes: 0, coins: 2 });
+  it.each([
+    [0.1, 1],
+    [0.25, 1],
+    [0.3, 2],
+    [0.5, 2],
+    [0.8, 3],
+    [0.99, 3],
+  ])('throws in for %d only coins: %d', (amount, coins) => {
+    expect(flyingCash(amount)).toEqual({ notes: 0, coins });
+  });
+
+  it('adds coins to the notes for the cents of a bigger sum', () => {
+    expect(flyingCash(1.5)).toEqual({ notes: 2, coins: 2 });
   });
 
   it('is not misled by the difference of two balances', () => {

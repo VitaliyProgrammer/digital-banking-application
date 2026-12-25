@@ -7,7 +7,7 @@ import type { TransferSource } from '../ui/SourcePicker';
 
 /** The working everyday accounts. By IBAN only the client's own money leaves, so a credit limit is not counted. */
 export function accountSources(accounts: Account[], cards: Card[], t: TFunction): TransferSource[] {
-  return everydayAccounts(accounts)
+  return everydayAccounts(accounts, cards)
     .filter((account) => account.status === 'ACTIVE')
     .map((account) => {
       const card = cardOfAccount(cards, account.id);

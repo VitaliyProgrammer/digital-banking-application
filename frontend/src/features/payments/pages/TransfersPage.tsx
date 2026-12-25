@@ -83,7 +83,7 @@ export function TransfersPage() {
       </Panel>
 
       <div className={styles.column}>
-        <OwnRequisites accounts={everydayAccounts(accounts.data)} cards={cards.data} />
+        <OwnRequisites accounts={everydayAccounts(accounts.data, cards.data)} cards={cards.data} />
       </div>
     </div>
   );

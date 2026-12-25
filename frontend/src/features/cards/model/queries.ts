@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountKeys } from '@/features/accounts/model/queries';
 import { cardsApi, type Card, type CardAction, type ChangePinRequest } from '../api/cardsApi';
+import { universalFirst } from './cardOrder';
 
 export const cardKeys = {
   all: ['cards'] as const,
@@ -10,8 +11,9 @@ export const cardKeys = {
 /** How long the full card number and CVV stay on the screen. */
 export const CARD_DETAILS_VISIBLE_MS = 60_000;
 
+/** Ordered here, so every list of the application has the main card first. */
 export function useCards() {
-  return useQuery({ queryKey: cardKeys.all, queryFn: cardsApi.list });
+  return useQuery({ queryKey: cardKeys.all, queryFn: cardsApi.list, select: universalFirst });
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Card } from '@/features/cards/api/cardsApi';
 import { printedNumber } from '@/features/cards/model/cardNumber';
@@ -33,10 +34,19 @@ interface SourcePickerProps {
   legend?: string;
   sources: TransferSource[];
   value: string;
+  /** The cards are as wide as in a row of so many: for a second picker of a form, the number in the first one. */
+  sizedFor?: number;
   onChange: (sourceId: string) => void;
 }
 
-export function SourcePicker({ name = 'source', legend, sources, value, onChange }: SourcePickerProps) {
+export function SourcePicker({
+  name = 'source',
+  legend,
+  sources,
+  value,
+  sizedFor = 1,
+  onChange,
+}: SourcePickerProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
 
@@ -45,7 +55,7 @@ export function SourcePicker({ name = 'source', legend, sources, value, onChange
   return (
     <fieldset className={styles.group}>
       <legend className={styles.legend}>{title}</legend>
-      <div className={styles.row}>
+      <div className={styles.row} style={{ '--carousel-fill': sizedFor } as CSSProperties}>
         <Carousel aria-label={title} current={sources.findIndex(({ id }) => id === value)}>
           {sources.map((source) => (
             <li key={source.id}>

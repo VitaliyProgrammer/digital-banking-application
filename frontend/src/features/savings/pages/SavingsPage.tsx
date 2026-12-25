@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ACCOUNT_CURRENCIES, isCurrency } from '@/features/accounts/model/clientAccounts';
@@ -8,7 +9,6 @@ import { accountSources } from '@/features/payments/model/accountSources';
 import type { Currency } from '@/shared/lib/money';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
-import { StatementLayout } from '@/shared/ui/StatementLayout/StatementLayout';
 import { useSavingsJars } from '../model/queries';
 import { JarInterest } from '../ui/JarInterest';
 import { JarTiles } from '../ui/JarTiles';
@@ -24,6 +24,7 @@ export function SavingsPage() {
   const accounts = useAccounts();
   const cards = useCards();
   const [searchParams, setSearchParams] = useSearchParams();
+  const chosenTile = useRef<HTMLLIElement>(null);
 
   if (jars.isError || accounts.isError) {
     return (
@@ -50,13 +51,14 @@ export function SavingsPage() {
     <JarTiles
       jars={byCurrency}
       selected={selected}
+      chosenRef={chosenTile}
       onSelect={(currency) => setSearchParams({ [CURRENCY_PARAM]: currency }, { replace: true })}
     />
   );
 
   if (!jar) {
     return (
-      <div className={styles.page}>
+      <div className={styles.empty}>
         {tiles}
         <Panel className={styles.message}>
           <PanelMessage>{t('savings.empty')}</PanelMessage>
@@ -66,18 +68,21 @@ export function SavingsPage() {
   }
 
   return (
-    <StatementLayout
-      tiles={tiles}
-      statement={<Statement key={jar.id} account={jar} emptyText={t('savings.statementEmpty')} />}
-    >
-      <JarTransferForm
-        key={jar.id}
-        jar={jar}
-        accounts={accountSources(accounts.data, cards.data ?? [], t).filter(
-          ({ currency }) => currency === selected,
-        )}
-      />
-      <JarInterest jar={jar} />
-    </StatementLayout>
+    <div className={styles.page}>
+      {tiles}
+      <div className={styles.actions}>
+        <JarTransferForm
+          key={jar.id}
+          jar={jar}
+          accounts={accountSources(accounts.data, cards.data ?? [], t).filter(
+            ({ currency }) => currency === selected,
+          )}
+          // On a phone the jar is above the screen by now, and the client would miss the money flying into it.
+          onDone={() => chosenTile.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })}
+        />
+        <JarInterest jar={jar} />
+      </div>
+      <Statement key={jar.id} account={jar} emptyText={t('savings.statementEmpty')} />
+    </div>
   );
 }

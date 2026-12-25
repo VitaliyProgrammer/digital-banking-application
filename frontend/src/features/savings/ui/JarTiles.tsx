@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ACCOUNT_CURRENCIES } from '@/features/accounts/model/clientAccounts';
 import { currentLanguage } from '@/shared/i18n/i18n';
@@ -15,11 +16,13 @@ import styles from './JarTiles.module.css';
 interface JarTilesProps {
   jars: Record<Currency, SavingsJar | undefined>;
   selected: Currency;
+  /** The tile of the chosen jar, to bring it into view. */
+  chosenRef: Ref<HTMLLIElement>;
   onSelect: (currency: Currency) => void;
 }
 
 /** One jar per currency: a filled one to choose, with its rate and this month's interest, or an empty one to open. */
-export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
+export function JarTiles({ jars, selected, chosenRef, onSelect }: JarTilesProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const requestErrorText = useRequestErrorText();
@@ -72,7 +75,7 @@ export function JarTiles({ jars, selected, onSelect }: JarTilesProps) {
 
           const chosen = currency === selected;
           return (
-            <li key={currency} className={styles.item}>
+            <li key={currency} ref={chosen ? chosenRef : undefined} className={styles.item}>
               <button
                 type="button"
                 className={cn(styles.tile, styles.choice, chosen && styles.chosen)}

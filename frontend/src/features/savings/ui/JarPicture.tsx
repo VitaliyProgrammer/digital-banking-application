@@ -262,7 +262,6 @@ export function JarPicture({ jarId, currency, balance }: JarPictureProps) {
         fill={`url(#${id}-shine)`}
       />
       <path d="M163 96 V172" className={styles.answer} />
-      <path d="M62 38 V47" className={styles.answer} />
       <JarLid
         key={move.id}
         opensIn={LID_OPENS}

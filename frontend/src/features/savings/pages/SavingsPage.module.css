@@ -1,4 +1,21 @@
+/* The jars and the form are side by side: the money is seen flying into the jar right after the button is pressed. */
 .page {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+.actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.empty {
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -6,4 +23,23 @@
 
 .message {
   padding: 24px;
+}
+
+@media (max-width: 1200px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  }
+}
+
+/* A phone: one under another, the statement, which can be long, at the end. */
+@media (max-width: 760px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .actions {
+    grid-column: auto;
+    grid-row: auto;
+  }
 }

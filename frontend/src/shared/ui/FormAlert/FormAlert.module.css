@@ -1,7 +1,7 @@
 .alert {
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: var(--form-message-size);
   font-weight: 600;
   line-height: 1.45;
 }

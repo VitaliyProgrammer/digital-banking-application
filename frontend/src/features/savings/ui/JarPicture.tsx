@@ -8,7 +8,7 @@ import styles from './JarPicture.module.css';
 const SIGNS: Record<Currency, string> = { UAH: '₴', USD: '$', EUR: '€' };
 
 const GLASS =
-  'M54 34 V48 C54 58 26 62 26 92 V184 C26 199 40 207 60 209 Q100 213 140 209 C160 207 174 199 174 184 V92 C174 62 146 58 146 48 V34';
+  'M54 34 V46 C54 62 26 64 26 94 V182 C26 200 40 208 62 208.5 C86 210 114 210 138 208.5 C160 208 174 200 174 182 V94 C174 64 146 62 146 46 V34';
 /** A note a little bent, as real ones are; its centre is at 0, 0. */
 const PAPER = 'M-23 -11 Q-11 -15 0 -12 T23 -12 L23 11 Q11 15 0 12 T-23 12 Z';
 
@@ -240,7 +240,7 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       <path d={GLASS} fill={`url(#${id}-glass)`} />
       {/* The thick bottom of the jar. */}
       <path
-        d="M36 197 Q100 209 164 197 Q160 206 140 208 Q100 212 60 208 Q40 206 36 197 Z"
+        d="M33 196 C58 204 142 204 167 196 C162 204 152 207 138 207.5 C114 209 86 209 62 207.5 C48 207 38 204 33 196 Z"
         className={styles.base}
       />
       <path d={GLASS} className={styles.outline} />
@@ -249,7 +249,7 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       <path d="M54 32 A46 8 0 0 0 146 32" className={styles.rim} />
       {/* Light from a window on the left, and its weaker answer on the right. */}
       <path
-        d="M37 98 C37 82 45 74 56 69 C50 78 47 86 47 98 V168 C47 176 37 174 37 166 Z"
+        d="M36 100 C36 84 44 76 55 71 C49 80 46 88 46 100 V168 C46 176 36 174 36 166 Z"
         fill={`url(#${id}-shine)`}
       />
       <path d="M163 96 V172" className={styles.answer} />

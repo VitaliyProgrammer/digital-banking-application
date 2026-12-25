@@ -1,0 +1,64 @@
+import { flyingCash, FULL_JAR, lyingCash, turnsOf } from './jarMoney';
+
+describe('flyingCash', () => {
+  it.each([
+    [1, 2],
+    [100, 2],
+    [100.01, 3],
+    [500, 3],
+    [1_000, 5],
+    [5_000, 10],
+    [7_000, 11],
+    [7_001, 12],
+    [1_000_000, 12],
+  ])('throws in for %d as many notes as %d', (amount, notes) => {
+    expect(flyingCash(amount).notes).toBe(notes);
+  });
+
+  it('shows the cents as coins, and less than one as coins only', () => {
+    expect(flyingCash(1.5)).toEqual({ notes: 2, coins: 1 });
+    expect(flyingCash(0.5)).toEqual({ notes: 0, coins: 1 });
+    expect(flyingCash(0.99)).toEqual({ notes: 0, coins: 2 });
+  });
+
+  it('is not misled by the difference of two balances', () => {
+    expect(flyingCash(1_100.1 - 600.1)).toEqual({ notes: 3, coins: 0 });
+  });
+});
+
+describe('lyingCash', () => {
+  it('draws an empty jar only when there is no money', () => {
+    expect(lyingCash(0)).toEqual({ notes: 0, coins: 0 });
+    expect(lyingCash(0.01)).toEqual({ notes: 0, coins: 1 });
+  });
+
+  it('adds notes with the balance until the jar is full', () => {
+    const notes = [1, 100, 500, 1_000, 5_000, 7_000, 15_000, 20_000_000].map(
+      (balance) => lyingCash(balance).notes,
+    );
+    expect(notes).toEqual([2, 2, 3, 5, 10, 12, FULL_JAR, FULL_JAR]);
+  });
+});
+
+describe('turnsOf', () => {
+  it('lets every note fly when there are enough turns', () => {
+    expect(turnsOf(2, 5)).toEqual([
+      { order: 0, flies: true },
+      { order: 1, flies: true },
+    ]);
+  });
+
+  it('lets one note of every turn fly when the jar grows by more notes than are thrown in', () => {
+    const turns = turnsOf(FULL_JAR, 12);
+    expect(turns.filter((turn) => turn.flies).map((turn) => turn.order)).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    ]);
+  });
+
+  it('lets nothing fly when only coins are thrown in', () => {
+    expect(turnsOf(2, 0)).toEqual([
+      { order: 0, flies: false },
+      { order: 0, flies: false },
+    ]);
+  });
+});

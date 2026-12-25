@@ -1,8 +1,8 @@
-/* The paper of every currency has a colour of its own. */
+/* The paper of every currency has a colour of its own: the hryvnia is the sandy gold of a real 500 note. */
 .jar {
-  --paper-light: #c9f2d9;
-  --paper-deep: #5fc792;
-  --paper-ink: #0b5a3c;
+  --paper-light: #fbe6b8;
+  --paper-deep: #dda550;
+  --paper-ink: #6f3f0c;
 
   display: block;
   width: 100%;
@@ -11,9 +11,9 @@
 }
 
 .jar[data-currency='USD'] {
-  --paper-light: #cfe6ff;
-  --paper-deep: #6fb0f2;
-  --paper-ink: #174a94;
+  --paper-light: #c9f2d9;
+  --paper-deep: #5fc792;
+  --paper-ink: #0b5a3c;
 }
 
 .jar[data-currency='EUR'] {

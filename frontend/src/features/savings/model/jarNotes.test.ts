@@ -7,7 +7,7 @@ describe('jarNotes', () => {
   });
 
   it('adds notes with the balance until the jar is full', () => {
-    const counts = [100, 1_000, 18_400, 10_000_000].map((balance) => jarNotes(balance, 'UAH'));
+    const counts = [100, 1_000, 5_000, 15_000].map((balance) => jarNotes(balance, 'UAH'));
     expect(counts).toEqual([...counts].sort((one, other) => one - other));
     expect(new Set(counts).size).toBe(counts.length);
     expect(counts.at(-1)).toBe(FULL_JAR);

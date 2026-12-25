@@ -23,10 +23,11 @@ const SHOULDERS_AND_NECK = [
   { x: 67, y: 71, tilt: -24 },
   { x: 133, y: 71, tilt: 22 },
   { x: 98, y: 67, tilt: 12 },
-  { x: 81, y: 58, tilt: -12 },
-  { x: 120, y: 57, tilt: 9 },
-  { x: 84, y: 47, tilt: 7 },
-  { x: 116, y: 46, tilt: -11 },
+  { x: 81, y: 61, tilt: -10 },
+  { x: 120, y: 60, tilt: 8 },
+  // The last two reach the thread and stop right under the rim.
+  { x: 79, y: 53, tilt: 4 },
+  { x: 121, y: 53, tilt: -5 },
 ];
 /** A note whose centre is between these does not touch the glass. */
 const LEFTMOST = 55;
@@ -34,8 +35,6 @@ const RIGHTMOST = 145;
 /** Milliseconds between two falling notes. */
 const OPENING_PACE = 60;
 const DEPOSIT_PACE = 100;
-/** The upper notes of the pile, on which the notes land that the drawn jar has no more room for. */
-const TOP_NOTES = 6;
 
 interface Place {
   x: number;
@@ -94,8 +93,8 @@ interface JarPictureProps {
 
 /**
  * A glass jar with notes of the currency. The notes fall in one after another when the page opens, and with every
- * deposit: the bigger it is, the more of them. Some stay and raise the pile, the others only land on it, so a jar that is
- * drawn full still takes money. Only a picture: the balance is written next to it.
+ * deposit: the bigger it is, the more of them. Some stay and raise the pile, the others fall past its top and melt into it,
+ * so a jar that is drawn full still takes money and nothing sticks out of it. Only a picture: the balance is written next to it.
  */
 export function JarPicture({ currency, balance, opened }: JarPictureProps) {
   const id = useId();
@@ -166,6 +165,7 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       <ellipse cx="100" cy="211" rx="88" ry="9" fill={`url(#${id}-ground)`} />
       <path d={GLASS} className={styles.inside} />
       <ellipse cx="100" cy="32" rx="46" ry="8" className={styles.mouth} />
+      <path d="M54 32 A46 8 0 0 1 146 32" className={styles.rimBack} />
 
       {Array.from({ length: count }, (_, index) => (
         <FallingNote
@@ -182,7 +182,7 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
           {Array.from({ length: seen.landing }, (_, index) => (
             <FallingNote
               key={index}
-              place={placeOf(Math.max(count - 1 - (index % TOP_NOTES), 0))}
+              place={placeOf((index * 11 + 4) % Math.min(count, WIDE_PART))}
               delay={(added + index) * pace}
               className={styles.landing}
             >
@@ -202,7 +202,6 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       {/* The rim with the thread of the lid. */}
       <path d="M54.9 42 Q100 53 145.1 42 M54.9 47.5 Q100 58.5 145.1 47.5" className={styles.thread} />
       <path d="M54 32 A46 8 0 0 0 146 32" className={styles.rim} />
-      <path d="M54 32 A46 8 0 0 1 146 32" className={styles.rimBack} />
       {/* Light from a window on the left, and its weaker answer on the right. */}
       <path
         d="M37 98 C37 82 45 74 56 69 C50 78 47 86 47 98 V168 C47 176 37 174 37 166 Z"

@@ -120,24 +120,25 @@
   stroke-opacity: 0.5;
 }
 
-/* Lands exactly on a note of the pile and melts into it. */
+/* Comes down on a note somewhere in the pile and melts into it, so the top of a full jar is not in its way. */
 .landing {
   opacity: 0;
 }
 
-/* Through the mouth straight down, and only then to its place in the pile. */
+/* Straight down through the mouth and the neck, and only then to its place. An even speed: slow at the start, the notes
+   would crowd over the mouth as if they did not fit. */
 @keyframes fall {
   0% {
     opacity: 0;
     transform: translate(var(--from-x), calc(var(--from-y) - 24px)) rotate(-50deg);
   }
 
-  12% {
+  10% {
     opacity: 1;
   }
 
-  45% {
-    transform: translate(calc(var(--from-x) * 0.75), calc(var(--from-y) * 0.6)) rotate(28deg);
+  40% {
+    transform: translate(var(--from-x), calc(var(--from-y) + 50px)) rotate(24deg);
   }
 
   100% {
@@ -159,12 +160,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .falling {
-    animation: fall 0.75s cubic-bezier(0.4, 0.1, 0.5, 1) backwards;
+    animation: fall 0.75s linear backwards;
   }
 
   .landing {
     animation:
-      fall 0.9s cubic-bezier(0.4, 0.1, 0.5, 1) backwards,
+      fall 0.9s linear backwards,
       sink 1.3s backwards;
   }
 }

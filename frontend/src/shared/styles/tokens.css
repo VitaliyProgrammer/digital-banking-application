@@ -70,6 +70,8 @@
   /* Form fields */
   --field-height: 48px;
   --field-label-size: 16px;
+  /* What a form answers, and the offer to generate a password. */
+  --form-message-size: 16.5px;
   --field-ring: 0 0 0 1px var(--color-border-control);
   --field-ring-hover: 0 0 0 1px var(--color-border-accent);
   --field-ring-focus: 0 0 0 1px #22c55e, 0 0 0 4px rgba(34, 197, 94, 0.16);

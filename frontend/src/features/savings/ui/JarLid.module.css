@@ -1,15 +1,14 @@
-.edge {
+/* The ribs are drawn with the same line as the outline. */
+.edge,
+.ribs {
   stroke: #85592f;
   stroke-width: 1.3;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .ribs {
   fill: none;
-  stroke: #85592f;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-opacity: 0.6;
 }
 
 .shine {

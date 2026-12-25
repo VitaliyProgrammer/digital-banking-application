@@ -118,8 +118,8 @@ public final class NotificationComposer {
             case CARD_TRANSFER -> "Переказ з картки";
             case BILL_PAYMENT -> "Оплата послуг";
             case EXCHANGE -> "Обмін валют";
-            case SAVINGS_DEPOSIT -> "Поповнення скарбнички";
-            case SAVINGS_WITHDRAWAL -> "Зняття зі скарбнички";
+            case SAVINGS_DEPOSIT -> "Поповнення банки накопичення";
+            case SAVINGS_WITHDRAWAL -> "Зняття з банки накопичення";
             case TAX_PAYMENT -> "Сплата єдиного податку";
         };
     }

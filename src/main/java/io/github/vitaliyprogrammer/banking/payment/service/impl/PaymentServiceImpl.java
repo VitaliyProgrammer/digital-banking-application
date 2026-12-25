@@ -239,7 +239,7 @@ public class PaymentServiceImpl implements PaymentService {
                 userId, idempotencyKey, requestHash, PaymentType.SAVINGS_DEPOSIT,
                 accountService.getOwnedAccountReference(userId, request.accountId()),
                 accountService.getOwnedSavingsReference(userId, savingsId),
-                request.amount(), "Поповнення скарбнички"));
+                request.amount(), "Поповнення банки накопичення"));
     }
 
     @Override
@@ -252,7 +252,7 @@ public class PaymentServiceImpl implements PaymentService {
                 userId, idempotencyKey, requestHash, PaymentType.SAVINGS_WITHDRAWAL,
                 accountService.getOwnedSavingsReference(userId, savingsId),
                 accountService.getOwnedAccountReference(userId, request.accountId()),
-                request.amount(), "Зняття зі скарбнички"));
+                request.amount(), "Зняття з банки накопичення"));
     }
 
     @Override

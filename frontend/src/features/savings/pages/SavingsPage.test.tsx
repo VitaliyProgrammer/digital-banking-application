@@ -35,7 +35,7 @@ describe('SavingsPage', () => {
     );
     renderApp('/savings', { loggedIn: true });
 
-    const jar = await screen.findByRole('button', { name: /Скарбничка у гривні/, pressed: true });
+    const jar = await screen.findByRole('button', { name: /Банка у гривні/, pressed: true });
     expect(jar).toHaveTextContent(/18\s400,00\s₴/);
     expect(jar).toHaveTextContent('12% річних');
     expect(jar).toHaveTextContent(/\+96,79\s₴ нараховано/);
@@ -67,12 +67,12 @@ describe('SavingsPage', () => {
     renderApp('/savings', { loggedIn: true });
 
     await userEvent.type(await screen.findByLabelText('Сума'), '1000');
-    await userEvent.click(screen.getByRole('button', { name: 'Покласти у скарбничку' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Покласти у банку' }));
     expect(await screen.findByText(/Немає зв'язку з банком/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Покласти у скарбничку' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Покласти у банку' }));
 
-    expect(await screen.findByText(/^1\s000,00\s₴ уже у скарбничці$/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Скарбничка у гривні/ })).toHaveTextContent(/19\s400,00\s₴/);
+    expect(await screen.findByText(/^1\s000,00\s₴ уже у банці$/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Банка у гривні/ })).toHaveTextContent(/19\s400,00\s₴/);
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBeTruthy();
     expect(keys[1]).toBe(keys[0]);
@@ -121,9 +121,9 @@ describe('SavingsPage', () => {
     await userEvent.click(screen.getByRole('option', { name: /Зарплатна картка/ }));
     expect(screen.getByText(/^9\s100,00\s₴$/)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Сума'), '500');
-    await userEvent.click(screen.getByRole('button', { name: 'Покласти у скарбничку' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Покласти у банку' }));
 
-    expect(await screen.findByText(/уже у скарбничці/)).toBeInTheDocument();
+    expect(await screen.findByText(/уже у банці/)).toBeInTheDocument();
     expect(sent).toEqual({ accountId: 'acc-payroll', amount: 500 });
   });
 
@@ -140,7 +140,7 @@ describe('SavingsPage', () => {
 
     const amount = await screen.findByLabelText('Сума');
     await userEvent.type(amount, '900000');
-    await userEvent.click(screen.getByRole('button', { name: 'Покласти у скарбничку' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Покласти у банку' }));
 
     expect(await screen.findByText('Недостатньо коштів на рахунку')).toBeInTheDocument();
     expect(amount).toBeInvalid();
@@ -162,12 +162,12 @@ describe('SavingsPage', () => {
     );
     renderApp('/savings', { loggedIn: true });
 
-    expect(await screen.findByText(/Відкрийте першу скарбничку/)).toBeInTheDocument();
-    const tile = within(screen.getByRole('list', { name: 'Ваші скарбнички' })).getAllByRole('listitem')[1];
+    expect(await screen.findByText(/Відкрийте першу банку/)).toBeInTheDocument();
+    const tile = within(screen.getByRole('list', { name: 'Ваші банки накопичення' })).getAllByRole(
+      'listitem',
+    )[1];
     await userEvent.click(within(tile as HTMLElement).getByRole('button', { name: 'Відкрити' }));
 
-    expect(
-      await screen.findByRole('button', { name: /Скарбничка у доларах/, pressed: true }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Банка у доларах/, pressed: true })).toBeInTheDocument();
   });
 });

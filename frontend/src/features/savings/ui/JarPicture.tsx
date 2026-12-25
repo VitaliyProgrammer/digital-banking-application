@@ -1,6 +1,8 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Currency } from '@/shared/lib/money';
-import { depositNotes, jarNotes } from '../model/jarNotes';
+import { flyingCash, lyingCash, turnsOf, type Cash } from '../model/jarMoney';
+import { coinAt, MOUTH_X, noteAt, WIDE_PART, type Place } from '../model/jarPlaces';
+import { JarLid } from './JarLid';
 import styles from './JarPicture.module.css';
 
 const SIGNS: Record<Currency, string> = { UAH: '₴', USD: '$', EUR: '€' };
@@ -10,77 +12,117 @@ const GLASS =
 /** A note a little bent, as real ones are; its centre is at 0, 0. */
 const PAPER = 'M-23 -11 Q-11 -15 0 -12 T23 -12 L23 11 Q11 15 0 12 T-23 12 Z';
 
-/** The middle of the jar's mouth: every note comes through it. */
-const MOUTH_X = 100;
-const NOTES_IN_LAYER = 3;
-const LAYER_HEIGHT = 12.6;
-/** So many notes lie in the wide part of the jar; above it the glass narrows, so every note has a place of its own. */
-const WIDE_PART = 24;
-const SHOULDERS_AND_NECK = [
-  { x: 60, y: 85, tilt: -16 },
-  { x: 139, y: 84, tilt: 14 },
-  { x: 101, y: 81, tilt: -9 },
-  { x: 67, y: 71, tilt: -24 },
-  { x: 133, y: 71, tilt: 22 },
-  { x: 98, y: 67, tilt: 12 },
-  { x: 81, y: 61, tilt: -10 },
-  { x: 120, y: 60, tilt: 8 },
-  // The last two reach the thread and stop right under the rim.
-  { x: 79, y: 53, tilt: 4 },
-  { x: 121, y: 53, tilt: -5 },
-];
-/** A note whose centre is between these does not touch the glass. */
-const LEFTMOST = 55;
-const RIGHTMOST = 145;
-/** Milliseconds between two falling notes. */
+/** Milliseconds: the lid opens, the money flies one after another, the lid closes. */
+const LID_OPENS = 380;
+const FLIGHT = 900;
+const DEPOSIT_PACE = 110;
+/** All the money of the jar falls in when the page opens, so it is quicker. */
 const OPENING_PACE = 60;
-const DEPOSIT_PACE = 100;
 
-interface Place {
-  x: number;
-  y: number;
-  tilt: number;
-}
+type Motion = 'falling' | 'appearing' | 'melting' | 'rising' | 'vanishing';
 
-/** Where a note of the pile lies: from the bottom up, scattered, but every time the same. */
-function placeOf(index: number): Place {
-  const scatter = (step: number, spread: number) => (((index * step + 5) % 19) / 18 - 0.5) * spread;
-  const above = SHOULDERS_AND_NECK[index - WIDE_PART];
-  if (above) {
-    return above;
-  }
-  const layer = Math.floor(index / NOTES_IN_LAYER);
-  // Every other layer is shifted by a part of a note, otherwise the pile would be three neat stacks.
-  const x = (layer % 2 === 0 ? 58 : 66) + 38 * (index % NOTES_IN_LAYER) + scatter(3, 14);
-  return {
-    x: Math.min(Math.max(x, LEFTMOST), RIGHTMOST),
-    y: 185 - LAYER_HEIGHT * layer + scatter(16, 9),
-    tilt: scatter(10, layer === 0 ? 30 : 84),
-  };
-}
-
-interface FallingNoteProps {
+interface MovingProps {
   place: Place;
+  motion: Motion;
   delay: number;
-  className: string | undefined;
   children: ReactNode;
 }
 
-/** Keeps the delay it appeared with: a new one would start its animation again with the next deposit. */
-function FallingNote({ place: { x, y, tilt }, delay, className, children }: FallingNoteProps) {
-  const [ownDelay] = useState(delay);
+/** Keeps the motion it appeared with: a new one would start its animation again with the next deposit. */
+function Moving({ place: { x, y, tilt }, motion, delay, children }: MovingProps) {
+  const [own] = useState({ motion, delay });
   const flight = {
-    '--from-x': `${MOUTH_X - x}px`,
-    '--from-y': `${-y}px`,
-    animationDelay: `${ownDelay}ms`,
+    '--mouth-x': `${MOUTH_X - x}px`,
+    '--mouth-y': `${-y}px`,
+    animationDelay: `${own.delay}ms`,
   } as CSSProperties;
 
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g className={className} style={flight}>
+      <g className={styles[own.motion]} style={flight}>
         <g transform={`rotate(${tilt})`}>{children}</g>
       </g>
     </g>
+  );
+}
+
+/** The last change of the balance: what was in the jar before it, and what flies because of it. */
+interface Move {
+  id: number;
+  into: boolean;
+  before: Cash;
+  flying: Cash;
+}
+
+interface PileProps {
+  move: Move;
+  before: number;
+  now: number;
+  flying: number;
+  /** Things of the same move that fly before these. */
+  queued: number;
+  pace: number;
+  placeAt: (index: number) => Place;
+  children: ReactNode;
+}
+
+/** The notes or the coins of the jar: those that lie in it, and those that only fly through its mouth. */
+function Pile({ move, before, now, flying, queued, pace, placeAt, children }: PileProps) {
+  const turnAt = (order: number) => LID_OPENS + (queued + order) * pace;
+  const changed = turnsOf(Math.abs(now - before), flying);
+  const grows = now > before;
+  /** Notes that fly although the pile has not changed so much: from or to somewhere inside it. */
+  const others = Array.from(
+    { length: Math.max(flying - (grows === move.into ? changed.length : 0), 0) },
+    (_, index) => {
+      const lying = Math.max(Math.min(move.into ? now : before, WIDE_PART), 1);
+      return { place: placeAt((index * 11 + 4) % lying), order: flying - 1 - index };
+    },
+  );
+
+  return (
+    <>
+      {Array.from({ length: now }, (_, index) => {
+        const turn = grows ? changed[index - before] : undefined;
+        const falls = move.into && turn?.flies;
+        return (
+          <Moving
+            key={index}
+            place={placeAt(index)}
+            motion={falls ? 'falling' : 'appearing'}
+            delay={turn ? turnAt(turn.order) + (falls ? 0 : FLIGHT / 2) : 0}
+          >
+            {children}
+          </Moving>
+        );
+      })}
+      <g key={`move-${move.id}`}>
+        {others.map(({ place, order }) => (
+          <Moving
+            key={`other-${order}`}
+            place={place}
+            motion={move.into ? 'melting' : 'rising'}
+            delay={turnAt(order)}
+          >
+            {children}
+          </Moving>
+        ))}
+        {/* From the top of the pile down; the top one is drawn last, over the others. */}
+        {!grows &&
+          changed
+            .map((turn, index) => (
+              <Moving
+                key={`gone-${index}`}
+                place={placeAt(before - 1 - index)}
+                motion={!move.into && turn.flies ? 'rising' : 'vanishing'}
+                delay={turnAt(turn.order)}
+              >
+                {children}
+              </Moving>
+            ))
+            .reverse()}
+      </g>
+    </>
   );
 }
 
@@ -92,43 +134,33 @@ interface JarPictureProps {
 }
 
 /**
- * A glass jar with notes of the currency. The notes fall in one after another when the page opens, and with every
- * deposit: the bigger it is, the more of them. Some stay and raise the pile, the others fall past its top and melt into it,
- * so a jar that is drawn full still takes money and nothing sticks out of it. Only a picture: the balance is written next to it.
+ * A glass jar with notes and coins of the currency. The lid opens, the money falls in one after another, and the lid
+ * closes; with a withdrawal it flies out the same way. The more money moves, the more notes fly, and a jar that is drawn
+ * full still takes them: they fall past the top of the pile and melt into it. Only a picture: the balance is written
+ * next to it.
  */
 export function JarPicture({ currency, balance, opened }: JarPictureProps) {
   const id = useId();
-  const count = jarNotes(balance, currency);
-  const [seen, setSeen] = useState({ balance, count, deposits: 0, pileBefore: 0, landing: 0 });
+  const now = lyingCash(balance);
+  const [seen, setSeen] = useState<{ balance: number; move: Move }>({
+    balance,
+    move: { id: 0, into: true, before: { notes: 0, coins: 0 }, flying: now },
+  });
   if (seen.balance !== balance) {
-    const deposited = balance - seen.balance;
-    setSeen(
-      deposited > 0
-        ? {
-            balance,
-            count,
-            deposits: seen.deposits + 1,
-            pileBefore: seen.count,
-            landing: Math.max(depositNotes(deposited, currency) - (count - seen.count), 0),
-          }
-        : { ...seen, balance, count },
-    );
+    setSeen({
+      balance,
+      move: {
+        id: seen.move.id + 1,
+        into: balance > seen.balance,
+        before: lyingCash(seen.balance),
+        flying: flyingCash(Math.abs(balance - seen.balance)),
+      },
+    });
   }
 
-  const pace = seen.deposits === 0 ? OPENING_PACE : DEPOSIT_PACE;
-  const added = count - seen.pileBefore;
-
-  const paper = (
-    <>
-      <path d={PAPER} className={styles.shadow} transform="translate(0.8 2.2)" />
-      <path d={PAPER} fill={`url(#${id}-paper)`} className={styles.paper} />
-      <path d={PAPER} className={styles.frame} transform="scale(0.86 0.74)" />
-      <circle r="7.6" className={styles.medal} />
-      <text className={styles.sign} y="4.4" textAnchor="middle">
-        {SIGNS[currency]}
-      </text>
-    </>
-  );
+  const { move } = seen;
+  const pace = move.id === 0 ? OPENING_PACE : DEPOSIT_PACE;
+  const flyingThings = move.flying.notes + move.flying.coins;
 
   return (
     <svg
@@ -160,6 +192,10 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
           <stop offset="0" className={styles.edge} stopOpacity="0.4" />
           <stop offset="1" className={styles.edge} stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`${id}-coin`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" className={styles.coinLight} />
+          <stop offset="1" className={styles.coinDeep} />
+        </linearGradient>
       </defs>
 
       <ellipse cx="100" cy="211" rx="88" ry="9" fill={`url(#${id}-ground)`} />
@@ -167,30 +203,39 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       <ellipse cx="100" cy="32" rx="46" ry="8" className={styles.mouth} />
       <path d="M54 32 A46 8 0 0 1 146 32" className={styles.rimBack} />
 
-      {Array.from({ length: count }, (_, index) => (
-        <FallingNote
-          key={index}
-          place={placeOf(index)}
-          delay={(index - seen.pileBefore) * pace}
-          className={styles.falling}
-        >
-          {paper}
-        </FallingNote>
-      ))}
-      {seen.landing > 0 && (
-        <g key={seen.deposits}>
-          {Array.from({ length: seen.landing }, (_, index) => (
-            <FallingNote
-              key={index}
-              place={placeOf((index * 11 + 4) % Math.min(count, WIDE_PART))}
-              delay={(added + index) * pace}
-              className={styles.landing}
-            >
-              {paper}
-            </FallingNote>
-          ))}
-        </g>
-      )}
+      <Pile
+        move={move}
+        before={move.before.notes}
+        now={now.notes}
+        flying={move.flying.notes}
+        queued={0}
+        pace={pace}
+        placeAt={noteAt}
+      >
+        <path d={PAPER} className={styles.shadow} transform="translate(0.8 2.2)" />
+        <path d={PAPER} fill={`url(#${id}-paper)`} className={styles.paper} />
+        <path d={PAPER} className={styles.frame} transform="scale(0.86 0.74)" />
+        <circle r="7.6" className={styles.medal} />
+        <text className={styles.sign} y="4.4" textAnchor="middle">
+          {SIGNS[currency]}
+        </text>
+      </Pile>
+      <Pile
+        move={move}
+        before={move.before.coins}
+        now={now.coins}
+        flying={move.flying.coins}
+        queued={move.flying.notes}
+        pace={pace}
+        placeAt={coinAt}
+      >
+        <circle r="9" className={styles.shadow} cx="0.6" cy="1.8" />
+        <circle r="9" fill={`url(#${id}-coin)`} className={styles.coin} />
+        <circle r="6.9" className={styles.coinEdge} />
+        <text className={styles.coinSign} y="3.7" textAnchor="middle">
+          {SIGNS[currency]}
+        </text>
+      </Pile>
 
       <path d={GLASS} fill={`url(#${id}-glass)`} />
       {/* The thick bottom of the jar. */}
@@ -209,6 +254,10 @@ export function JarPicture({ currency, balance, opened }: JarPictureProps) {
       />
       <path d="M163 96 V172" className={styles.answer} />
       <path d="M62 38 V47" className={styles.answer} />
+      <JarLid
+        key={move.id}
+        openFor={flyingThings === 0 ? 0 : LID_OPENS + (flyingThings - 1) * pace + FLIGHT}
+      />
     </svg>
   );
 }

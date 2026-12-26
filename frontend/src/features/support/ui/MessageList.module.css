@@ -81,6 +81,11 @@
   cursor: pointer;
 }
 
+/* Flat like the bubble around it, so it answers the pointer with its shade. */
+.original:hover {
+  --quote-tint: 36%;
+}
+
 /* The original that was just looked for. */
 .found {
   animation: found 1.6s ease-out;

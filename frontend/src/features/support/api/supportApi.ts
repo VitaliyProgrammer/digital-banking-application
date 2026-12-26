@@ -19,6 +19,8 @@ export interface TicketMessage {
   body: string;
   /** The earlier message this one answers. */
   replyToId: string | null;
+  /** Whether the other side has seen it. */
+  read: boolean;
   createdAt: string;
 }
 
@@ -48,4 +50,8 @@ export const supportApi = {
 
   reply: (ticketId: string, reply: Reply) =>
     request<TicketDetails>(`/support/tickets/${ticketId}/messages`, { method: 'POST', body: reply }),
+
+  /** The support's messages up to this one are seen. */
+  markRead: (ticketId: string, messageId: string) =>
+    request<TicketDetails>(`/support/tickets/${ticketId}/read`, { method: 'POST', body: { messageId } }),
 };

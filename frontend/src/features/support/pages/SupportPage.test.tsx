@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
 import { homeAnswer } from '@/test/homeFixtures';
@@ -10,6 +10,7 @@ const message = (id: string, body: string, fromStaff = false): TicketMessage => 
   body,
   fromStaff,
   replyToId: null,
+  read: false,
   createdAt: '2026-11-17T10:00:00Z',
 });
 
@@ -36,6 +37,8 @@ function mockSupport(start: TicketDetails[], { refuseReplies = false } = {}) {
   let tickets = start;
   const sent: { url: string; body: unknown }[] = [];
 
+  const reads: string[] = [];
+
   mockFetch(({ url, method, body }) => {
     if (url === '/users/me') return json(TEST_USER);
     if (url === '/support/tickets' && method === 'POST') {
@@ -48,6 +51,12 @@ function mockSupport(start: TicketDetails[], { refuseReplies = false } = {}) {
     if (url === '/support/tickets') return json(tickets.map(({ ticket }): Ticket => ticket));
 
     const found = tickets.find(({ ticket }) => url.startsWith(`/support/tickets/${ticket.id}`));
+    if (found && url.endsWith('/read')) {
+      reads.push((body as { messageId: string }).messageId);
+      const read = { ...found, messages: found.messages.map((item) => ({ ...item, read: true })) };
+      tickets = tickets.map((item) => (item === found ? read : item));
+      return json(read);
+    }
     if (found && method === 'POST') {
       sent.push({ url, body });
       if (refuseReplies) return problem(409, 'ticket-resolved', 'Звернення вже закрито');
@@ -67,7 +76,7 @@ function mockSupport(start: TicketDetails[], { refuseReplies = false } = {}) {
     return answer === undefined ? undefined : json(answer);
   });
 
-  return { sent };
+  return { sent, reads };
 }
 
 describe('SupportPage', () => {
@@ -128,6 +137,22 @@ describe('SupportPage', () => {
 
     await userEvent.click(quote);
     expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('marks the answer as seen, but only while the tab is on the screen', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    const support = mockSupport([CARD]);
+    renderApp('/support', { loggedIn: true });
+
+    expect(await screen.findByRole('img', { name: 'Надіслано' })).toBeInTheDocument();
+    expect(support.reads).toEqual([]);
+
+    visibility.mockReturnValue('visible');
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    expect(await screen.findByRole('img', { name: 'Переглянуто' })).toBeInTheDocument();
+    expect(support.reads).toEqual(['m2']);
+    visibility.mockRestore();
   });
 
   it('keeps the text when the bank did not take it', async () => {

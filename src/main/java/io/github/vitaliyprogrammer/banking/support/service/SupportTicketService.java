@@ -2,6 +2,7 @@ package io.github.vitaliyprogrammer.banking.support.service;
 
 import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
 import io.github.vitaliyprogrammer.banking.support.dto.request.OpenTicketRequestDto;
+import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReadRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReplyRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.SupportClientViewDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.TicketDetailsResponseDto;
@@ -22,6 +23,9 @@ public interface SupportTicketService {
 
     TicketDetailsResponseDto replyAsClient(UUID clientId, UUID ticketId, TicketReplyRequestDto request);
 
+    /** Marks the support's messages up to this one as seen by the client. */
+    TicketDetailsResponseDto readAsClient(UUID clientId, UUID ticketId, TicketReadRequestDto request);
+
     // The staff side (SUPPORT, ADMIN).
 
     PageResponseDto<TicketResponseDto> getTickets(TicketStatus status, int page, int size);
@@ -31,6 +35,9 @@ public interface SupportTicketService {
     TicketDetailsResponseDto take(UUID staffId, UUID ticketId);
 
     TicketDetailsResponseDto replyAsStaff(UUID staffId, UUID ticketId, TicketReplyRequestDto request);
+
+    /** Marks the client's messages up to this one as seen; only for the employee who took the ticket. */
+    TicketDetailsResponseDto readAsStaff(UUID staffId, UUID ticketId, TicketReadRequestDto request);
 
     TicketDetailsResponseDto resolve(UUID staffId, UUID ticketId);
 

@@ -148,11 +148,13 @@
   overflow-wrap: anywhere;
 }
 
-.time {
-  display: block;
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
   margin-top: 2px;
   font-size: 14px;
-  text-align: right;
   color: var(--color-text-soft);
 }
 

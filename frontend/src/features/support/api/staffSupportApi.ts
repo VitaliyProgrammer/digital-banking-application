@@ -30,6 +30,13 @@ export const staffSupportApi = {
       body: reply,
     }),
 
+  /** The client's messages up to this one are seen. */
+  markRead: (ticketId: string, messageId: string) =>
+    request<TicketDetails>(`/admin/support/tickets/${ticketId}/read`, {
+      method: 'POST',
+      body: { messageId },
+    }),
+
   resolve: (ticketId: string) =>
     request<TicketDetails>(`/admin/support/tickets/${ticketId}/resolve`, { method: 'POST' }),
 

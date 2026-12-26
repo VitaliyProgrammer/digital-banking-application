@@ -54,3 +54,11 @@ export function useReply(ticketId: string) {
     onError: () => queryClient.invalidateQueries({ queryKey: supportKeys.ticket(ticketId) }),
   });
 }
+
+export function useReadTicket(ticketId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: string) => supportApi.markRead(ticketId, messageId),
+    onSuccess: (details) => queryClient.setQueryData(supportKeys.ticket(ticketId), details),
+  });
+}

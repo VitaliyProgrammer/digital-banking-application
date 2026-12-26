@@ -9,6 +9,7 @@ import io.github.vitaliyprogrammer.banking.identity.service.UserService;
 import io.github.vitaliyprogrammer.banking.outbox.event.OutboxEventType;
 import io.github.vitaliyprogrammer.banking.outbox.service.OutboxService;
 import io.github.vitaliyprogrammer.banking.support.dto.request.OpenTicketRequestDto;
+import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReadRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReplyRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.SupportClientViewDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.TicketDetailsResponseDto;
@@ -18,7 +19,7 @@ import io.github.vitaliyprogrammer.banking.support.entity.SupportTicket;
 import io.github.vitaliyprogrammer.banking.support.entity.TicketMessage;
 import io.github.vitaliyprogrammer.banking.support.entity.status.TicketStatus;
 import io.github.vitaliyprogrammer.banking.support.event.SupportTicketMessage;
-import io.github.vitaliyprogrammer.banking.support.exception.QuotedMessageNotFoundException;
+import io.github.vitaliyprogrammer.banking.support.exception.TicketMessageNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.exception.TicketNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.repository.SupportTicketRepository;
 import io.github.vitaliyprogrammer.banking.support.repository.TicketMessageRepository;
@@ -90,14 +91,20 @@ public class SupportTicketServiceImpl implements SupportTicketService {
     @Transactional
     public TicketDetailsResponseDto replyAsClient(UUID clientId, UUID ticketId, TicketReplyRequestDto request) {
 
-        SupportTicket ticket = lock(ticketId);
-        if (!ticket.getClientId().equals(clientId)) {
-            throw new TicketNotFoundException();
-        }
-
+        SupportTicket ticket = lockOwn(clientId, ticketId);
         Instant now = clock.instant();
         ticket.recordClientReply(now);
         saveReply(ticketId, clientId, false, request, now);
+
+        return details(ticket);
+    }
+
+    @Override
+    @Transactional
+    public TicketDetailsResponseDto readAsClient(UUID clientId, UUID ticketId, TicketReadRequestDto request) {
+
+        SupportTicket ticket = lockOwn(clientId, ticketId);
+        ticket.markReadByClient(getMessage(request.messageId(), ticketId));
 
         return details(ticket);
     }
@@ -147,6 +154,16 @@ public class SupportTicketServiceImpl implements SupportTicketService {
 
     @Override
     @Transactional
+    public TicketDetailsResponseDto readAsStaff(UUID staffId, UUID ticketId, TicketReadRequestDto request) {
+
+        SupportTicket ticket = lock(ticketId);
+        ticket.markReadByStaff(staffId, getMessage(request.messageId(), ticketId));
+
+        return details(ticket);
+    }
+
+    @Override
+    @Transactional
     public TicketDetailsResponseDto resolve(UUID staffId, UUID ticketId) {
 
         SupportTicket ticket = lock(ticketId);
@@ -182,8 +199,8 @@ public class SupportTicketServiceImpl implements SupportTicketService {
                                     Instant now) {
 
         UUID replyToId = request.replyToId();
-        if (replyToId != null && !ticketMessageRepository.existsByIdAndTicketId(replyToId, ticketId)) {
-            throw new QuotedMessageNotFoundException();
+        if (replyToId != null) {
+            getMessage(replyToId, ticketId);
         }
 
         return ticketMessageRepository.save(
@@ -200,12 +217,28 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         return supportTicketRepository.findByIdForUpdate(ticketId).orElseThrow(TicketNotFoundException::new);
     }
 
+    private SupportTicket lockOwn(UUID clientId, UUID ticketId) {
+
+        SupportTicket ticket = lock(ticketId);
+        if (!ticket.getClientId().equals(clientId)) {
+            throw new TicketNotFoundException();
+        }
+
+        return ticket;
+    }
+
+    private TicketMessage getMessage(UUID messageId, UUID ticketId) {
+
+        return ticketMessageRepository.findByIdAndTicketId(messageId, ticketId)
+                .orElseThrow(TicketMessageNotFoundException::new);
+    }
+
     private TicketDetailsResponseDto details(SupportTicket ticket) {
 
         return new TicketDetailsResponseDto(
                 TicketResponseDto.from(ticket),
                 ticketMessageRepository.findAllByTicketIdOrderByCreatedAt(ticket.getId()).stream()
-                        .map(TicketMessageResponseDto::from)
+                        .map(message -> TicketMessageResponseDto.from(message, ticket.isRead(message)))
                         .toList());
     }
 }

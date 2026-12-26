@@ -53,6 +53,14 @@ export const useStaffReply = (ticketId: string) =>
 export const useResolveTicket = (ticketId: string) =>
   useTicketAction<undefined>(ticketId, () => staffSupportApi.resolve(ticketId));
 
+export function useStaffReadTicket(ticketId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: string) => staffSupportApi.markRead(ticketId, messageId),
+    onSuccess: (details) => queryClient.setQueryData(staffKeys.ticket(ticketId), details),
+  });
+}
+
 /** Asked only when the employee opens it, and never again by itself: the bank writes down every look. */
 export function useTicketClient(ticketId: string, opened: boolean) {
   return useQuery({

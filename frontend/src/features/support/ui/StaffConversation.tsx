@@ -5,7 +5,14 @@ import { useRequestErrorText } from '@/shared/lib/forms';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import type { TicketMessage } from '../api/supportApi';
-import { useResolveTicket, useStaffReply, useStaffTicket, useTakeTicket } from '../model/staffQueries';
+import {
+  useResolveTicket,
+  useStaffReadTicket,
+  useStaffReply,
+  useStaffTicket,
+  useTakeTicket,
+} from '../model/staffQueries';
+import { useMarkRead } from '../model/useMarkRead';
 import { ConversationNote } from './ConversationNote';
 import { ConversationPanel } from './ConversationPanel';
 import { ReplyForm } from './ReplyForm';
@@ -26,11 +33,14 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
   const take = useTakeTicket(ticketId);
   const reply = useStaffReply(ticketId);
   const resolve = useResolveTicket(ticketId);
+  const { mutate: markRead } = useStaffReadTicket(ticketId);
   const [quoted, setQuoted] = useState<TicketMessage | null>(null);
   const failure = take.error ?? resolve.error;
 
   const ticket = details?.ticket;
   const mine = ticket?.status === 'IN_PROGRESS' && ticket.assigneeId === me.id;
+  // Whoever only looks at the queue has not read it for the bank.
+  useMarkRead(mine ? details?.messages : undefined, 'staff', markRead);
 
   return (
     <>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import type { Currency } from '@/shared/lib/money';
 import { Logo } from '@/shared/ui/Logo/Logo';
@@ -34,8 +35,8 @@ function CardChip() {
 interface CardFrontProps {
   type: Card['type'];
   currency: Currency;
-  /** As printed: "•••• •••• •••• 2048". */
-  number: string;
+  /** As printed: "•••• •••• •••• 2048", or a button with it. */
+  number: ReactNode;
   /** The name as embossed: Latin capitals. */
   holderName: string;
 }

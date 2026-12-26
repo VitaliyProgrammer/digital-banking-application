@@ -1,18 +1,26 @@
 /* The card of the approved mockup: 430 px wide at most, the ISO card proportions 85.6 × 54 mm. */
 .card {
   container-type: inline-size;
+  position: relative;
   display: block;
   width: 100%;
   max-width: 430px;
   aspect-ratio: 1.586;
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-card);
-  background: none;
   perspective: 1400px;
-  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* The whole card is pressed to turn it over; the picture above lets the presses through, all but the number. */
+.turn {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
 }
 
 .inner {
@@ -21,6 +29,7 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  pointer-events: none;
   transition: transform 0.8s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
@@ -154,6 +163,14 @@
   font-variant-numeric: tabular-nums;
   color: var(--card-emboss);
   text-shadow: var(--card-emboss-shadow);
+}
+
+/* The number as a button has the letters of the number around it. */
+.printed {
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  text-shadow: inherit;
 }
 
 .bottomRow {

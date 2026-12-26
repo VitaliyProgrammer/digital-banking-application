@@ -13,18 +13,19 @@ import { MessageQuote } from './MessageQuote';
 import { useAuthorOf, type Viewer } from './useAuthorOf';
 
 interface MessageListProps {
+  ticketId: string;
   messages: TicketMessage[];
-  /** Their own messages are on the right. */
+  /** Only their own messages show whether they were seen. */
   viewer: Viewer;
   onQuote?: ((message: TicketMessage) => void) | undefined;
 }
 
 /** A conversation by Kyiv days, scrolled to its newest message. */
-export function MessageList({ messages, viewer, onQuote }: MessageListProps) {
+export function MessageList({ ticketId, messages, viewer, onQuote }: MessageListProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const dayTitle = useDayTitle();
-  const authorOf = useAuthorOf(viewer);
+  const authorOf = useAuthorOf(viewer, ticketId);
   const [foundId, setFoundId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -57,12 +58,12 @@ export function MessageList({ messages, viewer, onQuote }: MessageListProps) {
               const own = message.fromStaff === (viewer === 'staff');
               const original = messages.find(({ id }) => id === message.replyToId);
               return (
-                <div key={message.id} className={cn(styles.row, own && styles.ownRow)}>
+                <div key={message.id} className={cn(styles.row, !message.fromStaff && styles.clientRow)}>
                   <div
                     data-message={message.id}
                     className={cn(
                       styles.message,
-                      own ? styles.own : styles.other,
+                      message.fromStaff ? styles.staff : styles.client,
                       message.id === foundId && styles.found,
                     )}
                     onAnimationEnd={() => setFoundId(null)}

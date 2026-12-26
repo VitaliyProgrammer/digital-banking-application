@@ -129,7 +129,7 @@ describe('SupportPage', () => {
     expect(screen.getByLabelText('Ваше повідомлення')).toHaveFocus();
     await userEvent.keyboard('Добре{Enter}');
 
-    const quote = await screen.findByRole('button', { name: /^Підтримка\s*Перевіряємо, зачекайте$/ });
+    const quote = await screen.findByRole('button', { name: /техпідтримки\s*Перевіряємо, зачекайте$/ });
     expect(support.sent[0]?.body).toEqual({ message: 'Добре', replyToId: 'm2' });
     expect(
       screen.queryByRole('button', { name: 'Не відповідати на це повідомлення' }),

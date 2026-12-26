@@ -69,6 +69,7 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
         {mine && (
           <>
             <ReplyForm
+              ticketId={ticketId}
               reply={reply}
               viewer="staff"
               quoted={quoted}

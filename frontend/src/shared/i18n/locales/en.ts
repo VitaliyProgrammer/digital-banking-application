@@ -31,6 +31,10 @@ export const en: Messages = {
     company: 'Type the company',
     billRange: 'From 1 to 50,000 per payment',
     exchangeRange: 'From 0.01 to 1,000,000 per exchange',
+    taxId: 'A tax number is 10 digits',
+    kved: 'An activity code looks like 62.01',
+    kvedMax: 'No more than 10 codes',
+    notFuture: 'The date cannot be in the future',
   },
   errors: {
     unauthorized: 'Unauthorized',
@@ -119,7 +123,6 @@ export const en: Messages = {
     cashback: 'Cashback',
     creditLine: 'Credit line',
     business: 'Sole proprietor & tax',
-    businessTag: 'business',
     support: 'Support',
   },
   greeting: {
@@ -429,6 +432,79 @@ export const en: Messages = {
       rateValue: '{{rate}}% a month',
       lateFee: 'Late fee',
       note: 'What you spend in a month can be repaid without interest until the end of the next month.',
+    },
+  },
+  business: {
+    loadFailed: 'The business account could not be loaded. Refresh the page.',
+    balanceNote: 'On the business account',
+    withVat: 'with VAT',
+    transfer: 'Transfer',
+    manageCard: 'My card',
+    fields: {
+      name: 'Name',
+      taxId: 'Tax number',
+      kved: 'Activity codes (KVED)',
+      taxGroup: 'Single tax group',
+      vatPayer: 'VAT payer',
+      registeredOn: 'Registered on',
+    },
+    groups: { GROUP_1: 'Group\u00A01', GROUP_2: 'Group\u00A02', GROUP_3: 'Group\u00A03' },
+    open: {
+      title: 'Open a business account',
+      subtitle: 'Fill it in as in your registration extract.',
+      benefits: {
+        account: 'An account of its own and a black card in gold: business money stays apart from yours',
+        jar: 'For group 3 the tax is put aside from every income by itself',
+        autoPay: 'We remind you of the due date, or pay the tax automatically',
+      },
+      taxIdHint: '10 digits',
+      kvedHint: 'The main one first, the others after commas',
+      groupNotes: {
+        GROUP_1:
+          'Market trade and household services for people, no employees. The tax is a fixed sum a month.',
+        GROUP_2:
+          'Trade and services for people and single tax payers, up to 10 employees. The tax is a fixed sum a month.',
+        GROUP_3:
+          'Any customers, companies and clients abroad included. The tax is a share of income: 5%, or 3% for a VAT payer.',
+      },
+      submit: 'Open a business account',
+    },
+    jar: {
+      title: 'Put aside for the tax',
+      share: '{{rate}}% of every income is put aside at once',
+      fixed: 'Fixed tax: {{amount}} a month',
+      income: 'Income, {{quarter}}',
+      tax: 'Tax for this quarter',
+      autoPay: 'Pay automatically',
+      autoPayNote: 'On the due date the bank pays the tax itself and sends you the receipt.',
+    },
+    taxes: {
+      title: 'Single tax',
+      loadFailed: 'The tax periods could not be loaded.',
+      amount: 'tax {{amount}}',
+      alreadyPaid: 'paid {{amount}}',
+      due: 'by {{date}}',
+      pay: 'Pay {{amount}}',
+      paid: 'The tax of {{amount}} is paid',
+      notEnough: 'Not enough money: top up the business account',
+      statuses: {
+        ACCRUING: 'In progress',
+        OPEN: 'To be paid',
+        OVERDUE: 'Overdue',
+        PAID: 'Paid',
+        NOTHING_DUE: 'No tax',
+      },
+    },
+    incomes: {
+      title: 'Income',
+      loadFailed: 'The income could not be loaded.',
+      empty: 'No income yet. Payments from your customers will appear here.',
+      tax: '{{amount}} for the tax',
+      noTax: 'nothing put aside: the tax is fixed',
+    },
+    topUp: {
+      title: 'Top-up from outside',
+      subtitle: 'Money from outside the bank counts as income',
     },
   },
   exchange: {

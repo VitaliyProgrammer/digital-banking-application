@@ -94,6 +94,7 @@
   --card-chip-edge: inset 0 0 0 1px rgba(120, 80, 0, 0.35);
   --card-chip-line: rgba(110, 72, 0, 0.6);
   --card-emboss: #f1f5ee;
+  --card-network: #ffffff;
   --card-emboss-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.22);
   /* The mark on a chosen tile or card: glass in the colour of the theme, so no theme sets it again */
   --glass-check:
@@ -226,13 +227,21 @@
   --color-on-card-accent: #ffedd5;
 }
 
-/* The business: graphite. */
+/* The business: black, and the only one with everything printed in gold, the logo and VISA too. */
 [data-card-type='BUSINESS'] {
-  --card-front: linear-gradient(135deg, #1c1f26 0%, #434a57 48%, #8b95a5 100%);
-  --card-front-glow: radial-gradient(98% 74% at 80% 0%, rgba(226, 232, 240, 0.24), transparent 65%);
-  --card-front-shadow-color: rgba(51, 65, 85, 0.6);
-  --card-back: linear-gradient(135deg, #3b4250, #5b6575);
-  --color-on-card-accent: #fde68a;
+  --card-front: linear-gradient(135deg, #08090c 0%, #1e2129 52%, #4b515d 100%);
+  --card-front-glow: radial-gradient(98% 74% at 84% 0%, rgba(240, 205, 120, 0.2), transparent 66%);
+  --card-front-shadow-color: rgba(15, 17, 22, 0.6);
+  --card-back: linear-gradient(135deg, #2b2f38, #4a505c);
+  --card-back-text: #fbf1d3;
+  --card-signature: repeating-linear-gradient(90deg, #f8f0d8 0 8px, #ecdfb4 8px 16px);
+  --card-emboss: #f2d994;
+  --card-network: #f5dfa0;
+  --color-on-card: #f8e7b5;
+  --color-on-card-accent: #e6c469;
+  --logo-bar-low: linear-gradient(180deg, #fdf0c4 0%, #ecc968 100%);
+  --logo-bar-mid: linear-gradient(180deg, #f6dc91 0%, #d9ab3f 100%);
+  --logo-bar-high-on-dark: linear-gradient(180deg, #ecca6d 0%, #c08f28 100%);
 }
 
 /*

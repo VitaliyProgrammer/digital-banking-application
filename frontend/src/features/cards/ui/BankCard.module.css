@@ -194,7 +194,7 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: calc(-0.5 * var(--unit));
-  color: var(--color-on-accent);
+  color: var(--card-network);
   text-shadow: var(--card-network-shadow);
 }
 

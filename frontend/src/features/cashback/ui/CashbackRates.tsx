@@ -21,7 +21,7 @@ export function CashbackRates({ rates }: { rates: Cashback['rates'] }) {
           <div key={category} className={styles.rate}>
             <dt>{t(`payments.categories.${category}`)}</dt>
             <dd>
-              <Pill size="large" colors={CATEGORY_PILLS[category]}>
+              <Pill size="large" className={styles.percent} colors={CATEGORY_PILLS[category]}>
                 {formatNumber(rate, language)}%
               </Pill>
             </dd>

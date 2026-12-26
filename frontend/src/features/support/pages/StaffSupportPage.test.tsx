@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
-import { ACCOUNTS } from '@/test/homeFixtures';
+import { ACCOUNTS, homeAnswer } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
 import type { TicketDetails } from '../api/supportApi';
 
@@ -161,7 +161,8 @@ describe('a client', () => {
   it('cannot open the support desk', async () => {
     mockFetch(({ url }) => {
       if (url === '/users/me') return json(TEST_USER);
-      return json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0, count: 0 });
+      const answer = homeAnswer(url);
+      return answer === undefined ? undefined : json(answer);
     });
     const router = renderApp('/staff/support', { loggedIn: true });
 

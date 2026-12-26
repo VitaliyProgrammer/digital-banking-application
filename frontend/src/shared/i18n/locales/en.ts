@@ -476,6 +476,7 @@ export const en: Messages = {
     recipient: {
       iban: 'Recipient’s IBAN',
       card: 'Recipient’s card number',
+      own: 'To my own card:',
       placeholder: {
         iban: 'UA00 0000 0000 0000 0000 0000 0000 0',
         card: '0000 0000 0000 0000',

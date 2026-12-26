@@ -96,6 +96,10 @@
   gap: 6px 12px;
 }
 
+.period .days {
+  font-size: 15.5px;
+}
+
 .name {
   margin: 0;
   font-size: 17px;

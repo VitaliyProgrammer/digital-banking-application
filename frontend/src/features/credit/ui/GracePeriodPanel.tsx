@@ -29,7 +29,9 @@ export function GracePeriodPanel({ line }: { line: CreditLine }) {
   const owes = line.leftToRepayInterestFree > 0 && due;
 
   const daysLeft = (days: number, urgent: boolean) => (
-    <Pill colors={urgent ? URGENT : CALM}>{t('credit.grace.daysLeft', { days })}</Pill>
+    <Pill className={styles.days} colors={urgent ? URGENT : CALM}>
+      {t('credit.grace.daysLeft', { days })}
+    </Pill>
   );
 
   return (

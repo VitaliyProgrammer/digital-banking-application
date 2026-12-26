@@ -1,7 +1,6 @@
 .switcher {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 6px;
 }
 
@@ -19,6 +18,10 @@
   color: var(--color-text-secondary);
   cursor: pointer;
   transition: box-shadow 0.15s;
+}
+
+.card:disabled {
+  cursor: default;
 }
 
 .card:hover {

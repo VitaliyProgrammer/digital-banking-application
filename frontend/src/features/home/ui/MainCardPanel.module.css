@@ -18,6 +18,10 @@
   text-align: center;
 }
 
+.switcher {
+  justify-content: center;
+}
+
 .label {
   font-size: 17px;
   font-weight: 700;

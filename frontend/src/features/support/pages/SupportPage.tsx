@@ -68,12 +68,7 @@ export function SupportPage() {
       }
     >
       {selected ? (
-        <Conversation
-          key={selected.id}
-          ticketId={selected.id}
-          onNew={showNew}
-          onPin={() => show(selected.id)}
-        />
+        <Conversation key={selected.id} ticketId={selected.id} onPin={() => show(selected.id)} />
       ) : (
         <NewTicketForm onOpened={show} />
       )}

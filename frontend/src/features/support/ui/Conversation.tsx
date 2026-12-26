@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useRequestErrorText } from '@/shared/lib/forms';
-import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import type { TicketMessage } from '../api/supportApi';
 import { useConfirmResolved, useReadTicket, useReply, useTicket } from '../model/queries';
@@ -13,13 +13,12 @@ import { ResolutionAnswer } from './ResolutionAnswer';
 
 interface ConversationProps {
   ticketId: string;
-  onNew: () => void;
   /** Called before the ticket leaves its list, so that it stays open. */
   onPin: () => void;
 }
 
 /** The client's side of a ticket. */
-export function Conversation({ ticketId, onNew, onPin }: ConversationProps) {
+export function Conversation({ ticketId, onPin }: ConversationProps) {
   const { t } = useTranslation();
   const { data: details, isError } = useTicket(ticketId);
   const reply = useReply(ticketId);
@@ -54,15 +53,9 @@ export function Conversation({ ticketId, onNew, onPin }: ConversationProps) {
       {confirm.isError && <FormAlert tone="error">{requestErrorText(confirm.error)}</FormAlert>}
       {status === 'OPEN' && <ConversationNote>{t('support.conversation.waiting')}</ConversationNote>}
       {status === 'RESOLVED' ? (
-        <ConversationNote
-          success={t('support.conversation.resolved')}
-          action={
-            <Button variant="soft" onClick={onNew}>
-              {t('support.list.new')}
-            </Button>
-          }
-        >
-          {t('support.conversation.moreQuestions')}
+        <ConversationNote success={t('support.conversation.resolved')}>
+          {t('support.conversation.moreQuestions')}{' '}
+          <Link to="/support?ticket=new">{t('support.conversation.openNew')}</Link>.
         </ConversationNote>
       ) : (
         <ReplyForm

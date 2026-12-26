@@ -214,6 +214,10 @@ describe('SupportPage', () => {
 
     expect(await screen.findByText('Який курс?')).toBeInTheDocument();
     expect(screen.getByText('Звернення вирішено.')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Нове звернення' })).toHaveLength(1);
     expect(screen.queryByLabelText('Ваше повідомлення')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Створіть нове' }));
+    expect(await screen.findByLabelText('Тема')).toBeInTheDocument();
   });
 });

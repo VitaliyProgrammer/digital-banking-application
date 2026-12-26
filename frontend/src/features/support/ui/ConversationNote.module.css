@@ -20,3 +20,10 @@
   font-weight: 800;
   color: var(--color-positive);
 }
+
+/* Underlined: next to the green words the colour alone does not say that it is a link. */
+.text a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

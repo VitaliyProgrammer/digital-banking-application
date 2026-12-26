@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth/model/AuthContext';
 import { CardPicture } from '@/features/cards/ui/CardPicture';
 import { applyFieldErrors, useFieldErrorText, useRequestErrorText } from '@/shared/lib/forms';
-import { isoDate, kyivToday } from '@/shared/lib/kyivTime';
-import { useNow } from '@/shared/lib/useNow';
 import { Button } from '@/shared/ui/Button/Button';
 import { Checkbox } from '@/shared/ui/Checkbox/Checkbox';
+import { DateField } from '@/shared/ui/DateField/DateField';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
@@ -23,7 +22,6 @@ const TAX_GROUPS: readonly TaxGroup[] = ['GROUP_1', 'GROUP_2', 'GROUP_3'];
 export function OpenBusinessForm() {
   const { t } = useTranslation();
   const user = useCurrentUser();
-  const today = isoDate(kyivToday(useNow()));
   const fieldErrorText = useFieldErrorText();
   const requestErrorText = useRequestErrorText();
   const openBusiness = useOpenBusiness();
@@ -84,12 +82,19 @@ export function OpenBusinessForm() {
             error={fieldErrorText(errors.taxId)}
             {...register('taxId')}
           />
-          <TextField
-            label={t('business.fields.registeredOn')}
-            type="date"
-            max={today}
-            error={fieldErrorText(errors.registeredOn)}
-            {...register('registeredOn')}
+          <Controller
+            control={control}
+            name="registeredOn"
+            render={({ field }) => (
+              <DateField
+                label={t('business.fields.registeredOn')}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldErrorText(errors.registeredOn)}
+                ref={field.ref}
+              />
+            )}
           />
         </div>
         <TextField

@@ -1,0 +1,127 @@
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.arrow,
+.titleButton,
+.cell {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.arrow {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-segment);
+  color: var(--color-brand-dark);
+}
+
+.left {
+  transform: rotate(90deg);
+}
+
+.right {
+  transform: rotate(-90deg);
+}
+
+.title {
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: var(--radius-sm);
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.down {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
+
+.weekdays,
+.cells {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekdays {
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Room for six weeks, so the window does not jump from month to month. */
+.cells {
+  grid-auto-rows: 38px;
+  min-height: 238px;
+  align-content: start;
+}
+
+.wide {
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  min-height: 276px;
+  align-content: stretch;
+}
+
+.cell {
+  padding: 0;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrow:hover:not(:disabled),
+.titleButton:hover,
+.cell:hover:not(:disabled) {
+  background: var(--color-nav-hover);
+}
+
+.arrow:focus-visible,
+.titleButton:focus-visible,
+.cell:focus-visible {
+  outline: 2px solid var(--color-indicator);
+  outline-offset: 1px;
+}
+
+.arrow:disabled,
+.cell:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.today {
+  box-shadow: inset 0 0 0 1.5px var(--color-indicator);
+  font-weight: 800;
+}
+
+.chosen,
+.chosen:hover:not(:disabled) {
+  background: var(--button-primary-background);
+  box-shadow: none;
+  font-weight: 800;
+  color: var(--button-primary-text);
+}

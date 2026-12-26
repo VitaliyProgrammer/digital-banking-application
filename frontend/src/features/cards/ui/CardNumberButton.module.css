@@ -48,6 +48,10 @@
   height: 15.5px;
 }
 
+.copied svg {
+  stroke-width: 3;
+}
+
 .left {
   left: 10px;
 }

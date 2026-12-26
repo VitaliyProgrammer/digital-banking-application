@@ -136,6 +136,13 @@ export const CheckIcon = ({ size = 16 }: IconProps) => (
   </Icon>
 );
 
+export const CalendarIcon = () => (
+  <Icon size={19} strokeWidth={2}>
+    <rect x="4" y="5" width="16" height="16" rx="3" />
+    <path d="M4 10h16M8.500 3v4M15.500 3v4" />
+  </Icon>
+);
+
 export const CrossIcon = ({ size = 16 }: IconProps) => (
   <Icon size={size} strokeWidth={2.6}>
     <path d="M6 6l12 12M18 6L6 18" />

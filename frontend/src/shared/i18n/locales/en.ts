@@ -2,6 +2,13 @@ import type { Messages } from './messages';
 
 export const en: Messages = {
   common: {
+    calendar: {
+      open: 'Open the calendar',
+      previous: 'Previous',
+      next: 'Next',
+      chooseYear: 'Choose a year',
+      placeholder: 'dd.mm.yyyy',
+    },
     language: 'Language',
     loading: 'Loading…',
     logout: 'Log out',
@@ -34,6 +41,7 @@ export const en: Messages = {
     taxId: 'A tax number is 10 digits',
     kved: 'An activity code looks like 62.01',
     kvedMax: 'No more than 10 codes',
+    date: 'Enter a date like 15.03.2024',
     notFuture: 'The date cannot be in the future',
   },
   errors: {

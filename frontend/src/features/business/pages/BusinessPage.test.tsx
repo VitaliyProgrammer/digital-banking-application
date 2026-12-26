@@ -82,7 +82,7 @@ describe('BusinessPage', () => {
 
     expect(await screen.findByLabelText('Назва')).toHaveValue('ФОП Петренко Іван');
     await userEvent.type(screen.getByLabelText('РНОКПП'), '1234567890');
-    await userEvent.type(screen.getByLabelText('Дата реєстрації'), '2024-03-15');
+    await userEvent.type(screen.getByLabelText('Дата реєстрації'), '15.03.2024');
     await userEvent.type(screen.getByLabelText('КВЕД'), '62.01, 62.02');
     await userEvent.click(screen.getByRole('button', { name: 'Відкрити рахунок ФОП' }));
 

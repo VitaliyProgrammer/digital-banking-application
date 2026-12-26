@@ -1,0 +1,17 @@
+.box {
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+}
+
+.text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}

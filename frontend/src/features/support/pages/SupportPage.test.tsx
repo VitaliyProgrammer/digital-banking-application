@@ -13,7 +13,14 @@ const message = (id: string, body: string, fromStaff = false): TicketMessage => 
 });
 
 const details = (id: string, subject: string, status: TicketStatus, messages: TicketMessage[]) => ({
-  ticket: { id, subject, status, createdAt: '2026-11-17T10:00:00Z', updatedAt: '2026-11-17T10:00:00Z' },
+  ticket: {
+    id,
+    subject,
+    status,
+    assigneeId: null,
+    createdAt: '2026-11-17T10:00:00Z',
+    updatedAt: '2026-11-17T10:00:00Z',
+  },
   messages,
 });
 

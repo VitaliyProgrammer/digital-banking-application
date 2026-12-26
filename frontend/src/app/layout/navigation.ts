@@ -23,3 +23,6 @@ export const NAVIGATION: NavigationItem[] = [
   { path: '/business', label: 'business' },
   { path: '/support', label: 'support' },
 ];
+
+/** The menu of an employee: a work account has no cards or money of its own. */
+export const STAFF_NAVIGATION: NavigationItem[] = [{ path: '/staff/support', label: 'staffSupport' }];

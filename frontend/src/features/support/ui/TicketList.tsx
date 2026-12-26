@@ -1,13 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/shared/lib/cn';
-import { useEventTime } from '@/shared/lib/useEventTime';
-import { useNow } from '@/shared/lib/useNow';
 import { Button } from '@/shared/ui/Button/Button';
 import { PlusIcon } from '@/shared/ui/icons';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
 import type { Ticket } from '../api/supportApi';
 import styles from './TicketList.module.css';
-import { TicketStatusPill } from './TicketStatusPill';
+import { TicketRows } from './TicketRows';
 
 interface TicketListProps {
   tickets: Ticket[];
@@ -17,9 +14,9 @@ interface TicketListProps {
   onNew: () => void;
 }
 
+/** The client's own tickets. */
 export function TicketList({ tickets, selectedId, onSelect, onNew }: TicketListProps) {
   const { t } = useTranslation();
-  const eventTime = useEventTime(useNow());
 
   return (
     <Panel className={styles.panel}>
@@ -28,24 +25,7 @@ export function TicketList({ tickets, selectedId, onSelect, onNew }: TicketListP
         <PlusIcon />
         {t('support.list.new')}
       </Button>
-      <ul className={styles.list}>
-        {tickets.map((ticket) => (
-          <li key={ticket.id}>
-            <button
-              type="button"
-              className={cn(styles.ticket, ticket.id === selectedId && styles.chosen)}
-              aria-current={ticket.id === selectedId || undefined}
-              onClick={() => onSelect(ticket.id)}
-            >
-              <span className={styles.subject}>{ticket.subject}</span>
-              <span className={styles.meta}>
-                <TicketStatusPill status={ticket.status} />
-                <span>{eventTime(ticket.updatedAt)}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <TicketRows tickets={tickets} selectedId={selectedId} onSelect={onSelect} />
     </Panel>
   );
 }

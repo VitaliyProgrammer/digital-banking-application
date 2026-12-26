@@ -1,22 +1,3 @@
-.panel {
-  padding: 24px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.subject {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 .messages {
   min-height: 260px;
   max-height: 480px;
@@ -89,12 +70,12 @@
   clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 
-.bank {
+.other {
   align-self: flex-start;
   border-bottom-left-radius: 0;
 }
 
-.bank::after {
+.other::after {
   right: calc(100% - 0.5px);
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
@@ -121,29 +102,7 @@
   color: var(--color-text-soft);
 }
 
-.note {
-  margin: 0;
-  font-size: 15.5px;
-  line-height: 1.45;
-  color: var(--color-text-muted);
-}
-
-.resolved {
-  padding: 16px 18px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-soft);
-}
-
 @media (max-width: 600px) {
-  .panel {
-    padding: 20px;
-  }
-
   .message {
     max-width: 88%;
   }

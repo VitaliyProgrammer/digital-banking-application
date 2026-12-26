@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
 import { ACCOUNTS, homeAnswer } from '@/test/homeFixtures';
@@ -166,7 +166,7 @@ describe('a client', () => {
     });
     const router = renderApp('/staff/support', { loggedIn: true });
 
-    await screen.findByRole('link', { name: 'Картки' });
-    expect(router.state.location.pathname).toBe('/');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(await screen.findByRole('link', { name: 'Картки' })).toBeInTheDocument();
   });
 });

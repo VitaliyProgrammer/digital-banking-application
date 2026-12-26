@@ -47,6 +47,9 @@ public class SupportTicket {
 
     private Instant resolvedAt;
 
+    /** Set while the client is asked whether it is resolved: without an answer the ticket closes at this time. */
+    private Instant closesAt;
+
     /** The time of the newest message the client has seen. */
     private Instant clientReadUpTo;
 
@@ -73,24 +76,56 @@ public class SupportTicket {
         updatedAt = now;
     }
 
-    /** Only the employee who took the ticket answers it. */
+    /** Only the employee who took the ticket answers it. The talk goes on, so an unanswered question is withdrawn. */
     public void recordStaffReply(UUID staffId, Instant now) {
         requireAssignee(staffId);
         requireStatus(TicketStatus.IN_PROGRESS, "ticket-not-in-progress", "not in progress");
+        closesAt = null;
         updatedAt = now;
     }
 
+    /** Whatever the client writes instead of "yes" means it is not resolved yet. */
     public void recordClientReply(Instant now) {
         if (status == TicketStatus.RESOLVED) {
             throw new InvalidTicketStateException("ticket-resolved", "The ticket is resolved; open a new one");
         }
+        closesAt = null;
         updatedAt = now;
     }
 
     public void resolve(UUID staffId, Instant now) {
         requireAssignee(staffId);
         requireStatus(TicketStatus.IN_PROGRESS, "ticket-not-in-progress", "not in progress");
+        close(now);
+    }
+
+    /** Asks the client whether it is resolved. The question itself is a message, recorded as any other reply. */
+    public void askIfResolved(UUID staffId, Instant now, Instant answerUntil) {
+
+        recordStaffReply(staffId, now);
+        closesAt = answerUntil;
+    }
+
+    /** The client says it is resolved; possible only when asked. */
+    public void confirmResolved(Instant now) {
+
+        if (closesAt == null) {
+            throw new InvalidTicketStateException("resolution-not-asked", "The question is no longer open");
+        }
+
+        close(now);
+    }
+
+    /** The client did not answer in time. */
+    public void closeUnanswered(Instant now) {
+
+        close(now);
+    }
+
+    private void close(Instant now) {
+
         status = TicketStatus.RESOLVED;
+        closesAt = null;
         resolvedAt = now;
         updatedAt = now;
     }

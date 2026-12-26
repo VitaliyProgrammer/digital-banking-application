@@ -55,6 +55,15 @@ export function useReply(ticketId: string) {
   });
 }
 
+export function useConfirmResolved(ticketId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => supportApi.confirmResolved(ticketId),
+    onSuccess: (details) => saveConversation(queryClient, details),
+    onError: () => queryClient.invalidateQueries({ queryKey: supportKeys.ticket(ticketId) }),
+  });
+}
+
 export function useReadTicket(ticketId: string) {
   const queryClient = useQueryClient();
   return useMutation({

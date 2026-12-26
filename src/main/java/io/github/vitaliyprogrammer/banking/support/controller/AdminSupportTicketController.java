@@ -40,7 +40,7 @@ public class AdminSupportTicketController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    @Operation(summary = "Get tickets by status", description = "OPEN is the queue, oldest first")
+    @Operation(summary = "Get tickets by status", description = "OPEN is the queue, oldest first; RESOLVED is the archive, newest first")
     public PageResponseDto<TicketResponseDto> getTickets(
             @RequestParam(defaultValue = "OPEN") TicketStatus status,
             @RequestParam(defaultValue = "0") @Min(0) int page,
@@ -84,6 +84,18 @@ public class AdminSupportTicketController {
                                          @Valid @RequestBody TicketReadRequestDto request) {
 
         return supportTicketService.readAsStaff(staffId, ticketId, request);
+    }
+
+    @PostMapping("/{ticketId}/ask-resolved")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Ask the client whether it is resolved",
+            description = "Sends the question as a message. The ticket closes on \"yes\", or by itself after a few days "
+                    + "without an answer; any other message keeps it in progress")
+    public TicketDetailsResponseDto askIfResolved(@CurrentUserId UUID staffId,
+                                                  @PathVariable UUID ticketId,
+                                                  @Valid @RequestBody TicketReplyRequestDto request) {
+
+        return supportTicketService.askIfResolved(staffId, ticketId, request);
     }
 
     @PostMapping("/{ticketId}/resolve")

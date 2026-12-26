@@ -50,6 +50,11 @@ export const useTakeTicket = (ticketId: string) =>
 export const useStaffReply = (ticketId: string) =>
   useTicketAction<Reply>(ticketId, (reply) => staffSupportApi.reply(ticketId, reply));
 
+export const useAskIfResolved = (ticketId: string) =>
+  useTicketAction<string>(ticketId, (message) =>
+    staffSupportApi.askIfResolved(ticketId, { message, replyToId: null }),
+  );
+
 export const useResolveTicket = (ticketId: string) =>
   useTicketAction<undefined>(ticketId, () => staffSupportApi.resolve(ticketId));
 

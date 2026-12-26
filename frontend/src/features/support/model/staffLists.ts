@@ -1,5 +1,4 @@
 import type { TicketStatus } from '../api/supportApi';
 
-export type StaffList = Extract<TicketStatus, 'OPEN' | 'IN_PROGRESS'>;
-
-export const STAFF_LISTS: readonly StaffList[] = ['OPEN', 'IN_PROGRESS'];
+/** The queue, the tickets being handled and the archive. */
+export const STAFF_LISTS: readonly TicketStatus[] = ['OPEN', 'IN_PROGRESS', 'RESOLVED'];

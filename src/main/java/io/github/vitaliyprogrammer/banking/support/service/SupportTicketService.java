@@ -8,6 +8,7 @@ import io.github.vitaliyprogrammer.banking.support.dto.response.SupportClientVie
 import io.github.vitaliyprogrammer.banking.support.dto.response.TicketDetailsResponseDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.TicketResponseDto;
 import io.github.vitaliyprogrammer.banking.support.entity.status.TicketStatus;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,6 +27,9 @@ public interface SupportTicketService {
     /** Marks the support's messages up to this one as seen by the client. */
     TicketDetailsResponseDto readAsClient(UUID clientId, UUID ticketId, TicketReadRequestDto request);
 
+    /** "Yes, it is resolved": closes the ticket. Only when the employee has asked. */
+    TicketDetailsResponseDto confirmResolved(UUID clientId, UUID ticketId);
+
     // The staff side (SUPPORT, ADMIN).
 
     PageResponseDto<TicketResponseDto> getTickets(TicketStatus status, int page, int size);
@@ -39,8 +43,14 @@ public interface SupportTicketService {
     /** Marks the client's messages up to this one as seen; only for the employee who took the ticket. */
     TicketDetailsResponseDto readAsStaff(UUID staffId, UUID ticketId, TicketReadRequestDto request);
 
+    /** Sends the question and gives the client a limited time to answer it. */
+    TicketDetailsResponseDto askIfResolved(UUID staffId, UUID ticketId, TicketReplyRequestDto question);
+
     TicketDetailsResponseDto resolve(UUID staffId, UUID ticketId);
 
     /** The client's profile and accounts, read-only, and only for the employee who took this ticket. */
     SupportClientViewDto getClientView(UUID staffId, UUID ticketId);
+
+    /** Closes the tickets whose clients did not answer in time. */
+    void closeUnanswered(Instant now);
 }

@@ -1,0 +1,38 @@
+import type { Account } from '@/features/accounts/api/accountsApi';
+import type { User } from '@/features/auth/api/authApi';
+import { request } from '@/shared/api/http';
+import type { Page } from '@/shared/api/page';
+import type { Ticket, TicketDetails, TicketStatus } from './supportApi';
+
+const TICKETS_SHOWN = 100;
+
+/** The client of a ticket, as the employee who took it may see them. */
+export interface TicketClient {
+  client: User;
+  accounts: Account[];
+}
+
+/** The other side of the conversation: for the bank's employees only. */
+export const staffSupportApi = {
+  /** Oldest first: who has waited the longest is answered first. */
+  list: (status: TicketStatus) =>
+    request<Page<Ticket>>(`/admin/support/tickets?status=${status}&size=${TICKETS_SHOWN}`),
+
+  get: (ticketId: string) => request<TicketDetails>(`/admin/support/tickets/${ticketId}`),
+
+  /** From now on only this employee answers. */
+  take: (ticketId: string) =>
+    request<TicketDetails>(`/admin/support/tickets/${ticketId}/take`, { method: 'POST' }),
+
+  reply: (ticketId: string, message: string) =>
+    request<TicketDetails>(`/admin/support/tickets/${ticketId}/messages`, {
+      method: 'POST',
+      body: { message },
+    }),
+
+  resolve: (ticketId: string) =>
+    request<TicketDetails>(`/admin/support/tickets/${ticketId}/resolve`, { method: 'POST' }),
+
+  /** Every look at a client's accounts is written to the bank's audit log. */
+  client: (ticketId: string) => request<TicketClient>(`/admin/support/tickets/${ticketId}/client`),
+};

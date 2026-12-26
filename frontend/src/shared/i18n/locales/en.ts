@@ -132,6 +132,7 @@ export const en: Messages = {
     creditLine: 'Credit line',
     business: 'Sole proprietor & tax',
     support: 'Support',
+    staffSupport: 'Client tickets',
   },
   greeting: {
     day: 'Hello, {{name}}!',
@@ -140,6 +141,7 @@ export const en: Messages = {
   account: {
     menu: 'Profile menu',
     emailConfirmed: 'Email confirmed',
+    employeeSince: 'Bank employee since {{date}}',
     clientSince: 'With the bank since {{date}}',
     theme: 'Theme',
     themes: {
@@ -512,6 +514,32 @@ export const en: Messages = {
       subtitle: 'Money from outside the bank counts as income',
     },
   },
+  staffSupport: {
+    take: 'Take the ticket',
+    takeNote: 'Take the ticket to answer it. From then on only one employee handles it.',
+    someoneElse: 'Another employee is handling this ticket.',
+    resolve: 'Mark as resolved',
+    resolveNote: 'Is it settled? Nobody can write in this ticket after that.',
+    resolved: 'The ticket is resolved.',
+    safety: 'Never ask the client for a PIN, CVV or passwords.',
+    list: { title: 'Client tickets', OPEN: 'Queue', IN_PROGRESS: 'In progress' },
+    empty: {
+      OPEN: 'The queue is empty: everyone is answered.',
+      IN_PROGRESS: 'Nobody is handling a ticket now.',
+    },
+    client: {
+      title: 'Client',
+      note: 'Every look at the accounts is written to the audit log of the bank.',
+      show: 'Show the accounts',
+      loadFailed: 'The client could not be loaded.',
+      accounts: {
+        CLIENT: 'Account',
+        SAVINGS: 'Savings jar',
+        BUSINESS: 'Business account',
+        TAX_RESERVE: 'Put aside for the tax',
+      },
+    },
+  },
   support: {
     loadFailed: 'Your tickets could not be loaded. Refresh the page.',
     safety: 'Never write your PIN, CVV or passwords: the bank does not ask for them.',
@@ -534,6 +562,7 @@ export const en: Messages = {
       messages: 'Conversation with support',
       loadFailed: 'The conversation could not be loaded. Refresh the page.',
       bank: 'Support',
+      client: 'Client',
       you: 'You',
       waiting: 'Your ticket is in the queue. You can add to it meanwhile.',
       resolved: 'This ticket is resolved. Another question? Open a new one.',

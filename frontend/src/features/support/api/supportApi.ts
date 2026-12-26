@@ -7,6 +7,8 @@ export interface Ticket {
   id: string;
   subject: string;
   status: TicketStatus;
+  /** The employee who took it; null while in the queue. */
+  assigneeId: string | null;
   createdAt: string;
   updatedAt: string;
 }

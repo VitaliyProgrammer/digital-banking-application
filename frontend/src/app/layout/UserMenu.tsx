@@ -50,7 +50,7 @@ export function UserMenu() {
             <span className={styles.email}>{user.email}</span>
             {user.emailConfirmed && <span className={styles.confirmed}>✓ {t('account.emailConfirmed')}</span>}
             <span className={styles.since}>
-              {t('account.clientSince', {
+              {t(user.role === 'CLIENT' ? 'account.clientSince' : 'account.employeeSince', {
                 date: `${formatDayMonth(since, currentLanguage())} ${since.year}`,
               })}
             </span>

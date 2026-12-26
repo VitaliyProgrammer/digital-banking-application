@@ -9,6 +9,7 @@ import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { GuestOnly } from '@/features/auth/routes/GuestOnly';
 import { RequireAuth } from '@/features/auth/routes/RequireAuth';
+import { RequireRole } from '@/features/auth/routes/RequireRole';
 import { BusinessPage } from '@/features/business/pages/BusinessPage';
 import { CashbackPage } from '@/features/cashback/pages/CashbackPage';
 import { CreditLinePage } from '@/features/credit/pages/CreditLinePage';
@@ -18,12 +19,13 @@ import { PaymentsPage } from '@/features/payments/pages/PaymentsPage';
 import { TransfersPage } from '@/features/payments/pages/TransfersPage';
 import { ReceiptsPage } from '@/features/receipts/pages/ReceiptsPage';
 import { SavingsPage } from '@/features/savings/pages/SavingsPage';
+import { StaffSupportPage } from '@/features/support/pages/StaffSupportPage';
 import { SupportPage } from '@/features/support/pages/SupportPage';
 import { AppLayout } from './layout/AppLayout';
-import { NAVIGATION } from './layout/navigation';
+import { NAVIGATION, STAFF_NAVIGATION, type NavigationItem } from './layout/navigation';
 import type { RouteHandle } from './layout/PageHeading';
 
-/** The screen of every section of the menu. */
+/** The screen of every section of both menus. */
 const SCREENS: Partial<Record<string, ReactNode>> = {
   '/': <HomePage />,
   '/accounts': <AccountsPage />,
@@ -37,12 +39,13 @@ const SCREENS: Partial<Record<string, ReactNode>> = {
   '/credit-line': <CreditLinePage />,
   '/business': <BusinessPage />,
   '/support': <SupportPage />,
+  '/staff/support': <StaffSupportPage />,
 };
 
-const sections: RouteObject[] = NAVIGATION.map((item) => {
+const toRoute = (item: NavigationItem): RouteObject => {
   const handle: RouteHandle = item.path === '/' ? {} : { title: item.label };
   return { path: item.path, element: SCREENS[item.path], handle };
-});
+};
 
 export const routes: RouteObject[] = [
   {
@@ -58,7 +61,21 @@ export const routes: RouteObject[] = [
   { path: '/confirm-email', element: <ConfirmEmailPage /> },
   {
     element: <RequireAuth />,
-    children: [{ element: <AppLayout />, children: sections }],
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          {
+            element: <RequireRole roles={['CLIENT']} otherwise="/staff/support" />,
+            children: NAVIGATION.map(toRoute),
+          },
+          {
+            element: <RequireRole roles={['SUPPORT', 'ADMIN']} otherwise="/" />,
+            children: STAFF_NAVIGATION.map(toRoute),
+          },
+        ],
+      },
+    ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
 ];

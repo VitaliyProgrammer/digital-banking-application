@@ -5,6 +5,11 @@ import { supportApi, type TicketDetails } from '../api/supportApi';
 const CONVERSATION_REFRESH_MS = 10_000;
 const LIST_REFRESH_MS = 30_000;
 
+/** Nothing is ever added to a resolved ticket, so it is not asked for again. */
+export function conversationRefresh(details: TicketDetails | undefined): number | false {
+  return details?.ticket.status === 'RESOLVED' ? false : CONVERSATION_REFRESH_MS;
+}
+
 const supportKeys = {
   list: ['support', 'tickets'] as const,
   ticket: (ticketId: string) => ['support', 'ticket', ticketId] as const,
@@ -28,9 +33,7 @@ export function useTicket(ticketId: string) {
   return useQuery({
     queryKey: supportKeys.ticket(ticketId),
     queryFn: () => supportApi.get(ticketId),
-    // Nothing is ever added to a resolved ticket.
-    refetchInterval: ({ state }) =>
-      state.data?.ticket.status === 'RESOLVED' ? false : CONVERSATION_REFRESH_MS,
+    refetchInterval: ({ state }) => conversationRefresh(state.data),
   });
 }
 

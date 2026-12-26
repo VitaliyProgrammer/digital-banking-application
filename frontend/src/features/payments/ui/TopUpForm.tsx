@@ -19,7 +19,15 @@ const QUICK_AMOUNTS = [500, 1000, 5000];
 
 type Outcome = { tone: 'success' | 'error'; text: string } | null;
 
-export function TopUpForm({ account }: { account: Account }) {
+interface TopUpFormProps {
+  account: Account;
+  title?: string;
+  subtitle?: string;
+  /** Exact sums to put in with one press, instead of the round ones. */
+  suggestions?: { label: string; amount: number }[];
+}
+
+export function TopUpForm({ account, title, subtitle, suggestions = [] }: TopUpFormProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const fieldErrorText = useFieldErrorText();
@@ -42,11 +50,16 @@ export function TopUpForm({ account }: { account: Account }) {
   if (account.status !== 'ACTIVE') {
     return (
       <Panel className={styles.panel}>
-        <PanelTitle>{t('accounts.topUp.title')}</PanelTitle>
+        <PanelTitle>{title ?? t('accounts.topUp.title')}</PanelTitle>
         <PanelMessage>{t('accounts.topUp.unavailable')}</PanelMessage>
       </Panel>
     );
   }
+
+  const pick = (amount: number) => {
+    setOutcome(null);
+    setValue('amount', String(amount), { shouldValidate: true });
+  };
 
   const onSubmit = ({ amount }: TopUpFormOutput) => {
     setOutcome(null);
@@ -70,8 +83,8 @@ export function TopUpForm({ account }: { account: Account }) {
   return (
     <Panel className={styles.panel}>
       <div>
-        <PanelTitle>{t('accounts.topUp.title')}</PanelTitle>
-        <p className={styles.subtitle}>{t('accounts.topUp.subtitle')}</p>
+        <PanelTitle>{title ?? t('accounts.topUp.title')}</PanelTitle>
+        <p className={styles.subtitle}>{subtitle ?? t('accounts.topUp.subtitle')}</p>
       </div>
 
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -87,14 +100,18 @@ export function TopUpForm({ account }: { account: Account }) {
           {...register('amount', { onChange: () => setOutcome(null) })}
         />
 
-        <QuickAmounts
-          aria-label={t('accounts.topUp.quick')}
-          amounts={QUICK_AMOUNTS}
-          onPick={(amount) => {
-            setOutcome(null);
-            setValue('amount', String(amount), { shouldValidate: true });
-          }}
-        />
+        {suggestions.length > 0 ? (
+          <div className={styles.suggestions} role="group" aria-label={t('accounts.topUp.quick')}>
+            {suggestions.map(({ label, amount }) => (
+              <button key={label} type="button" className={styles.suggestion} onClick={() => pick(amount)}>
+                <span>{label}</span>
+                <strong>{formatMoney(amount, account.currency, language)}</strong>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <QuickAmounts aria-label={t('accounts.topUp.quick')} amounts={QUICK_AMOUNTS} onPick={pick} />
+        )}
 
         <Button type="submit" fullWidth loading={topUp.isPending}>
           {t('accounts.topUp.submit')}

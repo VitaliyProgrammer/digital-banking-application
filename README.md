@@ -43,7 +43,7 @@ What makes it more than CRUD is **what happens when things go wrong**: two reque
 | 🎁 | **Cashback** | By bill category, with a monthly cap, paid monthly |
 | 🏛️ | **Credit** | Automatic scoring with manual review of the grey zone; credit line, statements, minimum payment, interest and late fees |
 | 🔔 | **Notifications** | In-app notifications for every event, email for the important ones |
-| 🎧 | **Support** | Tickets with a staff queue; employees see a client's accounts only for their own ticket |
+| 🎧 | **Support** | Tickets as a chat: replies with a quote, "sent" and "seen" marks, a staff queue, "is it resolved?" with a yes/no answer, an archive; employees see a client's accounts only for their own ticket |
 | 🕵️ | **Audit** | Append-only log of every staff action, searchable by admins |
 | 🌐 | **Languages** | Ukrainian and English: the web client switches at once, the API answers errors in the language of `Accept-Language` |
 
@@ -189,7 +189,7 @@ The first admin is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (f
 | Layer | Technology |
 |---|---|
 | Language & framework | Java 25 (virtual threads), Spring Boot 4.1, Spring Security (OAuth2 resource server), Spring Data JPA, Hibernate 7 |
-| Data | PostgreSQL 17, Flyway (22 migrations), Redis 8 |
+| Data | PostgreSQL 17, Flyway (39 migrations), Redis 8 |
 | Messaging | RabbitMQ 4.1, Spring AMQP |
 | Documents & mail | PDFBox, Jakarta Mail (Mailpit locally) |
 | Observability | Micrometer, Prometheus, Grafana |
@@ -225,10 +225,31 @@ About a minute later:
 | 🖥️ The web client | <http://localhost:8080> |
 | 📚 API, try every endpoint in the browser | <http://localhost:8080/swagger-ui.html> |
 | 📧 Emails the bank sends (receipts, notifications) | <http://localhost:8025> |
-| 🧑‍💼 Demo admin (credit queue, rates, audit) | `admin@bank.local` / `demo-admin-password` |
+| 🧑‍💼 Demo admin (support desk in the web client; credit queue, rates and audit in the API) | `admin@bank.local` / `demo-admin-password` |
 | 🛑 Stop | `docker compose -f docker-compose.demo.yml down` |
 
-**The web client** ([`frontend/`](frontend)) is React + TypeScript, served by the bank itself under `/app`, in Ukrainian and English. It is being built screen by screen from the approved design: logging in, registration and password reset are there; the rest of the bank follows.
+**The web client** ([`frontend/`](frontend)) is React + TypeScript, served by the bank itself under `/app`, in Ukrainian and English. Every section a client needs is there: accounts, cards, transfers, payments, receipts, exchange, savings, cashback, the credit line, a sole proprietor's taxes and support. For employees there is the support desk.
+
+### 🎧 See both sides in two minutes: the support chat
+
+Open the bank in two windows next to each other, a normal one and a **private (incognito)** one, so that each has its own login.
+
+| | 👤 Normal window: the client | 🧑‍💼 Private window: the bank's employee |
+|---|---|---|
+| 1 | Register and log in | Log in as `admin@bank.local` / `demo-admin-password` |
+| 2 | **Support** → describe a problem and send it: a ✓ appears | The ticket is in the **Queue** → **Take the ticket** |
+| 3 | The ✓ gets an 👁: the employee has seen it | Answer, or press the arrow next to a message to quote it |
+| 4 | The answer appears by itself, signed by a specialist | Press **Ask if it is resolved** |
+| 5 | Press **Yes, resolved**: the ticket moves to the **Archive** | It is in the employee's **Archive** too |
+
+New messages and marks appear within about ten seconds, without reloading the page.
+
+What to look for:
+
+- **An employee cannot handle their own ticket**, and only the one who took it may answer. The server checks it, not just the screen.
+- **Messages cannot be edited or deleted**, by anyone: the database itself refuses. A correction is a new message.
+- **Press "No"** and the conversation goes on. Say nothing for three days, and the ticket closes by itself.
+- **Every look at the client's accounts** is written to the audit log.
 
 **Or a first tour in Swagger:** `POST /authentication/register` → `POST /authentication/login` → press **Authorize** and paste the `accessToken` → `POST /accounts` (`{"currency": "UAH"}`) → `POST /payments/top-up` → `GET /accounts/{id}/transactions`. To send money out, first open the link from the confirmation email: it is waiting at <http://localhost:8025>.
 

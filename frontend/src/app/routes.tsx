@@ -18,12 +18,12 @@ import { PaymentsPage } from '@/features/payments/pages/PaymentsPage';
 import { TransfersPage } from '@/features/payments/pages/TransfersPage';
 import { ReceiptsPage } from '@/features/receipts/pages/ReceiptsPage';
 import { SavingsPage } from '@/features/savings/pages/SavingsPage';
-import { SectionPlaceholder } from '@/pages/SectionPlaceholder';
+import { SupportPage } from '@/features/support/pages/SupportPage';
 import { AppLayout } from './layout/AppLayout';
 import { NAVIGATION } from './layout/navigation';
 import type { RouteHandle } from './layout/PageHeading';
 
-/** The screens built so far; every other section of the menu shows a placeholder until its branch. */
+/** The screen of every section of the menu. */
 const SCREENS: Partial<Record<string, ReactNode>> = {
   '/': <HomePage />,
   '/accounts': <AccountsPage />,
@@ -36,11 +36,12 @@ const SCREENS: Partial<Record<string, ReactNode>> = {
   '/cashback': <CashbackPage />,
   '/credit-line': <CreditLinePage />,
   '/business': <BusinessPage />,
+  '/support': <SupportPage />,
 };
 
 const sections: RouteObject[] = NAVIGATION.map((item) => {
   const handle: RouteHandle = item.path === '/' ? {} : { title: item.label };
-  return { path: item.path, element: SCREENS[item.path] ?? <SectionPlaceholder />, handle };
+  return { path: item.path, element: SCREENS[item.path], handle };
 });
 
 export const routes: RouteObject[] = [

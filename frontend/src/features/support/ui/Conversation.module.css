@@ -1,0 +1,150 @@
+.panel {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.subject {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.messages {
+  min-height: 260px;
+  max-height: 480px;
+  margin: 0 -12px;
+  /* Room for the tails. */
+  padding: 4px 14px 10px;
+  overflow-y: auto;
+  /* Keeps the newest message in sight, also when a font changes the height. */
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: var(--radius-lg);
+}
+
+/* A short conversation still starts at the top. */
+.days {
+  margin-bottom: auto;
+}
+
+.messages:focus-visible {
+  outline: 2px solid var(--color-indicator);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.day + .day {
+  margin-top: 18px;
+}
+
+.date {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-segment);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-text-soft);
+}
+
+.message {
+  --bubble: var(--color-segment);
+  position: relative;
+  max-width: min(78%, 560px);
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--bubble);
+}
+
+/* The tail grows out of the lower corner. */
+.message::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 16px;
+  background: var(--bubble);
+}
+
+.own {
+  --bubble: var(--color-mint);
+  align-self: flex-end;
+  border-bottom-right-radius: 0;
+}
+
+.own::after {
+  left: calc(100% - 0.5px);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.bank {
+  align-self: flex-start;
+  border-bottom-left-radius: 0;
+}
+
+.bank::after {
+  right: calc(100% - 0.5px);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.author {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--color-brand-dark);
+}
+
+.body {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  text-align: right;
+  color: var(--color-text-soft);
+}
+
+.note {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.resolved {
+  padding: 16px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 20px;
+  }
+
+  .message {
+    max-width: 88%;
+  }
+}

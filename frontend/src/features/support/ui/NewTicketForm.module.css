@@ -1,0 +1,34 @@
+.panel {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.note {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.submit {
+  align-self: flex-start;
+  min-width: 220px;
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 20px;
+  }
+
+  .submit {
+    align-self: stretch;
+  }
+}

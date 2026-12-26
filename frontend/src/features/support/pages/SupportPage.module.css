@@ -1,0 +1,45 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.list,
+.chosen {
+  min-width: 0;
+}
+
+.message {
+  padding: 24px;
+}
+
+.back {
+  display: none;
+}
+
+.backIcon {
+  transform: rotate(90deg);
+}
+
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page:not(.opened) .chosen,
+  .opened .list {
+    display: none;
+  }
+
+  .chosen {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .back {
+    display: inline-flex;
+    align-self: flex-start;
+  }
+}

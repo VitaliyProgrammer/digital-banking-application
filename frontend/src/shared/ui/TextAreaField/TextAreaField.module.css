@@ -1,0 +1,29 @@
+.field {
+  composes: field from '../TextField/TextField.module.css';
+}
+
+.label {
+  composes: label from '../TextField/TextField.module.css';
+}
+
+.area {
+  composes: input from '../TextField/TextField.module.css';
+  display: block;
+  height: auto;
+  min-height: 140px;
+  padding: 13px 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.invalid {
+  composes: invalid from '../TextField/TextField.module.css';
+}
+
+.message {
+  composes: message from '../TextField/TextField.module.css';
+}
+
+.error {
+  composes: error from '../TextField/TextField.module.css';
+}

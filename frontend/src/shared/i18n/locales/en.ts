@@ -165,9 +165,6 @@ export const en: Messages = {
     today: 'today, {{time}}',
     yesterday: 'yesterday, {{time}}',
   },
-  section: {
-    soon: 'This section arrives in the next updates of the internet bank.',
-  },
   operations: {
     balanceAfter: 'balance {{amount}}',
     types: {
@@ -459,7 +456,7 @@ export const en: Messages = {
     groups: { GROUP_1: 'Group\u00A01', GROUP_2: 'Group\u00A02', GROUP_3: 'Group\u00A03' },
     open: {
       title: 'Open a business account',
-      subtitle: 'Fill it in as in your registration extract.',
+      subtitle: 'For entrepreneurs registered in Ukraine. Fill it in as in your registration extract.',
       benefits: {
         account: 'An account of its own and a black card in gold: business money stays apart from yours',
         jar: 'For group 3 the tax is put aside from every income by itself',
@@ -513,6 +510,38 @@ export const en: Messages = {
     topUp: {
       title: 'Top-up from outside',
       subtitle: 'Money from outside the bank counts as income',
+    },
+  },
+  support: {
+    loadFailed: 'Your tickets could not be loaded. Refresh the page.',
+    safety: 'Never write your PIN, CVV or passwords: the bank does not ask for them.',
+    statuses: { OPEN: 'Waiting', IN_PROGRESS: 'In progress', RESOLVED: 'Resolved' },
+    list: {
+      title: 'My tickets',
+      new: 'New ticket',
+      back: 'All tickets',
+    },
+    new: {
+      title: 'Write to support',
+      subtitle: 'Tell us what happened. The answer will appear here, and we will send you a notification.',
+      subject: 'Subject',
+      subjectPlaceholder: 'E.g. a transfer has not arrived',
+      message: 'Message',
+      messagePlaceholder: 'When it happened, the amount, what you see on the screen',
+      submit: 'Send the ticket',
+    },
+    conversation: {
+      messages: 'Conversation with support',
+      loadFailed: 'The conversation could not be loaded. Refresh the page.',
+      bank: 'Support',
+      you: 'You',
+      waiting: 'Your ticket is in the queue. You can add to it meanwhile.',
+      resolved: 'This ticket is resolved. Another question? Open a new one.',
+    },
+    reply: {
+      label: 'Your message',
+      placeholder: 'Write a message',
+      send: 'Send',
     },
   },
   exchange: {

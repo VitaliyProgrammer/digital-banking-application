@@ -5,12 +5,13 @@ import { ApiError, NETWORK_ERROR_CODE } from '@/shared/api/ApiError';
 import { useIdempotencyKey } from '@/shared/lib/useIdempotencyKey';
 import type { Payment } from '../api/paymentsApi';
 
-/** Every money movement changes balances, statements and "where the money went"; a paid bill earns cashback. */
+/** Every money movement changes balances, statements and "where the money went"; a paid bill earns cashback, a sole proprietor's income is taxed. */
 const AFFECTED_BY_PAYMENTS = [
   accountKeys.all,
   // Any money that arrives repays the debt, any card payment may take from the limit.
   creditKeys.line,
   ['savings'],
+  ['business'],
   ['spending'],
   ['cashback'],
   ['notifications'],

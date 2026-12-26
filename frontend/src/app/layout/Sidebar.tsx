@@ -31,7 +31,6 @@ export function Sidebar({ open, onNavigate }: SidebarProps) {
                   onClick={onNavigate}
                 >
                   {t(`nav.${item.label}`)}
-                  {item.tag && <span className={styles.tag}>{t(`nav.${item.tag}`)}</span>}
                 </NavLink>
               </li>
             ))}

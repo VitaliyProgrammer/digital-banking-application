@@ -56,8 +56,9 @@
   left: 10px;
 }
 
+/* Ends where the highlight of the number ends. */
 .right {
-  right: 10px;
+  right: 0;
 }
 
 /* Only a mouse can point at the number without pressing it; a finger sees the answer after the press. */

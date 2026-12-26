@@ -10,6 +10,7 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidHomeDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
@@ -65,6 +66,9 @@ public interface PaymentService {
 
     /** Typed by the client in earlier bills, the last one paid first. */
     List<PaidCompanyDto> getPaidCompanies(UUID userId);
+
+    /** The address and the personal account of the last bill of a home, to start the next one from. */
+    PaidHomeDto getLastPaidHome(UUID userId);
 
     /** Any provider by id, also an inactive one: an old payment still shows who was paid. */
     ProviderResponseDto getProvider(UUID providerId);

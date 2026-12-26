@@ -47,7 +47,7 @@ What makes it more than CRUD is **what happens when things go wrong**: two reque
 | 🕵️ | **Audit** | Append-only log of every staff action, searchable by admins |
 | 🌐 | **Languages** | Ukrainian and English: the web client switches at once, the API answers errors in the language of `Accept-Language` |
 
-**73 REST endpoints** (plus 2 of the built-in fake providers for the demo), documented with OpenAPI: <http://localhost:8080/swagger-ui.html>.
+**74 REST endpoints** (plus 2 of the built-in fake providers for the demo), documented with OpenAPI: <http://localhost:8080/swagger-ui.html>.
 
 Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem with a stable `code` for programs and a
 `detail` for people, in the client's language (English when the header is missing or names another language):
@@ -189,7 +189,7 @@ The first admin is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (f
 | Layer | Technology |
 |---|---|
 | Language & framework | Java 25 (virtual threads), Spring Boot 4.1, Spring Security (OAuth2 resource server), Spring Data JPA, Hibernate 7 |
-| Data | PostgreSQL 17, Flyway (39 migrations), Redis 8 |
+| Data | PostgreSQL 17, Flyway (40 migrations), Redis 8 |
 | Messaging | RabbitMQ 4.1, Spring AMQP |
 | Documents & mail | PDFBox, Jakarta Mail (Mailpit locally) |
 | Observability | Micrometer, Prometheus, Grafana |

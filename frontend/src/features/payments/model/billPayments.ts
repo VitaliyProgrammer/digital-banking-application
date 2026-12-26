@@ -29,6 +29,16 @@ export function usePaidCompanies() {
   });
 }
 
+/** The address and the personal account typed the last time, to start from. */
+export function useLastPaidHome() {
+  return useQuery({
+    queryKey: ['last-home'],
+    queryFn: paymentsApi.lastPaidHome,
+    // The form waits for the answer. Without it the client types the address, which is better than a long wait.
+    retry: false,
+  });
+}
+
 export function usePayBill() {
   return usePaymentMutation(paymentsApi.payBill);
 }

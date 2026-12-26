@@ -49,7 +49,11 @@ interface SentBatch {
 }
 
 /** A fake bank that takes the bills at once and learns the providers' answers by the next question. */
-function mockBillsBank({ refused = [], refuseWith }: { refused?: string[]; refuseWith?: Response } = {}) {
+function mockBillsBank({
+  refused = [],
+  refuseWith,
+  lastHome = { city: null, address: null, apartment: null, accountNumber: null },
+}: { refused?: string[]; refuseWith?: Response; lastHome?: object } = {}) {
   const sent: { body: unknown; key: string | null }[] = [];
   const receipts: string[] = [];
   const amounts = new Map<string, number>();
@@ -68,6 +72,7 @@ function mockBillsBank({ refused = [], refuseWith }: { refused?: string[]; refus
     if (url === '/cards') return json(TWO_CARDS);
     if (url === '/bill-payments/providers') return json(PROVIDERS);
     if (url === '/bill-payments/companies') return json(SAVED);
+    if (url === '/bill-payments/last-home') return json(lastHome);
     if (url.startsWith('/bill-payments/fee?')) {
       const amount = Number(new URLSearchParams(url.split('?')[1]).get('amount'));
       return json({ currency: 'UAH', amount, fee: 1, total: amount + 1 });
@@ -250,6 +255,20 @@ describe('PaymentsPage', () => {
     expect((bank.sent[0]?.body as SentBatch).bills).toEqual([
       { providerId: 'own-GAS-UAH', accountNumber: '4410012345', amount: 90, companyName: 'Газ України' },
     ]);
+  });
+
+  it('fills in the address and the personal account of the last payment', async () => {
+    mockBillsBank({
+      lastHome: { city: 'Стрий', address: 'вул. Нова, 1', apartment: null, accountNumber: '7720054321' },
+    });
+    renderApp('/payments', { loggedIn: true });
+    await userEvent.click(await screen.findByRole('button', { name: 'Вода' }));
+
+    expect(screen.getByLabelText('Місто')).toHaveValue('Стрий');
+    expect(screen.getByLabelText('Вулиця і будинок')).toHaveValue('вул. Нова, 1');
+    expect(screen.getByLabelText('Квартира')).toHaveValue('');
+    expect(screen.getByLabelText('Особовий рахунок')).toHaveValue('7720054321');
+    expect(screen.getByLabelText('Сума')).toHaveValue('');
   });
 
   it('offers the services typed before for something not in the tiles', async () => {

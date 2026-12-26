@@ -78,6 +78,13 @@ public class Payment {
 
     private String payerAddress;
 
+    /** The same address in parts, to fill in the next payment. */
+    private String payerCity;
+
+    private String payerStreet;
+
+    private String payerApartment;
+
     /** Only for a bill of the OTHER category: what is paid, as the client typed it. */
     private String serviceName;
 
@@ -164,6 +171,13 @@ public class Payment {
         this.batchId = batchId;
         this.payerName = payerName;
         this.payerAddress = payerAddress;
+    }
+
+    public void rememberHome(String city, String street, String apartment) {
+
+        this.payerCity = city;
+        this.payerStreet = street;
+        this.payerApartment = apartment;
     }
 
     public void nameService(String serviceName, String companyName) {

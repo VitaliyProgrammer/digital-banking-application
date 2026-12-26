@@ -6,6 +6,7 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.BillBatchRequestD
 import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidHomeDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.service.PaymentService;
@@ -63,6 +64,16 @@ public class BillPaymentController {
     public List<PaidCompanyDto> getPaidCompanies(@CurrentUserId UUID userId) {
 
         return paymentService.getPaidCompanies(userId);
+    }
+
+    @GetMapping("/last-home")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Get my last home",
+            description = "The address and the personal account of your last bill, to start the next one from. "
+                    + "Every field is null before the first bill. A refused bill does not count: the number may have a mistake")
+    public PaidHomeDto getLastPaidHome(@CurrentUserId UUID userId) {
+
+        return paymentService.getLastPaidHome(userId);
     }
 
     @GetMapping("/fee")

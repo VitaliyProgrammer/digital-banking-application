@@ -32,6 +32,7 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TransferRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidHomeDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.ProviderResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.SpendingResponseDto;
@@ -279,6 +280,15 @@ public class PaymentServiceImpl implements PaymentService {
     public List<PaidCompanyDto> getPaidCompanies(UUID userId) {
 
         return paymentRepository.findPaidCompanies(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaidHomeDto getLastPaidHome(UUID userId) {
+
+        return paymentRepository.findLastPaidHome(userId)
+                .map(PaidHomeDto::from)
+                .orElse(PaidHomeDto.NONE);
     }
 
     @Override
@@ -534,6 +544,7 @@ public class PaymentServiceImpl implements PaymentService {
         payment.attachCards(card.id(), null);
         if (order.batchId() != null) {
             payment.joinBatch(order.batchId(), order.payerName(), order.payerAddress());
+            payment.rememberHome(order.city(), order.street(), order.apartment());
         }
         if (namedByClient) {
             payment.nameService(unlistedService ? order.serviceName().strip() : null, company);
@@ -792,18 +803,24 @@ public class PaymentServiceImpl implements PaymentService {
             UUID batchId,
             String payerName,
             String payerAddress,
+            String city,
+            String street,
+            String apartment,
             String serviceName,
             String companyName
     ) {
 
         static BillOrder of(BillPaymentRequestDto request, String accountNumber) {
             return new BillOrder(request.providerId(), accountNumber, request.fromCardId(), request.amount(),
-                    null, null, null, null, null);
+                    null, null, null, null, null, null, null, null);
         }
 
         static BillOrder of(UUID batchId, BillBatchRequestDto request, BillBatchRequestDto.Bill bill) {
             return new BillOrder(bill.providerId(), bill.accountNumber(), request.fromCardId(), bill.amount(),
-                    batchId, request.payerName(), request.payerAddress(), bill.serviceName(), bill.companyName());
+                    batchId, request.payerName(), request.payerAddress(),
+                    request.city().strip(), request.address().strip(),
+                    isBlank(request.apartment()) ? null : request.apartment().strip(),
+                    bill.serviceName(), bill.companyName());
         }
     }
 }

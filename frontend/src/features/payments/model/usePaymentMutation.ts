@@ -17,6 +17,7 @@ const AFFECTED_BY_PAYMENTS = [
   ['notifications'],
   ['receipts'],
   ['paid-companies'],
+  ['last-home'],
 ] as const;
 
 export function refreshAfterPayment(queryClient: QueryClient) {

@@ -11,17 +11,15 @@ const FAILED_SHOWN_MS = 5000;
 type Outcome = 'copied' | 'failed' | null;
 
 interface CardNumberButtonProps {
-  /** The number as printed on this side of the card. */
+  /** The number as printed on the card. */
   children: ReactNode;
-  /** The full number: on the front it is asked from the bank only now, on the back it is already there. */
+  /** The full number: the card shows only the end of it, so the bank is asked at the click. */
   getNumber: () => Promise<string>;
-  /** Where the hint is shown, so that it covers nothing useful: above the right or the left end of the number. */
-  hintAt: 'left' | 'right';
   className?: string;
 }
 
 /** The number on a card that copies itself: 16 digits without spaces, as the forms of shops expect them. */
-export function CardNumberButton({ children, getNumber, hintAt, className }: CardNumberButtonProps) {
+export function CardNumberButton({ children, getNumber, className }: CardNumberButtonProps) {
   const { t } = useTranslation();
   const [outcome, setOutcome] = useState<Outcome>(null);
 
@@ -57,7 +55,7 @@ export function CardNumberButton({ children, getNumber, hintAt, className }: Car
       >
         {children}
         <span
-          className={cn(styles.hint, styles[hintAt], outcome && styles.shown, outcome && styles[outcome])}
+          className={cn(styles.hint, outcome && styles.shown, outcome && styles[outcome])}
           aria-hidden="true"
         >
           {outcome === 'copied' ? <CheckIcon size={15} /> : outcome !== 'failed' && <CopyIcon />}

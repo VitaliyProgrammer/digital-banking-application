@@ -25,6 +25,8 @@
 
 .hint {
   position: absolute;
+  /* Ends where the highlight of the number ends. */
+  right: 0;
   bottom: calc(100% + 4px);
   display: inline-flex;
   align-items: center;
@@ -50,15 +52,6 @@
 
 .copied svg {
   stroke-width: 3;
-}
-
-.left {
-  left: 10px;
-}
-
-/* Ends where the highlight of the number ends. */
-.right {
-  right: 0;
 }
 
 /* Only a mouse can point at the number without pressing it; a finger sees the answer after the press. */

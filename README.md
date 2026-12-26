@@ -230,26 +230,32 @@ About a minute later:
 
 **The web client** ([`frontend/`](frontend)) is React + TypeScript, served by the bank itself under `/app`, in Ukrainian and English. Every section a client needs is there: accounts, cards, transfers, payments, receipts, exchange, savings, cashback, the credit line, a sole proprietor's taxes and support. For employees there is the support desk.
 
-### 🎧 See both sides in two minutes: the support chat
+### 🎧 The support chat, from both sides
 
-Open the bank in two windows next to each other, a normal one and a **private (incognito)** one, so that each has its own login.
+Two windows next to each other, two minutes:
 
-| | 👤 Normal window: the client | 🧑‍💼 Private window: the bank's employee |
-|---|---|---|
-| 1 | Register and log in | Log in as `admin@bank.local` / `demo-admin-password` |
-| 2 | **Support** → describe a problem and send it: a ✓ appears | The ticket is in the **Queue** → **Take the ticket** |
-| 3 | The ✓ gets an 👁: the employee has seen it | Answer, or press the arrow next to a message to quote it |
-| 4 | The answer appears by itself, signed by a specialist | Press **Ask if it is resolved** |
-| 5 | Press **Yes, resolved**: the ticket moves to the **Archive** | It is in the employee's **Archive** too |
+- 👤 **The client**: a normal window. Register and log in.
+- 🧑‍💼 **The employee**: a private (incognito) window. Log in as `admin@bank.local` / `demo-admin-password`.
 
-New messages and marks appear within about ten seconds, without reloading the page.
+**Step by step**
 
-What to look for:
+1. 👤 **Ask.** Open <kbd>Support</kbd>, describe a problem and send it. A ✓ means the bank has it.
+2. 🧑‍💼 **Take it.** The ticket is in the <kbd>Queue</kbd>: press <kbd>Take the ticket</kbd>. The client's ✓ gets an 👁, *seen*.
+3. 🧑‍💼 **Answer.** Just write, or press ↩ next to a message to quote it. The client sees a specialist's name.
+4. 🧑‍💼 **Check.** Press <kbd>Ask if it is resolved</kbd>.
+5. 👤 **Close.** Press <kbd>Yes, resolved</kbd>: the ticket moves to the <kbd>Archive</kbd> on both sides.
 
-- **An employee cannot handle their own ticket**, and only the one who took it may answer. The server checks it, not just the screen.
-- **Messages cannot be edited or deleted**, by anyone: the database itself refuses. A correction is a new message.
-- **Press "No"** and the conversation goes on. Say nothing for three days, and the ticket closes by itself.
-- **Every look at the client's accounts** is written to the audit log.
+New messages and marks appear by themselves within about ten seconds.
+
+**The rules behind it**
+
+| Rule | How it is kept |
+|---|---|
+| 🔒 **Nobody handles their own ticket** | The server and the database both refuse |
+| 👥 **One ticket, one employee** | A row lock: of two who press "take" at once, one wins |
+| 📜 **Messages are never edited or deleted** | A database trigger; a correction is a new message |
+| ⏳ **No answer for 3 days** | The ticket closes by itself, and the client is notified |
+| 🕵️ **A look at the client's accounts** | Only for one's own ticket, and written to the audit log |
 
 **Or a first tour in Swagger:** `POST /authentication/register` → `POST /authentication/login` → press **Authorize** and paste the `accessToken` → `POST /accounts` (`{"currency": "UAH"}`) → `POST /payments/top-up` → `GET /accounts/{id}/transactions`. To send money out, first open the link from the confirmation email: it is waiting at <http://localhost:8025>.
 

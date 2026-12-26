@@ -4,9 +4,9 @@ import io.github.vitaliyprogrammer.banking.common.exception.ApplicationException
 import org.springframework.http.HttpStatus;
 
 /** Also for a message of another ticket: its existence is not revealed. */
-public class QuotedMessageNotFoundException extends ApplicationException {
+public class TicketMessageNotFoundException extends ApplicationException {
 
-    public QuotedMessageNotFoundException() {
-        super(HttpStatus.NOT_FOUND, "quoted-message-not-found", "The message being answered is not in this ticket");
+    public TicketMessageNotFoundException() {
+        super(HttpStatus.NOT_FOUND, "ticket-message-not-found", "There is no such message in this ticket");
     }
 }

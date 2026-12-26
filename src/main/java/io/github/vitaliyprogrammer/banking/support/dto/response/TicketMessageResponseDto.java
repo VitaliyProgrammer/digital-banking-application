@@ -10,11 +10,13 @@ public record TicketMessageResponseDto(
         boolean fromStaff,
         String body,
         UUID replyToId,
+        /* Whether the other side has seen it. */
+        boolean read,
         Instant createdAt
 ) {
 
-    public static TicketMessageResponseDto from(TicketMessage message) {
+    public static TicketMessageResponseDto from(TicketMessage message, boolean read) {
         return new TicketMessageResponseDto(message.getId(), message.isFromStaff(), message.getBody(),
-                message.getReplyToId(), message.getCreatedAt());
+                message.getReplyToId(), read, message.getCreatedAt());
     }
 }

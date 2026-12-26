@@ -47,6 +47,12 @@ public class SupportTicket {
 
     private Instant resolvedAt;
 
+    /** The time of the newest message the client has seen. */
+    private Instant clientReadUpTo;
+
+    /** The same for the employee who took the ticket. */
+    private Instant staffReadUpTo;
+
     public static SupportTicket open(UUID clientId, String subject, Instant now) {
         SupportTicket ticket = new SupportTicket();
         ticket.clientId = clientId;
@@ -87,6 +93,32 @@ public class SupportTicket {
         status = TicketStatus.RESOLVED;
         resolvedAt = now;
         updatedAt = now;
+    }
+
+    /** Reading is not a change of the ticket: neither its status nor its last activity moves. */
+    public void markReadByClient(TicketMessage newest) {
+
+        clientReadUpTo = later(clientReadUpTo, newest.getCreatedAt());
+    }
+
+    /** Only the employee who handles the ticket: a colleague glancing at the queue has not answered for the bank. */
+    public void markReadByStaff(UUID staffId, TicketMessage newest) {
+
+        requireAssignee(staffId);
+        staffReadUpTo = later(staffReadUpTo, newest.getCreatedAt());
+    }
+
+    /** Whether the other side has seen the message. */
+    public boolean isRead(TicketMessage message) {
+
+        Instant readUpTo = message.isFromStaff() ? clientReadUpTo : staffReadUpTo;
+        return readUpTo != null && !message.getCreatedAt().isAfter(readUpTo);
+    }
+
+    /** A late request from another tab must not make read messages unread again. */
+    private static Instant later(Instant current, Instant candidate) {
+
+        return current == null || candidate.isAfter(current) ? candidate : current;
     }
 
     public void requireAssignee(UUID staffId) {

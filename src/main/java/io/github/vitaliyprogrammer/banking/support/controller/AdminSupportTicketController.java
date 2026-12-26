@@ -3,6 +3,7 @@ package io.github.vitaliyprogrammer.banking.support.controller;
 import io.github.vitaliyprogrammer.banking.common.configuration.OpenApiConfiguration;
 import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
 import io.github.vitaliyprogrammer.banking.common.security.CurrentUserId;
+import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReadRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReplyRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.SupportClientViewDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.TicketDetailsResponseDto;
@@ -73,6 +74,16 @@ public class AdminSupportTicketController {
                                           @Valid @RequestBody TicketReplyRequestDto request) {
 
         return supportTicketService.replyAsStaff(staffId, ticketId, request);
+    }
+
+    @PostMapping("/{ticketId}/read")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Mark messages as seen", description = "The client's messages up to the given one; only for the employee who took the ticket")
+    public TicketDetailsResponseDto read(@CurrentUserId UUID staffId,
+                                         @PathVariable UUID ticketId,
+                                         @Valid @RequestBody TicketReadRequestDto request) {
+
+        return supportTicketService.readAsStaff(staffId, ticketId, request);
     }
 
     @PostMapping("/{ticketId}/resolve")

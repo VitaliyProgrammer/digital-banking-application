@@ -12,6 +12,7 @@ import io.github.vitaliyprogrammer.banking.account.service.AccountService;
 import io.github.vitaliyprogrammer.banking.identity.repository.UserRepository;
 import io.github.vitaliyprogrammer.banking.identity.service.AccessTokenService;
 import io.github.vitaliyprogrammer.banking.support.dto.request.OpenTicketRequestDto;
+import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReadRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReplyRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.TicketDetailsResponseDto;
 import io.github.vitaliyprogrammer.banking.support.dto.response.TicketMessageResponseDto;
@@ -20,7 +21,7 @@ import io.github.vitaliyprogrammer.banking.support.entity.status.TicketStatus;
 import io.github.vitaliyprogrammer.banking.support.exception.InvalidTicketStateException;
 import io.github.vitaliyprogrammer.banking.support.exception.NotTicketAssigneeException;
 import io.github.vitaliyprogrammer.banking.support.exception.OwnTicketException;
-import io.github.vitaliyprogrammer.banking.support.exception.QuotedMessageNotFoundException;
+import io.github.vitaliyprogrammer.banking.support.exception.TicketMessageNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.exception.TicketNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.service.SupportTicketService;
 import java.util.List;
@@ -157,8 +158,38 @@ class SupportTicketIntegrationTests extends IntegrationTest {
                 new OpenTicketRequestDto("Інше питання", "Який курс?")).ticket().id();
         assertThatThrownBy(() -> supportTicketService.replyAsClient(otherClient, otherTicketId,
                 new TicketReplyRequestDto("Чуже повідомлення", question)))
-                .isInstanceOf(QuotedMessageNotFoundException.class);
+                .isInstanceOf(TicketMessageNotFoundException.class);
         assertThat(supportTicketService.getMyTicket(otherClient, otherTicketId).messages()).hasSize(1);
+    }
+
+    @Test
+    void eachSideSeesHowFarTheOtherHasRead() {
+        UUID question = supportTicketService.getMyTicket(clientId, ticketId).messages().getFirst().id();
+        UUID support = createStaff("SUPPORT");
+        supportTicketService.take(support, ticketId);
+
+        // Neither a colleague nor taking the ticket marks anything: only reading it does.
+        assertThatThrownBy(() -> supportTicketService.readAsStaff(createStaff("SUPPORT"), ticketId,
+                new TicketReadRequestDto(question)))
+                .isInstanceOf(NotTicketAssigneeException.class);
+        assertThat(readMarks()).containsExactly(false);
+
+        supportTicketService.readAsStaff(support, ticketId, new TicketReadRequestDto(question));
+        supportTicketService.replyAsClient(clientId, ticketId, new TicketReplyRequestDto("І ще одне", null));
+        UUID answer = supportTicketService.replyAsStaff(support, ticketId,
+                new TicketReplyRequestDto("Перевіряємо", null)).messages().getLast().id();
+        assertThat(readMarks()).containsExactly(true, false, false);
+
+        supportTicketService.readAsClient(clientId, ticketId, new TicketReadRequestDto(answer));
+        assertThat(readMarks()).containsExactly(true, false, true);
+
+        // A late request about an older message takes nothing back.
+        supportTicketService.readAsClient(clientId, ticketId, new TicketReadRequestDto(question));
+        assertThat(readMarks()).containsExactly(true, false, true);
+
+        assertThatThrownBy(() -> supportTicketService.readAsClient(createUser(), ticketId,
+                new TicketReadRequestDto(answer)))
+                .isInstanceOf(TicketNotFoundException.class);
     }
 
     @Test
@@ -169,6 +200,12 @@ class SupportTicketIntegrationTests extends IntegrationTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/admin/support/tickets").header("Authorization", bearer(createStaff("ADMIN"))))
                 .andExpect(status().isOk());
+    }
+
+    private List<Boolean> readMarks() {
+        return supportTicketService.getMyTicket(clientId, ticketId).messages().stream()
+                .map(TicketMessageResponseDto::read)
+                .toList();
     }
 
     private UUID createStaff(String role) {

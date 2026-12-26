@@ -21,6 +21,7 @@ const TICKET: TicketDetails = {
       id: 'm1',
       fromStaff: false,
       replyToId: null,
+      read: false,
       body: 'Термінал не приймає',
       createdAt: '2026-11-17T10:00:00Z',
     },
@@ -36,6 +37,7 @@ const takenBy = (assigneeId: string): TicketDetails => ({
 function mockDesk(start: TicketDetails, { tooLate = false } = {}) {
   let details = start;
   const calls: string[] = [];
+  const reads: string[] = [];
 
   mockFetch(({ url, method, body }) => {
     if (url === '/users/me') return json(EMPLOYEE);
@@ -48,6 +50,11 @@ function mockDesk(start: TicketDetails, { tooLate = false } = {}) {
     }
     if (!url.startsWith('/admin/support/tickets/t1')) return undefined;
 
+    if (url.endsWith('/read')) {
+      reads.push((body as { messageId: string }).messageId);
+      details = { ...details, messages: details.messages.map((item) => ({ ...item, read: true })) };
+      return json(details);
+    }
     if (url !== '/admin/support/tickets/t1')
       calls.push(`${method} ${url.replace('/admin/support/tickets', '')}`);
     if (url.endsWith('/take')) {
@@ -63,7 +70,14 @@ function mockDesk(start: TicketDetails, { tooLate = false } = {}) {
         ...details,
         messages: [
           ...details.messages,
-          { id: 'm2', fromStaff: true, replyToId: null, body: text, createdAt: '2026-11-17T10:05:00Z' },
+          {
+            id: 'm2',
+            fromStaff: true,
+            replyToId: null,
+            read: false,
+            body: text,
+            createdAt: '2026-11-17T10:05:00Z',
+          },
         ],
       };
     }
@@ -74,7 +88,7 @@ function mockDesk(start: TicketDetails, { tooLate = false } = {}) {
     return json(details, method === 'POST' ? 201 : 200);
   });
 
-  return { calls };
+  return { calls, reads };
 }
 
 describe('StaffSupportPage', () => {
@@ -90,10 +104,13 @@ describe('StaffSupportPage', () => {
     const desk = mockDesk(TICKET);
     renderApp('/staff/support', { loggedIn: true });
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Взяти в роботу' }));
+    const take = await screen.findByRole('button', { name: 'Взяти в роботу' });
+    expect(desk.reads).toEqual([]);
+    await userEvent.click(take);
     await userEvent.type(await screen.findByLabelText('Ваше повідомлення'), 'Перевіряємо{Enter}');
     expect(await within(screen.getByRole('log')).findByText('Перевіряємо')).toBeInTheDocument();
 
+    expect(desk.reads).toEqual(['m1']);
     await userEvent.click(screen.getByRole('button', { name: 'Позначити вирішеним' }));
     expect(await screen.findByText('Зараз ніхто не веде звернень.')).toBeInTheDocument();
     expect(desk.calls).toEqual(['POST /t1/take', 'POST /t1/messages', 'POST /t1/resolve']);

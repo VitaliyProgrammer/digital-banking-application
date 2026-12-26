@@ -564,6 +564,8 @@ export const en: Messages = {
       bank: 'Support',
       client: 'Client',
       you: 'You',
+      sent: 'Sent',
+      read: 'Seen',
       waiting: 'Your ticket is in the queue. You can add to it meanwhile.',
       resolved: 'This ticket is resolved. Another question? Open a new one.',
     },

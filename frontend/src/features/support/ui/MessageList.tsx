@@ -8,6 +8,7 @@ import { useDayTitle } from '@/shared/lib/useDayTitle';
 import { ReplyIcon } from '@/shared/ui/icons';
 import type { TicketMessage } from '../api/supportApi';
 import styles from './MessageList.module.css';
+import { DeliveryMark } from './DeliveryMark';
 import { MessageQuote } from './MessageQuote';
 import { useAuthorOf, type Viewer } from './useAuthorOf';
 
@@ -77,9 +78,12 @@ export function MessageList({ messages, viewer, onQuote }: MessageListProps) {
                       </button>
                     )}
                     <p className={styles.body}>{message.body}</p>
-                    <time className={styles.time} dateTime={message.createdAt}>
-                      {formatTime(new Date(message.createdAt), language)}
-                    </time>
+                    <span className={styles.meta}>
+                      <time dateTime={message.createdAt}>
+                        {formatTime(new Date(message.createdAt), language)}
+                      </time>
+                      {own && <DeliveryMark read={message.read} />}
+                    </span>
                   </div>
                   {onQuote && (
                     <button

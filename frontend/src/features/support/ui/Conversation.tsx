@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button/Button';
 import type { TicketMessage } from '../api/supportApi';
-import { useReply, useTicket } from '../model/queries';
+import { useReadTicket, useReply, useTicket } from '../model/queries';
+import { useMarkRead } from '../model/useMarkRead';
 import { ConversationPanel } from './ConversationPanel';
 import { ConversationNote } from './ConversationNote';
 import { ReplyForm } from './ReplyForm';
@@ -18,6 +19,8 @@ export function Conversation({ ticketId, onNew }: ConversationProps) {
   const { data: details, isError } = useTicket(ticketId);
   const reply = useReply(ticketId);
   const [quoted, setQuoted] = useState<TicketMessage | null>(null);
+  const { mutate: markRead } = useReadTicket(ticketId);
+  useMarkRead(details?.messages, 'client', markRead);
   const status = details?.ticket.status;
 
   return (

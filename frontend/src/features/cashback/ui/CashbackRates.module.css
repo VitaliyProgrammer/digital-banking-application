@@ -25,6 +25,11 @@
   margin: 0;
 }
 
+/* Two classes: more exact than the size of the pill itself, whatever the order of the files. */
+.rate .percent {
+  font-size: 15px;
+}
+
 .note {
   margin: 0;
   font-size: 15.5px;

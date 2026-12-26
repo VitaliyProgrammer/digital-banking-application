@@ -4,6 +4,25 @@
   gap: 20px;
 }
 
+/* The number and, right under it, the client's own cards that fill it in. */
+.to {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ownLabel {
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}
+
 /* Amount and purpose side by side while there is room: their labels and fields stand on one line. */
 .pair {
   display: grid;

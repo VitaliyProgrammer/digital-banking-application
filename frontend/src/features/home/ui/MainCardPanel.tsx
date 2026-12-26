@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth/model/AuthContext';
 import { BankCard } from '@/features/cards/ui/BankCard';
+import { CardSwitcher } from '@/features/cards/ui/CardSwitcher';
 import { CreditLineNote } from '@/features/credit/ui/CreditLineNote';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -11,7 +12,6 @@ import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import { ExchangeIcon, LockIcon, PayIcon, PinIcon, PlusIcon, SendIcon } from '@/shared/ui/icons';
 import { useMainAccount } from '../model/useMainAccount';
-import { CardSwitcher } from './CardSwitcher';
 import styles from './MainCardPanel.module.css';
 
 const CURRENCY_SIGNS = { UAH: '₴', USD: '$', EUR: '€' } as const;
@@ -42,7 +42,13 @@ export function MainCardPanel({ onSelectCard }: { onSelectCard: (cardId: string)
   return (
     <Panel className={styles.panel}>
       {card && cards.length > 1 && (
-        <CardSwitcher cards={cards} selectedId={card.id} onSelect={onSelectCard} />
+        <CardSwitcher
+          aria-label={t('home.card.choose')}
+          className={styles.switcher}
+          cards={cards}
+          selectedId={card.id}
+          onSelect={onSelectCard}
+        />
       )}
 
       <div className={styles.summary}>

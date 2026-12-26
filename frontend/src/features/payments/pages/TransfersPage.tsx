@@ -20,8 +20,8 @@ const KIND_PARAM = 'to';
 const CARD_PARAM = 'card';
 
 /**
- * Money to another client: by IBAN or to a card. The kind of transfer is in the address
- * (/transfers?to=card&card=…), so a card's page can open a transfer from that very card.
+ * Money to another client or to the client's own card: to a card, unless the address says /transfers?to=iban.
+ * The source may be in the address too (&card=…), so a card's page can open a transfer from that very card.
  */
 export function TransfersPage() {
   const { t } = useTranslation();
@@ -42,7 +42,7 @@ export function TransfersPage() {
     return <BrandLoader area="section" />;
   }
 
-  const kind: TransferKind = searchParams.get(KIND_PARAM) === 'card' ? 'card' : 'iban';
+  const kind: TransferKind = searchParams.get(KIND_PARAM) === 'iban' ? 'iban' : 'card';
   const sources =
     kind === 'iban'
       ? accountSources(accounts.data, cards.data, t)
@@ -60,8 +60,8 @@ export function TransfersPage() {
               aria-label={t('transfers.kind')}
               className={styles.kinds}
               segments={[
-                { value: 'card', label: t('transfers.kinds.card') },
                 { value: 'iban', label: t('transfers.kinds.iban') },
+                { value: 'card', label: t('transfers.kinds.card') },
               ]}
               value={kind}
               onChange={(next) => setSearchParams({ [KIND_PARAM]: next }, { replace: true })}

@@ -473,6 +473,7 @@ export const uk = {
     recipient: {
       iban: 'IBAN отримувача',
       card: 'Номер картки отримувача',
+      own: 'На свою картку:',
       placeholder: {
         iban: 'UA00 0000 0000 0000 0000 0000 0000 0',
         card: '0000 0000 0000 0000',

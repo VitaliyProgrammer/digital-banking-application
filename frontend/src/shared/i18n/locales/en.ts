@@ -591,7 +591,8 @@ export const en: Messages = {
       sent: 'Sent',
       read: 'Seen',
       waiting: 'Your ticket is in the queue. You can add to it meanwhile.',
-      resolved: 'This ticket is resolved. Another question? Open a new one.',
+      resolved: 'This ticket is resolved.',
+      moreQuestions: 'Another question? Open a new one.',
     },
     reply: {
       label: 'Your message',

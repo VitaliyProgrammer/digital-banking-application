@@ -78,7 +78,7 @@ export function StaffConversation({ ticketId, onPin, onTaken, onResolved }: Staf
         {ticket?.status === 'IN_PROGRESS' && !mine && (
           <ConversationNote>{t('staffSupport.someoneElse')}</ConversationNote>
         )}
-        {ticket?.status === 'RESOLVED' && <ConversationNote>{t('staffSupport.resolved')}</ConversationNote>}
+        {ticket?.status === 'RESOLVED' && <ConversationNote success={t('staffSupport.resolved')} />}
         {mine && (
           <>
             <ReplyForm

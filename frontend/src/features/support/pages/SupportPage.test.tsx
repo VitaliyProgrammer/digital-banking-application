@@ -138,7 +138,9 @@ describe('SupportPage', () => {
     expect(screen.getByLabelText('Ваше повідомлення')).toHaveFocus();
     await userEvent.keyboard('Добре{Enter}');
 
-    const quote = await screen.findByRole('button', { name: /техпідтримки\s*Перевіряємо, зачекайте$/ });
+    const quote = await screen.findByRole('button', {
+      name: /технічної підтримки\s*Перевіряємо, зачекайте$/,
+    });
     expect(support.sent[0]?.body).toEqual({ message: 'Добре', replyToId: 'm2' });
     expect(
       screen.queryByRole('button', { name: 'Не відповідати на це повідомлення' }),
@@ -211,6 +213,7 @@ describe('SupportPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Курс долара/ }));
 
     expect(await screen.findByText('Який курс?')).toBeInTheDocument();
+    expect(screen.getByText('Звернення вирішено.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Ваше повідомлення')).not.toBeInTheDocument();
   });
 });

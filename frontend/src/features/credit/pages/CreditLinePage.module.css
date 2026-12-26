@@ -1,0 +1,45 @@
+/* The columns of the accounts page: the line takes two of three, repaying and the terms the last one. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.message {
+  padding: 24px;
+}
+
+@media (max-width: 1200px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  }
+}
+
+/* A phone: one column, where repaying comes right after what is owed, then the statements and the terms. */
+@media (max-width: 860px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .column {
+    display: contents;
+  }
+
+  .statements {
+    order: 1;
+  }
+
+  .terms {
+    order: 2;
+  }
+}

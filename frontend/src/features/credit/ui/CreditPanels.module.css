@@ -1,0 +1,182 @@
+/* The panels of the credit line page. */
+.panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.amount {
+  margin: 8px 0 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  height: 12px;
+  margin-top: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-segment);
+  box-shadow: var(--progress-track-shadow);
+}
+
+.fill {
+  height: 100%;
+  min-width: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--progress-fill);
+  box-shadow: var(--progress-fill-shadow);
+}
+
+.used {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}
+
+.tiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+}
+
+.tile dt,
+.terms dt {
+  font-size: 15.5px;
+  color: var(--color-text-muted);
+}
+
+.tile dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.periods {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+.period {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+}
+
+.periodHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sum {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail {
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.statements {
+  margin: 0 -12px -12px;
+  padding: 0;
+  list-style: none;
+}
+
+.statement {
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  border-radius: var(--radius-lg);
+}
+
+.statement:hover {
+  background: var(--color-surface-hover);
+}
+
+.statementText {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.terms {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.terms dd {
+  margin: 1px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.reasons {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.currency {
+  padding-right: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.action {
+  align-self: flex-start;
+}

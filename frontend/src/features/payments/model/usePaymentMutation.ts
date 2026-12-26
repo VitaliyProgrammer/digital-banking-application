@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { accountKeys } from '@/features/accounts/model/queries';
+import { creditKeys } from '@/features/credit/model/queries';
 import { ApiError, NETWORK_ERROR_CODE } from '@/shared/api/ApiError';
 import { useIdempotencyKey } from '@/shared/lib/useIdempotencyKey';
 import type { Payment } from '../api/paymentsApi';
@@ -7,6 +8,8 @@ import type { Payment } from '../api/paymentsApi';
 /** Every money movement changes balances, statements and "where the money went"; a paid bill earns cashback. */
 const AFFECTED_BY_PAYMENTS = [
   accountKeys.all,
+  // Any money that arrives repays the debt, any card payment may take from the limit.
+  creditKeys.line,
   ['savings'],
   ['spending'],
   ['cashback'],

@@ -58,6 +58,14 @@ export interface PaidCompany {
   companyName: string;
 }
 
+/** The home of the last bill; nothing is there before the first one. */
+export interface PaidHome {
+  city: string | null;
+  address: string | null;
+  apartment: string | null;
+  accountNumber: string | null;
+}
+
 export interface BillPaymentRequest {
   providerId: string;
   /** The personal account at the provider, or a phone number for a mobile operator. */
@@ -157,6 +165,8 @@ export const paymentsApi = {
    * still PROCESSING; the results are asked for with `payment`. */
   /** The last one paid first. */
   paidCompanies: () => request<PaidCompany[]>('/bill-payments/companies'),
+
+  lastPaidHome: () => request<PaidHome>('/bill-payments/last-home'),
 
   payBills: (batch: BillBatchRequest, idempotencyKey: string) =>
     request<Payment[]>('/bill-payments/batch', {

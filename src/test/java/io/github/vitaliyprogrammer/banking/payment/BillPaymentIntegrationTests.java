@@ -26,6 +26,7 @@ import io.github.vitaliyprogrammer.banking.payment.dto.request.BillPaymentReques
 import io.github.vitaliyprogrammer.banking.payment.dto.request.TopUpRequestDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.FeeQuoteResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidCompanyDto;
+import io.github.vitaliyprogrammer.banking.payment.dto.response.PaidHomeDto;
 import io.github.vitaliyprogrammer.banking.payment.dto.response.PaymentResponseDto;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.PaymentStatus;
 import io.github.vitaliyprogrammer.banking.payment.entity.status.ProviderCategory;
@@ -184,6 +185,29 @@ class BillPaymentIntegrationTests extends IntegrationTest {
                 new PaidCompanyDto(ProviderCategory.WATER, Currency.UAH, null, "Водоканал Стрий"),
                 new PaidCompanyDto(ProviderCategory.WATER, Currency.UAH, null, "Львівводоканал"));
         assertThat(paymentService.getPaidCompanies(createUser())).isEmpty();
+    }
+
+    @Test
+    void theNextPaymentStartsFromTheHomeOfTheLastOneThatWasNotRefused() {
+        assertThat(paymentService.getLastPaidHome(clientId)).isEqualTo(PaidHomeDto.NONE);
+
+        paymentService.payBills(clientId, newKey(), other(card, "city-water", null, null));
+        paymentService.payBills(clientId, newKey(), new BillBatchRequestDto("Олена", "Коваль", "Стрий, Львівська обл.",
+                "вул. Нова, 1", " ", card, List.of(new BillBatchRequestDto.Bill(electricityProvider(), "999",
+                new BigDecimal("50.00"), null, null))));
+
+        // In parts, exactly as typed: the comma belongs to the city.
+        assertThat(paymentService.getLastPaidHome(clientId))
+                .isEqualTo(new PaidHomeDto("Стрий, Львівська обл.", "вул. Нова, 1", null, "999"));
+
+        wireMock.stubFor(post(urlPathMatching("/.+/payments")).willReturn(okJson("{\"status\": \"ACCEPTED\"}")));
+        wireMock.stubFor(post(urlPathMatching("/" + PROVIDER + "/payments"))
+                .willReturn(okJson("{\"status\": \"REJECTED\", \"reason\": \"Unknown account\"}")));
+        billPaymentProcessor.processPending();
+
+        assertThat(paymentService.getLastPaidHome(clientId))
+                .isEqualTo(new PaidHomeDto("Львів", "вул. Зелена, 5", "12", "4410012345"));
+        assertThat(paymentService.getLastPaidHome(createUser())).isEqualTo(PaidHomeDto.NONE);
     }
 
     @Test

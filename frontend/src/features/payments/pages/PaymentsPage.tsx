@@ -8,9 +8,10 @@ import { CashbackPanel } from '@/features/cashback/ui/CashbackPanel';
 import { BrandLoader } from '@/shared/ui/BrandLoader/BrandLoader';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl';
-import { useProviders } from '../model/billPayments';
+import { useLastPaidHome, useProviders } from '../model/billPayments';
 import { cardSources } from '../model/cardSources';
 import { emptyBills, nextBills } from '../model/billsDraft';
+import type { BillsFormInput } from '../model/billsSchema';
 import { SourcePicker } from '../ui/SourcePicker';
 import { BillsDone } from '../ui/BillsDone';
 import { BillsForm, type BillsResult } from '../ui/BillsForm';
@@ -30,9 +31,10 @@ export function PaymentsPage() {
   const accounts = useAccounts();
   const cards = useCards();
   const providers = useProviders();
+  const lastHome = useLastPaidHome();
   const user = useCurrentUser();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [draft, setDraft] = useState(() => emptyBills(user));
+  const [draft, setDraft] = useState<BillsFormInput | null>(null);
   const [billsResult, setBillsResult] = useState<BillsResult | null>(null);
   const [mobileResult, setMobileResult] = useState<MobileResult | null>(null);
 
@@ -44,7 +46,7 @@ export function PaymentsPage() {
     );
   }
 
-  if (!accounts.data || !cards.data || !providers.data) {
+  if (!accounts.data || !cards.data || !providers.data || lastHome.isPending) {
     return <BrandLoader area="section" />;
   }
 
@@ -96,7 +98,12 @@ export function PaymentsPage() {
           />
         )}
         {source && kind === 'bills' && !billsResult && (
-          <BillsForm providers={providers.data} source={source} initial={draft} onDone={setBillsResult} />
+          <BillsForm
+            providers={providers.data}
+            source={source}
+            initial={draft ?? emptyBills(user, lastHome.data)}
+            onDone={setBillsResult}
+          />
         )}
         {source && kind === 'bills' && billsResult && (
           <BillsDone

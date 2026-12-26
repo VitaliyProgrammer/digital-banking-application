@@ -1,19 +1,23 @@
 import type { ProviderCategory } from '@/features/cashback/api/cashbackApi';
-import type { BillBatchRequest, PaidCompany, Provider } from '../api/paymentsApi';
+import type { BillBatchRequest, PaidCompany, PaidHome, Provider } from '../api/paymentsApi';
 import type { BillsFormInput, BillsFormOutput, HomeService } from './billsSchema';
 
 export function emptyBill(category: HomeService, company = ''): BillsFormInput['bills'][number] {
   return { category, serviceName: '', company, amount: '' };
 }
 
-export function emptyBills(payer: { firstName: string; lastName: string }): BillsFormInput {
+/** No services yet; the home is the one paid for the last time. */
+export function emptyBills(
+  payer: { firstName: string; lastName: string },
+  home: PaidHome | undefined,
+): BillsFormInput {
   return {
     lastName: payer.lastName,
     firstName: payer.firstName,
-    city: '',
-    address: '',
-    apartment: '',
-    accountNumber: '',
+    city: home?.city ?? '',
+    address: home?.address ?? '',
+    apartment: home?.apartment ?? '',
+    accountNumber: home?.accountNumber ?? '',
     bills: [],
   };
 }

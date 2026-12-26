@@ -25,6 +25,15 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     boolean existsByQuoteId(UUID quoteId);
 
+    /** A refused bill is left out: its personal account may have a mistake. */
+    @Query("""
+            select p from Payment p
+            where p.initiatorId = :userId and p.payerCity is not null and p.status <> FAILED
+            order by p.createdAt desc, p.id
+            limit 1
+            """)
+    Optional<Payment> findLastPaidHome(UUID userId);
+
     /**
      * Due payments of one status, locked for the calling transaction. SKIP LOCKED: rows another worker is claiming
      * right now are skipped instead of waited for, so instances work in parallel. What stops a payment from being

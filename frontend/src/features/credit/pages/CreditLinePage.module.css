@@ -13,6 +13,11 @@
   gap: 24px;
 }
 
+/* The good news of the page, so it is 2px larger than the messages inside the forms. */
+.approved {
+  --form-message-size: 18.5px;
+}
+
 .message {
   padding: 24px;
 }

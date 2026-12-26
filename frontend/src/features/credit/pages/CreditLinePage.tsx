@@ -77,9 +77,11 @@ export function CreditLinePage() {
     <div className={styles.page}>
       <div className={styles.column}>
         {approved !== null && (
-          <FormAlert tone="success">
-            {t('credit.approved', { amount: formatMoney(approved, 'UAH', language) })}
-          </FormAlert>
+          <div className={styles.approved}>
+            <FormAlert tone="success">
+              {t('credit.approved', { amount: formatMoney(approved, 'UAH', language) })}
+            </FormAlert>
+          </div>
         )}
         <CreditSummary line={line} />
         <GracePeriodPanel line={line} />

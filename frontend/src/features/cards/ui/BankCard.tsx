@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import type { Currency } from '@/shared/lib/money';
 import { PadlockIcon } from '@/shared/ui/icons';
-import type { Card } from '../api/cardsApi';
+import { cardsApi, type Card } from '../api/cardsApi';
 import { printedNumber } from '../model/cardNumber';
 import { CARD_DETAILS_VISIBLE_MS, useCardDetails } from '../model/queries';
 import styles from './BankCard.module.css';
 import { CardFront } from './CardFront';
+import { CardNumberButton } from './CardNumberButton';
 
 interface BankCardProps {
   card: Card;
@@ -23,7 +24,7 @@ function groupedNumber(number: string): string {
 
 /**
  * The client's card, as approved in the mockup. A click turns it over: only then are the full number and CVV
- * asked from the bank, and a minute later the card turns back and forgets them.
+ * asked from the bank, and a minute later the card turns back and forgets them. A click on the number copies it instead.
  */
 export function BankCard({ card, currency, holderName }: BankCardProps) {
   const { t } = useTranslation();
@@ -38,21 +39,38 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
     return () => clearTimeout(timer);
   }, [flipped]);
 
+  const masked = printedNumber(card.maskedNumber);
+  // The bank does not give out the number of a closed card. On the back the front one is out of reach of the keyboard.
+  const canCopy = card.status !== 'CLOSED' && !flipped;
+
   return (
-    <button
-      type="button"
-      data-card-type={card.type}
-      className={cn(styles.card, card.status !== 'ACTIVE' && styles.inactive)}
-      aria-label={flipped ? t('cards.hideDetails') : t('cards.showDetails')}
-      aria-pressed={flipped}
-      onClick={() => setFlipped((current) => !current)}
-    >
+    <div data-card-type={card.type} className={cn(styles.card, card.status !== 'ACTIVE' && styles.inactive)}>
+      {/* Under the picture and not around it: a button cannot hold another button, the number. */}
+      <button
+        type="button"
+        className={styles.turn}
+        aria-label={flipped ? t('cards.hideDetails') : t('cards.showDetails')}
+        aria-pressed={flipped}
+        onClick={() => setFlipped((current) => !current)}
+      />
       <span className={cn(styles.inner, flipped && styles.flipped)}>
         <span className={cn(styles.face, styles.front)} aria-hidden={flipped}>
           <CardFront
             type={card.type}
             currency={currency}
-            number={printedNumber(card.maskedNumber)}
+            number={
+              canCopy ? (
+                <CardNumberButton
+                  className={styles.printed}
+                  hintAt="right"
+                  getNumber={async () => (await cardsApi.details(card.id)).number}
+                >
+                  {masked}
+                </CardNumberButton>
+              ) : (
+                masked
+              )
+            }
             holderName={holderName}
           />
         </span>
@@ -73,7 +91,13 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
                 <span className={styles.signature} />
                 <span className={styles.cvv}>CVV {details.data.cvv}</span>
               </span>
-              <span className={styles.fullNumber}>{groupedNumber(details.data.number)}</span>
+              <CardNumberButton
+                className={styles.fullNumber}
+                hintAt="left"
+                getNumber={() => Promise.resolve(details.data.number)}
+              >
+                {groupedNumber(details.data.number)}
+              </CardNumberButton>
               <span className={styles.detailsFooter}>
                 <span className={styles.muted}>{t('cards.hideSoon')}</span>
                 <span>
@@ -88,6 +112,6 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
           )}
         </span>
       </span>
-    </button>
+    </div>
   );
 }

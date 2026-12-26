@@ -95,7 +95,9 @@ function TaxPeriodRow({ period, enough, paying, disabled, onPay }: TaxPeriodRowP
       <span className={styles.rowText}>
         <span className={styles.rowName}>
           {taxPeriodName(period.period, language)}{' '}
-          <Pill colors={STATUS_COLORS[period.status]}>{t(`business.taxes.statuses.${period.status}`)}</Pill>
+          <Pill className={styles.status} colors={STATUS_COLORS[period.status]}>
+            {t(`business.taxes.statuses.${period.status}`)}
+          </Pill>
         </span>
         {details.length > 0 && <span className={styles.rowDetails}>{details.join(' · ')}</span>}
         {owes && !enough && <span className={styles.shortage}>{t('business.taxes.notEnough')}</span>}

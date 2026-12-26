@@ -140,6 +140,11 @@
   gap: 3px;
 }
 
+/* Two classes: more exact than the size of the pill itself, whatever the order of the files. */
+.rowName .status {
+  font-size: 15.5px;
+}
+
 .rowName {
   display: flex;
   flex-wrap: wrap;

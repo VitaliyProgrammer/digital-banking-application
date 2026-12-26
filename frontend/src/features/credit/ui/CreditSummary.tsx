@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { formatMoney } from '@/shared/lib/money';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
 import type { CreditLine } from '../api/creditLineApi';
 import styles from './CreditPanels.module.css';
@@ -17,7 +18,9 @@ export function CreditSummary({ line }: { line: CreditLine }) {
     <Panel className={styles.panel}>
       <div>
         <PanelTitle>{t('credit.line.title')}</PanelTitle>
-        <p className={styles.amount}>{money(line.available)}</p>
+        <p className={styles.amount}>
+          <AnimatedMoney name="credit-available" amount={line.available} currency="UAH" />
+        </p>
         <div className={styles.progress} role="img" aria-label={t('credit.line.used', { percent })}>
           {percent > 0 && <div className={styles.fill} style={{ width: `${percent}%` }} />}
         </div>
@@ -33,11 +36,15 @@ export function CreditSummary({ line }: { line: CreditLine }) {
         </div>
         <div className={styles.tile}>
           <dt>{t('credit.line.debt')}</dt>
-          <dd>{money(line.debt)}</dd>
+          <dd>
+            <AnimatedMoney name="credit-debt" amount={line.debt} currency="UAH" />
+          </dd>
         </div>
         <div className={styles.tile}>
           <dt>{t('credit.line.ownFunds')}</dt>
-          <dd>{money(line.ownFunds)}</dd>
+          <dd>
+            <AnimatedMoney name="own-funds" amount={line.ownFunds} currency="UAH" />
+          </dd>
         </div>
       </dl>
 

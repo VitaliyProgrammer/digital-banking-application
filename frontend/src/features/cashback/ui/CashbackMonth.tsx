@@ -3,6 +3,7 @@ import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { formatDayMonth, monthName, nextMonth } from '@/shared/lib/kyivTime';
 import { formatMoney } from '@/shared/lib/money';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { ChevronIcon } from '@/shared/ui/icons';
 import { Panel } from '@/shared/ui/Panel/Panel';
 import type { Cashback } from '../api/cashbackApi';
@@ -65,7 +66,7 @@ export function CashbackMonth({ cashback, month, isCurrent, onEarlier, onLater }
       </div>
 
       <p className={styles.amount}>
-        {formatMoney(cashback.earned, 'UAH', language)}{' '}
+        <AnimatedMoney name={`cashback-${cashback.period}`} amount={cashback.earned} currency="UAH" />{' '}
         <span className={styles.ofCap}>
           {t('home.cashback.ofCap', {
             cap: formatMoney(cashback.monthlyCap, 'UAH', language, { wholeIfRound: true }),

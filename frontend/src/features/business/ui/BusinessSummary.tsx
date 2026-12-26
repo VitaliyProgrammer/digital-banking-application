@@ -5,8 +5,8 @@ import { BankCard } from '@/features/cards/ui/BankCard';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { ibanHalves } from '@/shared/lib/iban';
 import { formatDayMonth, parseIsoDate } from '@/shared/lib/kyivTime';
-import { formatMoney } from '@/shared/lib/money';
 import { cardholderName } from '@/shared/lib/transliterate';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import { CopyButton } from '@/shared/ui/CopyButton/CopyButton';
 import { Iban } from '@/shared/ui/Iban/Iban';
@@ -41,7 +41,9 @@ export function BusinessSummary({ business, card }: { business: Business; card: 
       <div className={styles.about}>
         <div>
           <PanelTitle>{business.name}</PanelTitle>
-          <p className={styles.amount}>{formatMoney(business.businessBalance, 'UAH', language)}</p>
+          <p className={styles.amount}>
+            <AnimatedMoney name="business-balance" amount={business.businessBalance} currency="UAH" />
+          </p>
           <p className={styles.note}>{t('business.balanceNote')}</p>
         </div>
 

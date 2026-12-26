@@ -4,7 +4,8 @@ import { ACCOUNT_CURRENCIES } from '@/features/accounts/model/clientAccounts';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
 import { useRequestErrorText } from '@/shared/lib/forms';
-import { formatMoney, formatNumber, formatSignedMoney, type Currency } from '@/shared/lib/money';
+import { formatNumber, formatSignedMoney, type Currency } from '@/shared/lib/money';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { Pill } from '@/shared/ui/Pill/Pill';
@@ -89,7 +90,9 @@ export function JarTiles({ jars, selected, chosenRef, onSelect }: JarTilesProps)
                 {picture}
                 <span className={styles.text}>
                   {name}
-                  <span className={styles.balance}>{formatMoney(jar.balance, currency, language)}</span>
+                  <span className={styles.balance}>
+                    <AnimatedMoney name={jar.id} amount={jar.balance} currency={currency} />
+                  </span>
                   <span className={styles.note}>
                     {t('savings.accrued', {
                       amount: formatSignedMoney(jar.accruedInterest, currency, language),

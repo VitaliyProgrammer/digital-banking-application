@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { useRequestErrorText } from '@/shared/lib/forms';
 import { formatMoney, formatNumber } from '@/shared/lib/money';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { Checkbox } from '@/shared/ui/Checkbox/Checkbox';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import { Panel, PanelTitle } from '@/shared/ui/Panel/Panel';
@@ -23,7 +24,9 @@ export function TaxJar({ business }: { business: Business }) {
     <Panel className={styles.panel}>
       <div>
         <PanelTitle>{t('business.jar.title')}</PanelTitle>
-        <p className={styles.amount}>{money(business.taxReserve)}</p>
+        <p className={styles.amount}>
+          <AnimatedMoney name="tax-reserve" amount={business.taxReserve} currency="UAH" />
+        </p>
         <p className={styles.note}>
           {sharesIncome
             ? t('business.jar.share', { rate: formatNumber(business.taxRatePercent, language) })

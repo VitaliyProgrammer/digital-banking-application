@@ -1,0 +1,4 @@
+/* Digits of one width: the amount does not shake while it is counted. */
+.amount {
+  font-variant-numeric: tabular-nums;
+}

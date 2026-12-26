@@ -39,7 +39,7 @@ describe('CashbackPage', () => {
     renderApp('/cashback', { loggedIn: true });
 
     expect(await screen.findByRole('heading', { name: 'Листопад 2026' })).toBeInTheDocument();
-    expect(screen.getByText(/^43,30\s₴/)).toHaveTextContent(/з 500\s₴ ліміту/);
+    expect(screen.getByText(/^43,30\s₴/).parentElement).toHaveTextContent(/з 500\s₴ ліміту/);
     expect(screen.getByText(/Ще можна заробити 456,70\s₴/)).toBeInTheDocument();
     expect(screen.getByText(/^Виплата 1\sгрудня$/)).toBeInTheDocument();
     expect(screen.getByText(/^5% від 250,00\s₴/)).toBeInTheDocument();

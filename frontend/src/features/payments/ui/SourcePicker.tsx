@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next';
 import type { Card } from '@/features/cards/api/cardsApi';
 import { printedNumber } from '@/features/cards/model/cardNumber';
 import { CardPicture } from '@/features/cards/ui/CardPicture';
-import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatMoney, type Currency } from '@/shared/lib/money';
+import type { Currency } from '@/shared/lib/money';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { Carousel } from '@/shared/ui/Carousel/Carousel';
 import { Iban } from '@/shared/ui/Iban/Iban';
 import styles from './SourcePicker.module.css';
@@ -38,7 +38,6 @@ interface SourcePickerProps {
 
 export function SourcePicker({ name = 'source', legend, sources, value, onChange }: SourcePickerProps) {
   const { t } = useTranslation();
-  const language = currentLanguage();
 
   const title = legend ?? t('transfers.from');
 
@@ -71,7 +70,9 @@ export function SourcePicker({ name = 'source', legend, sources, value, onChange
               <span className={styles.number}>
                 <Iban>{source.number}</Iban>
               </span>
-              <span className={styles.balance}>{formatMoney(source.balance, source.currency, language)}</span>
+              <span className={styles.balance}>
+                <AnimatedMoney name={source.accountId} amount={source.balance} currency={source.currency} />
+              </span>
             </label>
           </li>
         ))}

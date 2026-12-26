@@ -102,7 +102,7 @@
 }
 
 .chip {
-  --chip-line: max(1px, 1.6 * var(--unit));
+  --chip-line: max(1px, 1.2 * var(--unit));
   display: flex;
   overflow: hidden;
   width: calc(50 * var(--unit) + 1.3 * var(--more));
@@ -110,13 +110,6 @@
   border-radius: calc(7 * var(--unit));
   background: var(--card-chip);
   box-shadow: var(--card-chip-edge);
-}
-
-/* A border loses its fraction of a pixel: without this the lines would be thin on a screen that is not scaled. */
-@media (max-resolution: 1.1dppx) {
-  .chip {
-    --chip-line: max(1px, 2 * var(--unit));
-  }
 }
 
 .contacts {
@@ -127,6 +120,12 @@
 
 .contacts > span {
   flex: 1;
+}
+
+/* The outer contacts are a little higher, so their lines meet the straight part of the middle one, not its corners. */
+.contacts > span:first-child,
+.contacts > span:last-child {
+  flex-grow: 1.25;
 }
 
 .contacts > span:not(:last-child) {
@@ -141,7 +140,7 @@
 }
 
 .gap {
-  flex: 0 0 15%;
+  flex: 0 0 10%;
   border-left: var(--chip-line) solid var(--card-chip-line);
 }
 
@@ -149,7 +148,7 @@
   flex: 1;
   width: 100%;
   border: var(--chip-line) solid var(--card-chip-line);
-  border-radius: calc(5 * var(--unit));
+  border-radius: calc(5.5 * var(--unit));
 }
 
 .number {

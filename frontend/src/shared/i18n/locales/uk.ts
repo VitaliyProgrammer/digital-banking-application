@@ -1,5 +1,12 @@
 export const uk = {
   common: {
+    calendar: {
+      open: 'Відкрити календар',
+      previous: 'Назад',
+      next: 'Далі',
+      chooseYear: 'Обрати рік',
+      placeholder: 'дд.мм.рррр',
+    },
     language: 'Мова',
     loading: 'Завантаження…',
     logout: 'Вийти',
@@ -32,6 +39,7 @@ export const uk = {
     taxId: 'РНОКПП — це 10 цифр',
     kved: 'Код КВЕД має вигляд 62.01',
     kvedMax: 'Не більше ніж 10 кодів',
+    date: 'Введіть дату у форматі 15.03.2024',
     notFuture: 'Дата не може бути в майбутньому',
   },
   errors: {

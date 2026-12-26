@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isIsoDate } from '@/shared/lib/calendar';
 import { isoDate, kyivToday } from '@/shared/lib/kyivTime';
 
 /** The bank's limits (OpenBusinessRequestDto). */
@@ -23,6 +24,7 @@ export const businessSchema = z.object({
   registeredOn: z
     .string()
     .min(1, 'validation.required')
+    .refine(isIsoDate, { error: 'validation.date', abort: true })
     // ISO dates compare as text.
     .refine((date) => date <= isoDate(kyivToday(new Date())), 'validation.notFuture'),
 });

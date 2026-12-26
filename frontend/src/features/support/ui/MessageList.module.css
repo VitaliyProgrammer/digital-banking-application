@@ -40,9 +40,65 @@
   color: var(--color-text-soft);
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ownRow {
+  flex-direction: row-reverse;
+}
+
+.quote {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.quote:hover {
+  background: var(--color-segment);
+  color: var(--color-text);
+}
+
+/* The message being answered; a click shows it. */
+.original {
+  display: block;
+  width: 100%;
+  margin: 4px 0 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The original that was just looked for. */
+.found {
+  animation: found 1.6s ease-out;
+}
+
+@keyframes found {
+  from {
+    box-shadow: 0 0 0 3px var(--color-indicator);
+  }
+
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
 .message {
   --bubble: var(--color-segment);
   position: relative;
+  min-width: 0;
   max-width: min(78%, 560px);
   padding: 10px 16px;
   border-radius: 18px;
@@ -61,7 +117,6 @@
 
 .own {
   --bubble: var(--color-mint);
-  align-self: flex-end;
   border-bottom-right-radius: 0;
 }
 
@@ -71,7 +126,6 @@
 }
 
 .other {
-  align-self: flex-start;
   border-bottom-left-radius: 0;
 }
 

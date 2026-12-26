@@ -565,6 +565,9 @@ export const uk = {
       label: 'Ваше повідомлення',
       placeholder: 'Напишіть повідомлення',
       send: 'Надіслати',
+      quote: 'Відповісти',
+      quoteText: 'Відповісти на «{{text}}»',
+      cancelQuote: 'Не відповідати на це повідомлення',
     },
   },
   exchange: {

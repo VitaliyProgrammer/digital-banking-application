@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
 import { homeAnswer } from '@/test/homeFixtures';
 import { renderApp, TEST_USER } from '@/test/renderApp';
-import type { Ticket, TicketDetails, TicketMessage, TicketStatus } from '../api/supportApi';
+import type { Reply, Ticket, TicketDetails, TicketMessage, TicketStatus } from '../api/supportApi';
 
 const message = (id: string, body: string, fromStaff = false): TicketMessage => ({
   id,
   body,
   fromStaff,
+  replyToId: null,
   createdAt: '2026-11-17T10:00:00Z',
 });
 
@@ -52,7 +53,10 @@ function mockSupport(start: TicketDetails[], { refuseReplies = false } = {}) {
       if (refuseReplies) return problem(409, 'ticket-resolved', 'Звернення вже закрито');
       const answered = {
         ...found,
-        messages: [...found.messages, message('m8', (body as { message: string }).message)],
+        messages: [
+          ...found.messages,
+          { ...message('m8', (body as Reply).message), replyToId: (body as Reply).replyToId },
+        ],
       };
       tickets = tickets.map((item) => (item === found ? answered : item));
       return json(answered, 201);
@@ -99,9 +103,31 @@ describe('SupportPage', () => {
 
     expect(await within(screen.getByRole('log')).findByText(/Дякую\s+Чекаю/)).toBeInTheDocument();
     expect(support.sent).toEqual([
-      { url: '/support/tickets/t1/messages', body: { message: 'Дякую\nЧекаю' } },
+      { url: '/support/tickets/t1/messages', body: { message: 'Дякую\nЧекаю', replyToId: null } },
     ]);
     expect(field).toHaveValue('');
+  });
+
+  it('answers a certain message and finds it again from the quote', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const support = mockSupport([CARD]);
+    renderApp('/support', { loggedIn: true });
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Відповісти на «Перевіряємо, зачекайте»' }),
+    );
+    expect(screen.getByLabelText('Ваше повідомлення')).toHaveFocus();
+    await userEvent.keyboard('Добре{Enter}');
+
+    const quote = await screen.findByRole('button', { name: /^Підтримка\s*Перевіряємо, зачекайте$/ });
+    expect(support.sent[0]?.body).toEqual({ message: 'Добре', replyToId: 'm2' });
+    expect(
+      screen.queryByRole('button', { name: 'Не відповідати на це повідомлення' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(quote);
+    expect(scrollIntoView).toHaveBeenCalled();
   });
 
   it('keeps the text when the bank did not take it', async () => {

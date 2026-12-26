@@ -1,0 +1,28 @@
+.quote {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 6px 12px;
+  border-left: 3px solid var(--color-indicator);
+  border-radius: 6px 10px 10px 6px;
+  background: color-mix(in srgb, var(--color-indicator) 9%, transparent);
+  text-align: left;
+}
+
+.author {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-brand-dark);
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--color-text-soft);
+}

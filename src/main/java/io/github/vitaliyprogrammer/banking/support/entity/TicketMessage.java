@@ -31,14 +31,19 @@ public class TicketMessage {
 
     private String body;
 
+    /** The earlier message of the same ticket this one answers, if any. */
+    private UUID replyToId;
+
     private Instant createdAt;
 
-    public static TicketMessage of(UUID ticketId, UUID authorId, boolean fromStaff, String body, Instant now) {
+    public static TicketMessage of(UUID ticketId, UUID authorId, boolean fromStaff, String body, UUID replyToId,
+                                   Instant now) {
         TicketMessage message = new TicketMessage();
         message.ticketId = ticketId;
         message.authorId = authorId;
         message.fromStaff = fromStaff;
         message.body = body;
+        message.replyToId = replyToId;
         message.createdAt = now;
         return message;
     }

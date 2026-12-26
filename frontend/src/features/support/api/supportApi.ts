@@ -17,6 +17,8 @@ export interface TicketMessage {
   id: string;
   fromStaff: boolean;
   body: string;
+  /** The earlier message this one answers. */
+  replyToId: string | null;
   createdAt: string;
 }
 
@@ -24,6 +26,11 @@ export interface TicketDetails {
   ticket: Ticket;
   /** Oldest first. */
   messages: TicketMessage[];
+}
+
+export interface Reply {
+  message: string;
+  replyToId: string | null;
 }
 
 export interface NewTicket {
@@ -39,6 +46,6 @@ export const supportApi = {
 
   open: (ticket: NewTicket) => request<TicketDetails>('/support/tickets', { method: 'POST', body: ticket }),
 
-  reply: (ticketId: string, message: string) =>
-    request<TicketDetails>(`/support/tickets/${ticketId}/messages`, { method: 'POST', body: { message } }),
+  reply: (ticketId: string, reply: Reply) =>
+    request<TicketDetails>(`/support/tickets/${ticketId}/messages`, { method: 'POST', body: reply }),
 };

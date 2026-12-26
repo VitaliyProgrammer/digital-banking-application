@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface TicketMessageRepository extends JpaRepository<TicketMessage, UUID> {
 
     List<TicketMessage> findAllByTicketIdOrderByCreatedAt(UUID ticketId);
+
+    boolean existsByIdAndTicketId(UUID id, UUID ticketId);
 }

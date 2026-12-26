@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth/model/AuthContext';
 import { useRequestErrorText } from '@/shared/lib/forms';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
+import type { TicketMessage } from '../api/supportApi';
 import { useResolveTicket, useStaffReply, useStaffTicket, useTakeTicket } from '../model/staffQueries';
 import { ConversationNote } from './ConversationNote';
 import { ConversationPanel } from './ConversationPanel';
@@ -24,6 +26,7 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
   const take = useTakeTicket(ticketId);
   const reply = useStaffReply(ticketId);
   const resolve = useResolveTicket(ticketId);
+  const [quoted, setQuoted] = useState<TicketMessage | null>(null);
   const failure = take.error ?? resolve.error;
 
   const ticket = details?.ticket;
@@ -31,7 +34,12 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
 
   return (
     <>
-      <ConversationPanel details={details} failed={isError} viewer="staff">
+      <ConversationPanel
+        details={details}
+        failed={isError}
+        viewer="staff"
+        onQuote={mine ? setQuoted : undefined}
+      >
         {failure && <FormAlert tone="error">{requestErrorText(failure)}</FormAlert>}
         {ticket?.status === 'OPEN' && (
           <ConversationNote
@@ -50,7 +58,13 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
         {ticket?.status === 'RESOLVED' && <ConversationNote>{t('staffSupport.resolved')}</ConversationNote>}
         {mine && (
           <>
-            <ReplyForm reply={reply} note={t('staffSupport.safety')} />
+            <ReplyForm
+              reply={reply}
+              viewer="staff"
+              quoted={quoted}
+              onQuoteEnd={() => setQuoted(null)}
+              note={t('staffSupport.safety')}
+            />
             <ConversationNote
               action={
                 <Button

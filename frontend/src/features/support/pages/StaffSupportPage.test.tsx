@@ -16,7 +16,15 @@ const TICKET: TicketDetails = {
     createdAt: '2026-11-17T10:00:00Z',
     updatedAt: '2026-11-17T10:00:00Z',
   },
-  messages: [{ id: 'm1', fromStaff: false, body: 'Термінал не приймає', createdAt: '2026-11-17T10:00:00Z' }],
+  messages: [
+    {
+      id: 'm1',
+      fromStaff: false,
+      replyToId: null,
+      body: 'Термінал не приймає',
+      createdAt: '2026-11-17T10:00:00Z',
+    },
+  ],
 };
 
 const takenBy = (assigneeId: string): TicketDetails => ({
@@ -55,7 +63,7 @@ function mockDesk(start: TicketDetails, { tooLate = false } = {}) {
         ...details,
         messages: [
           ...details.messages,
-          { id: 'm2', fromStaff: true, body: text, createdAt: '2026-11-17T10:05:00Z' },
+          { id: 'm2', fromStaff: true, replyToId: null, body: text, createdAt: '2026-11-17T10:05:00Z' },
         ],
       };
     }

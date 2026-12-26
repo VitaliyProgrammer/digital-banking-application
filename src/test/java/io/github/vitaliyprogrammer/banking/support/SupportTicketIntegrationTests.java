@@ -20,6 +20,7 @@ import io.github.vitaliyprogrammer.banking.support.entity.status.TicketStatus;
 import io.github.vitaliyprogrammer.banking.support.exception.InvalidTicketStateException;
 import io.github.vitaliyprogrammer.banking.support.exception.NotTicketAssigneeException;
 import io.github.vitaliyprogrammer.banking.support.exception.OwnTicketException;
+import io.github.vitaliyprogrammer.banking.support.exception.QuotedMessageNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.exception.TicketNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.service.SupportTicketService;
 import java.util.List;
@@ -70,8 +71,8 @@ class SupportTicketIntegrationTests extends IntegrationTest {
         UUID support = createStaff("SUPPORT");
         supportTicketService.take(support, ticketId);
         supportTicketService.replyAsStaff(support, ticketId,
-                new TicketReplyRequestDto("Переказ у дорозі, зарахування до 15:00"));
-        supportTicketService.replyAsClient(clientId, ticketId, new TicketReplyRequestDto("Дійшло, дякую!"));
+                new TicketReplyRequestDto("Переказ у дорозі, зарахування до 15:00", null));
+        supportTicketService.replyAsClient(clientId, ticketId, new TicketReplyRequestDto("Дійшло, дякую!", null));
         supportTicketService.resolve(support, ticketId);
 
         TicketDetailsResponseDto ticket = supportTicketService.getMyTicket(clientId, ticketId);
@@ -86,7 +87,7 @@ class SupportTicketIntegrationTests extends IntegrationTest {
 
         // Resolved is final: no more messages, no second resolution.
         assertThatThrownBy(() -> supportTicketService.replyAsClient(clientId, ticketId,
-                new TicketReplyRequestDto("І ще одне питання")))
+                new TicketReplyRequestDto("І ще одне питання", null)))
                 .isInstanceOf(InvalidTicketStateException.class);
         assertThatThrownBy(() -> supportTicketService.resolve(support, ticketId))
                 .isInstanceOf(InvalidTicketStateException.class);
@@ -119,7 +120,7 @@ class SupportTicketIntegrationTests extends IntegrationTest {
         supportTicketService.take(assignee, ticketId);
 
         assertThatThrownBy(() -> supportTicketService.replyAsStaff(colleague, ticketId,
-                new TicketReplyRequestDto("Я теж допоможу")))
+                new TicketReplyRequestDto("Я теж допоможу", null)))
                 .isInstanceOf(NotTicketAssigneeException.class);
         assertThatThrownBy(() -> supportTicketService.getClientView(colleague, ticketId))
                 .isInstanceOf(NotTicketAssigneeException.class);
@@ -137,8 +138,27 @@ class SupportTicketIntegrationTests extends IntegrationTest {
         assertThatThrownBy(() -> supportTicketService.getMyTicket(otherClient, ticketId))
                 .isInstanceOf(TicketNotFoundException.class);
         assertThatThrownBy(() -> supportTicketService.replyAsClient(otherClient, ticketId,
-                new TicketReplyRequestDto("Це не моє, але напишу")))
+                new TicketReplyRequestDto("Це не моє, але напишу", null)))
                 .isInstanceOf(TicketNotFoundException.class);
+    }
+
+    @Test
+    void aMessageAnswersACertainEarlierOneOfTheSameTicketOnly() {
+        UUID question = supportTicketService.getMyTicket(clientId, ticketId).messages().getFirst().id();
+        UUID support = createStaff("SUPPORT");
+        supportTicketService.take(support, ticketId);
+        supportTicketService.replyAsStaff(support, ticketId, new TicketReplyRequestDto("Перевіряємо", question));
+
+        assertThat(supportTicketService.getMyTicket(clientId, ticketId).messages())
+                .extracting(TicketMessageResponseDto::replyToId).containsExactly(null, question);
+
+        UUID otherClient = createUser();
+        UUID otherTicketId = supportTicketService.open(otherClient,
+                new OpenTicketRequestDto("Інше питання", "Який курс?")).ticket().id();
+        assertThatThrownBy(() -> supportTicketService.replyAsClient(otherClient, otherTicketId,
+                new TicketReplyRequestDto("Чуже повідомлення", question)))
+                .isInstanceOf(QuotedMessageNotFoundException.class);
+        assertThat(supportTicketService.getMyTicket(otherClient, otherTicketId).messages()).hasSize(1);
     }
 
     @Test

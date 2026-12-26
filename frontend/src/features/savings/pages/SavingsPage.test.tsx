@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
 import { ACCOUNTS, CARDS, PAYROLL_ACCOUNT, PAYROLL_CARD, SAVINGS } from '@/test/homeFixtures';
@@ -72,7 +72,10 @@ describe('SavingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Покласти у банку' }));
 
     expect(await screen.findByText(/^1\s000,00\s₴ уже у банці$/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Банка у гривні/ })).toHaveTextContent(/19\s400,00\s₴/);
+    // The amount in the tile counts up to the new balance.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Банка у гривні/ })).toHaveTextContent(/19\s400,00\s₴/),
+    );
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBeTruthy();
     expect(keys[1]).toBe(keys[0]);

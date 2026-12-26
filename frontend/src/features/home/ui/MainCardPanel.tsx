@@ -3,10 +3,9 @@ import { useCurrentUser } from '@/features/auth/model/AuthContext';
 import { BankCard } from '@/features/cards/ui/BankCard';
 import { CardSwitcher } from '@/features/cards/ui/CardSwitcher';
 import { CreditLineNote } from '@/features/credit/ui/CreditLineNote';
-import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatAmount, formatMoney } from '@/shared/lib/money';
 import { cardholderName } from '@/shared/lib/transliterate';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import { Panel, PanelMessage } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
@@ -19,7 +18,6 @@ const CURRENCY_SIGNS = { UAH: '₴', USD: '$', EUR: '€' } as const;
 /** The left panel of the home screen: the chosen card, its money, the credit line and the four everyday actions. */
 export function MainCardPanel({ onSelectCard }: { onSelectCard: (cardId: string) => void }) {
   const { t } = useTranslation();
-  const language = currentLanguage();
   const user = useCurrentUser();
   const main = useMainAccount();
 
@@ -57,13 +55,16 @@ export function MainCardPanel({ onSelectCard }: { onSelectCard: (cardId: string)
           {t(`home.card.currencies.${currency}`)}
         </span>
         <p className={styles.balance}>
-          {formatAmount(ownFunds, language)} <span className={styles.sign}>{CURRENCY_SIGNS[currency]}</span>
+          <AnimatedMoney name={line ? 'own-funds' : (account?.id ?? 'own-funds')} amount={ownFunds} />{' '}
+          <span className={styles.sign}>{CURRENCY_SIGNS[currency]}</span>
         </p>
         <span className={cn(styles.caption, line && styles.withCredit)}>
           {line ? (
             <>
               {t('home.card.withCredit')}{' '}
-              <strong className={styles.available}>{formatMoney(line.available, 'UAH', language)}</strong>
+              <strong className={styles.available}>
+                <AnimatedMoney name="credit-available" amount={line.available} currency="UAH" />
+              </strong>
             </>
           ) : (
             t('home.card.ownFunds')

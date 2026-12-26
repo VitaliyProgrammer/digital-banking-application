@@ -5,8 +5,9 @@ import { useAccounts } from '@/features/accounts/model/queries';
 import { useExchangeRates } from '@/features/exchange/model/queries';
 import { useSavingsJars } from '@/features/savings/model/queries';
 import { currentLanguage } from '@/shared/i18n/i18n';
-import { formatAmount, formatMoney, formatNumber, formatSignedMoney, sumMoney } from '@/shared/lib/money';
+import { formatAmount, formatNumber, formatSignedMoney, sumMoney } from '@/shared/lib/money';
 import { usePayoutDate } from '@/shared/lib/usePayoutDate';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { ButtonLink } from '@/shared/ui/Button/ButtonLink';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
@@ -16,7 +17,6 @@ const FOREIGN_CURRENCIES = ['USD', 'EUR'] as const;
 
 export function CurrencyAccountsPanel() {
   const { t } = useTranslation();
-  const language = currentLanguage();
   const accounts = useAccounts();
 
   return (
@@ -36,7 +36,11 @@ export function CurrencyAccountsPanel() {
               <Link key={currency} className={styles.currency} to={`/accounts?currency=${currency}`}>
                 <span className={styles.currencyName}>{t(`home.currency.names.${currency}`)}</span>
                 <span className={opened.length > 0 ? styles.currencyAmount : styles.currencyOpen}>
-                  {opened.length > 0 ? formatMoney(total, currency, language) : t('home.currency.open')}
+                  {opened.length > 0 ? (
+                    <AnimatedMoney name={`total-${currency}`} amount={total} currency={currency} />
+                  ) : (
+                    t('home.currency.open')
+                  )}
                 </span>
               </Link>
             );
@@ -78,7 +82,9 @@ export function SavingsPanel() {
 
       {jar ? (
         <>
-          <p className={styles.bigAmount}>{formatMoney(jar.balance, 'UAH', language)}</p>
+          <p className={styles.bigAmount}>
+            <AnimatedMoney name={jar.id} amount={jar.balance} currency="UAH" />
+          </p>
           <div className={styles.accruedRow}>
             <span>{t('home.savings.accrued', { month })}</span>
             <strong className={styles.accrued}>

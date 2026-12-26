@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { formatMoney, formatNumber } from '@/shared/lib/money';
 import { usePayoutDate } from '@/shared/lib/usePayoutDate';
+import { AnimatedMoney } from '@/shared/ui/AnimatedMoney/AnimatedMoney';
 import { Panel, PanelMessage, PanelTitle } from '@/shared/ui/Panel/Panel';
 import { Pill } from '@/shared/ui/Pill/Pill';
 import { useCurrentCashback } from '../model/queries';
@@ -54,7 +55,7 @@ export function CashbackPanel() {
       {data && (
         <>
           <p className={styles.bigAmount}>
-            {formatMoney(data.earned, 'UAH', language)}{' '}
+            <AnimatedMoney name={`cashback-${data.period}`} amount={data.earned} currency="UAH" />{' '}
             <span className={styles.ofCap}>
               {t('home.cashback.ofCap', {
                 cap: formatMoney(data.monthlyCap, 'UAH', language, { wholeIfRound: true }),

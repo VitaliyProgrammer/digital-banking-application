@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clearTokens, getRefreshToken, onSessionEnd, saveTokens } from '@/shared/api/tokenStore';
+import { forgetShownAmounts } from '@/shared/ui/AnimatedMoney/shownAmounts';
 import { authApi, type Credentials } from '../api/authApi';
 import { AuthContext, type AuthState } from './AuthContext';
 
@@ -14,6 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const becomeAnonymous = useCallback(() => {
     setState({ status: 'anonymous' });
     queryClient.clear();
+    forgetShownAmounts();
   }, [queryClient]);
 
   useEffect(() => onSessionEnd(becomeAnonymous), [becomeAnonymous]);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { prefersReducedMotion } from '@/shared/lib/prefersReducedMotion';
 import { ChevronIcon } from '../icons';
 import styles from './Carousel.module.css';
 
@@ -16,7 +17,7 @@ interface CarouselProps {
 const TOLERANCE = 1;
 
 function behavior(): ScrollBehavior {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  return prefersReducedMotion() ? 'auto' : 'smooth';
 }
 
 /** One row of items that never wraps: what does not fit is reached with the arrows, a swipe or the keyboard. */

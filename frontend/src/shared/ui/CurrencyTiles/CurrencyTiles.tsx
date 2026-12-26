@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
-import { formatMoney, type Currency } from '@/shared/lib/money';
+import type { Currency } from '@/shared/lib/money';
+import { AnimatedMoney } from '../AnimatedMoney/AnimatedMoney';
 import { Button } from '../Button/Button';
 import { Carousel } from '../Carousel/Carousel';
 import { FormAlert } from '../FormAlert/FormAlert';
@@ -51,8 +51,6 @@ export function CurrencyTiles({
   onSelect,
   offer,
 }: CurrencyTilesProps) {
-  const language = currentLanguage();
-
   const heading = ({ currency, name }: CurrencyTile) => (
     <span className={styles.heading}>
       <span className={styles.sign} aria-hidden="true">
@@ -105,7 +103,9 @@ export function CurrencyTiles({
               >
                 {content.picture}
                 {content.picture ? <span className={styles.name}>{tile.name}</span> : heading(tile)}
-                <span className={styles.balance}>{formatMoney(content.balance, currency, language)}</span>
+                <span className={styles.balance}>
+                  <AnimatedMoney name={id} amount={content.balance} currency={currency} />
+                </span>
                 {content.note && <span className={styles.note}>{content.note}</span>}
                 <span className={cn(styles.bottom, styles.footer)}>{content.footer}</span>
               </button>

@@ -92,8 +92,7 @@
   --card-signature: repeating-linear-gradient(90deg, #e7f5dc 0 8px, #d3ebc3 8px 16px);
   --card-chip: linear-gradient(135deg, #fde68a, #d4a72c);
   --card-chip-edge: inset 0 0 0 1px rgba(120, 80, 0, 0.35);
-  /* The lines are whole pixels, often just one, so they are made finer by a lighter shade and not by their width. */
-  --card-chip-line: rgba(110, 72, 0, 0.52);
+  --card-chip-line: rgba(110, 72, 0, 0.6);
   --card-emboss: #f1f5ee;
   --card-network: #ffffff;
   --card-emboss-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.22);

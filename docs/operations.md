@@ -84,6 +84,7 @@ By default every email stops in Mailpit. To send them to real mailboxes (Gmail, 
 | When | Job |
 |---|---|
 | every hour at :05 | NBU rates (a day already stored is skipped) |
+| every hour at :20 | support tickets whose client did not answer "is it resolved?" in time are closed |
 | 00:10 daily | savings interest accrual |
 | 1st, 01:00 | savings interest payout |
 | 1st, 01:30 | cashback payout |

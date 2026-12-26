@@ -1,8 +1,8 @@
 # 🧪 Testing
 
-![tests](https://img.shields.io/badge/tests-274%20passing-success)
+![tests](https://img.shields.io/badge/tests-556%20passing-success)
 ![real infrastructure](https://img.shields.io/badge/integration-real%20PostgreSQL%20·%20Redis%20·%20RabbitMQ%20·%20SMTP-291A3D)
-![ArchUnit](https://img.shields.io/badge/architecture-28%20rules-blueviolet)
+![ArchUnit](https://img.shields.io/badge/architecture-29%20rules-blueviolet)
 ![k6](https://img.shields.io/badge/load-k6-7D64FF?logo=k6&logoColor=white)
 
 > **In one sentence:** the tests run against the same kinds of servers as production, they prove the dangerous cases (races, retries, outages), and the architecture itself is a test that fails the build.
@@ -15,14 +15,17 @@
 
 | Level | Count | Speed | What it covers |
 |---|---|---|---|
-| 🧮 Unit | 19 classes | milliseconds | rules of money, cards and payments; scoring, credit terms, grace period, backoff, notification texts |
-| 🏛️ Architecture | 28 rules | seconds | layers and table ownership ([ArchUnit](../src/test/java/io/github/vitaliyprogrammer/banking/ArchitectureTests.java)) |
-| 🐘 Integration | 25 classes | ~3 minutes in all | services and HTTP on real PostgreSQL, Redis, RabbitMQ, an SMTP server and HTTP fakes |
+| 🧮 Unit | 25 classes | milliseconds | rules of money, cards and payments; scoring, credit terms, grace period, backoff, notification texts |
+| 🏛️ Architecture | 29 rules | seconds | layers and table ownership ([ArchUnit](../src/test/java/io/github/vitaliyprogrammer/banking/ArchitectureTests.java)) |
+| 🐘 Integration | 28 classes | ~3 minutes in all | services and HTTP on real PostgreSQL, Redis, RabbitMQ, an SMTP server and HTTP fakes |
+| 🖥️ Web client | 235 tests in 44 files | ~20 seconds on CI | screens as a client uses them, against a fake bank ([Vitest + Testing Library](../frontend/src)) |
 | 🔥 Load | 3 scenarios | minutes, on demand | [k6](../load-tests/README.md) against the running stack |
 
 ```bash
 ./mvnw verify                          # everything except load tests; needs Docker
 ./mvnw test -Dtest=CreditScoringTests  # one class
+
+cd frontend && npm test                # the web client; needs no Docker and no running bank
 ```
 
 ## 🧮 Unit tests: the rules, in milliseconds
@@ -52,6 +55,17 @@ attaching itself during the run, which the JDK already warns will stop working.
 | 🔹 A mail outage is a Mailpit "chaos" switch (451, try again later) | the same server serves "mail works" and "mail is down", so no second context is needed |
 | 🔹 Every test creates its own users and accounts | tests share one database without stepping on each other |
 
+## 🖥️ The web client: what a client sees and presses
+
+| Decision | Why |
+|---|---|
+| 🔹 A test opens a **whole page** and finds things by their label or role | it breaks when a client could not use the page, and not when a CSS class is renamed |
+| 🔹 Only `fetch` is replaced, by a fake bank | routes, forms, the cache and the translations are real; an unexpected request fails the test |
+| 🔹 The request sent to the bank is checked too | the right sum on the screen is not enough: the card, the account and the `Idempotency-Key` matter |
+| 🔹 Movement is tested with a fake clock | [`AnimatedMoney.test.tsx`](../frontend/src/shared/ui/AnimatedMoney/AnimatedMoney.test.tsx) looks at the balance in the middle of the count and at its end |
+
+⚠️ There is no test yet that goes through a real browser and a real bank together: the two sides are tested separately.
+
 ## ⚖️ The ledger is checked after **every** test
 
 The base class runs two invariants after each integration test, whatever it did:
@@ -80,6 +94,7 @@ A bug that leaks one kopiyka anywhere fails the next test that runs.
 | A slow mail server loses the "password changed" warning | `oneFailedTryIsRetried` |
 | A third PIN guess on a locked card | `lockedCardRefusesEvenTheRightPin` |
 | A provider answers "200" with a body that cannot be read | `unreadableAnswerIsUnclear` |
+| A bill is filled in from a refused payment | `theNextPaymentStartsFromTheHomeOfTheLastOneThatWasNotRefused` |
 | Two employees take one ticket | `ofSeveralEmployeesTakingTheSameTicketAtOnceExactlyOneWins` |
 | A stolen refresh token is replayed | [`AuthenticationFlowIntegrationTests`](../src/test/java/io/github/vitaliyprogrammer/banking/identity/AuthenticationFlowIntegrationTests.java) |
 | The audit log is rewritten | `theAuditLogCannotBeRewrittenEvenWithPlainSql` |
@@ -88,7 +103,7 @@ Races are tested for real: tasks wait at a start gate (`CountDownLatch`) and are
 
 ## 🏛️ Architecture as a test
 
-[`ArchitectureTests`](../src/test/java/io/github/vitaliyprogrammer/banking/ArchitectureTests.java) runs 28 rules on every build. A broken rule fails with the exact class and line:
+[`ArchitectureTests`](../src/test/java/io/github/vitaliyprogrammer/banking/ArchitectureTests.java) runs 29 rules on every build. A broken rule fails with the exact class and line:
 
 | Rule | Example |
 |---|---|

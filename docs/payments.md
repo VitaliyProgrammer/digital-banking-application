@@ -16,7 +16,7 @@
 |---|---|---|---|
 | 💵 Top-up | `POST /payments/top-up` | settlement → client | free |
 | ➡️ Transfer by IBAN | `POST /payments/transfers` | client → client | 0.5%, at least 5.00 ₴ |
-| 💳 Card to card | `POST /payments/card-transfers` | the sender card's account → the recipient card's account (may use the card's credit limit) | by card type: universal and payroll 0.5%, student 0%, virtual 1%, credit 2% |
+| 💳 Card to card | `POST /payments/card-transfers` | the sender card's account → the recipient card's account (may use the card's credit limit) | by card type: universal, payroll and sole proprietor's 0.5%, student 0%, virtual 1% |
 | 🧾 Bill | `POST /bill-payments` | client (by card) → hold → provider (asynchronous) | utilities and internet 0.5%, mobile 1%, at least 1.00 ₴ |
 | 🏠 Several bills | `POST /bill-payments/batch` | the same for every bill; all of them are held together or none | the fee of every bill; one receipt for all |
 | 💱 Exchange | `POST /exchange` | client (currency A) → FX position → client (currency B) | none: the bank earns on its buy/sell spread |
@@ -81,6 +81,19 @@ stateDiagram-v2
 | 5. Reconcile `UNKNOWN` | later, by asking the provider by reference | "no answer" is not "failed": the provider may have the money |
 
 The provider receives the payment id as its reference, so asking again is safe on both sides. Proved against a real HTTP server (WireMock) that can be slow, refuse or accept: `acceptedPaymentIsSentOnceEvenWithFiveWorkers`, `timeoutBecomesUnknownAndReconciliationFinishesTheJob`, `unknownPaymentThatTheProviderNeverGotIsReturned`.
+
+### 🏠 The next bill starts from the last home
+
+People pay for the same home every month. `GET /bill-payments/last-home` returns the city, the street, the flat and the personal account of the client's last bill, and the web client fills them in.
+
+| Decision | Why |
+|---|---|
+| 🔹 The **bank** remembers, not the browser | it works on every device of the client, and another client of the same computer never sees the address |
+| 🔹 A **refused** bill does not count | its personal account may have a mistake |
+| 🔹 The **sum** is never filled in | it differs every month, and an old one is easy to pay by accident |
+| 🔹 The address is stored **in parts** next to the line for the receipt | a line cannot be cut back reliably: a city or a street may have commas of its own |
+
+Proved by `theNextPaymentStartsFromTheHomeOfTheLastOneThatWasNotRefused`.
 
 ## 💱 Currency exchange: a price that holds
 

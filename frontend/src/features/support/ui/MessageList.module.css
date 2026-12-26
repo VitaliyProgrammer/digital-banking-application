@@ -46,7 +46,8 @@
   gap: 14px;
 }
 
-.ownRow {
+/* The client is always on the right and the bank on the left, whoever is looking. */
+.clientRow {
   flex-direction: row-reverse;
 }
 
@@ -115,21 +116,21 @@
   background: var(--bubble);
 }
 
-.own {
+.client {
   --bubble: var(--color-mint);
   border-bottom-right-radius: 0;
 }
 
-.own::after {
+.client::after {
   left: calc(100% - 0.5px);
   clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 
-.other {
+.staff {
   border-bottom-left-radius: 0;
 }
 
-.other::after {
+.staff::after {
   right: calc(100% - 0.5px);
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }

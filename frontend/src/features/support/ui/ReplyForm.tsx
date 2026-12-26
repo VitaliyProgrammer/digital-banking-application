@@ -12,6 +12,7 @@ import styles from './ReplyForm.module.css';
 import { useAuthorOf, type Viewer } from './useAuthorOf';
 
 interface ReplyFormProps {
+  ticketId: string;
   reply: UseMutationResult<TicketDetails, Error, Reply>;
   viewer: Viewer;
   /** The message being answered. */
@@ -21,12 +22,12 @@ interface ReplyFormProps {
 }
 
 /** Enter sends, Shift + Enter starts a new line. A message that was not sent stays in the field. */
-export function ReplyForm({ reply, viewer, quoted, onQuoteEnd, note }: ReplyFormProps) {
+export function ReplyForm({ ticketId, reply, viewer, quoted, onQuoteEnd, note }: ReplyFormProps) {
   const { t } = useTranslation();
   const requestErrorText = useRequestErrorText();
   const [text, setText] = useState('');
   const message = text.trim();
-  const authorOf = useAuthorOf(viewer);
+  const authorOf = useAuthorOf(viewer, ticketId);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // Chosen what to answer: the next thing is to write.

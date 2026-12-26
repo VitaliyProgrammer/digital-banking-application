@@ -1,17 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import type { TicketMessage } from '../api/supportApi';
+import { supportAgentOf } from '../model/supportAgent';
 
 /** Who is looking at the conversation. */
 export type Viewer = 'client' | 'staff';
 
-/** Who wrote a message, in the words of the one who is looking. */
-export function useAuthorOf(viewer: Viewer) {
+/** Who wrote a message. The specialist has the same name in both windows, so the employee knows it too. */
+export function useAuthorOf(viewer: Viewer, ticketId: string) {
   const { t } = useTranslation();
 
   return ({ fromStaff }: TicketMessage) => {
-    if (fromStaff === (viewer === 'staff')) {
-      return t('support.conversation.you');
+    if (fromStaff) {
+      return t(`support.agents.${supportAgentOf(ticketId)}`);
     }
-    return fromStaff ? t('support.conversation.bank') : t('support.conversation.client');
+    return viewer === 'client' ? t('support.conversation.you') : t('support.conversation.client');
   };
 }

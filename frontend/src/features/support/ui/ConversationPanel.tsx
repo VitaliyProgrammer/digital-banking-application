@@ -40,7 +40,12 @@ export function ConversationPanel({ details, failed, viewer, onQuote, children }
         <PanelTitle className={styles.subject}>{details.ticket.subject}</PanelTitle>
         <TicketStatusPill status={details.ticket.status} />
       </div>
-      <MessageList messages={details.messages} viewer={viewer} onQuote={onQuote} />
+      <MessageList
+        ticketId={details.ticket.id}
+        messages={details.messages}
+        viewer={viewer}
+        onQuote={onQuote}
+      />
       {children}
     </Panel>
   );

@@ -43,6 +43,7 @@ export function Conversation({ ticketId, onNew }: ConversationProps) {
         </ConversationNote>
       ) : (
         <ReplyForm
+          ticketId={ticketId}
           reply={reply}
           viewer="client"
           quoted={quoted}

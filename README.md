@@ -2,19 +2,21 @@
 
 # 🏦 Digital Banking Application
 
-**The back-end of a mobile bank — where every kopiyka is accounted for, under any load.**
+**A digital bank with its own web client — where every kopiyka is accounted for, under any load.**
 
 [![CI](https://github.com/VitaliyProgrammer/digital-banking-application/actions/workflows/ci.yml/badge.svg)](https://github.com/VitaliyProgrammer/digital-banking-application/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-4.1-FF6600?logo=rabbitmq&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-8-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
-![Tests](https://img.shields.io/badge/tests-274%20passing-success)
+![Tests](https://img.shields.io/badge/tests-556%20passing-success)
 ![Testcontainers](https://img.shields.io/badge/integration%20tests-Testcontainers-291A3D)
-![ArchUnit](https://img.shields.io/badge/architecture%20rules-25%20ArchUnit-blueviolet)
+![ArchUnit](https://img.shields.io/badge/architecture%20rules-29%20ArchUnit-blueviolet)
 ![k6](https://img.shields.io/badge/load%20tested-k6-7D64FF?logo=k6&logoColor=white)
 ![Prometheus](https://img.shields.io/badge/metrics-Prometheus%20%2B%20Grafana-E6522C?logo=prometheus&logoColor=white)
 
@@ -24,7 +26,7 @@
 
 ## 📖 What it is
 
-A digital bank in the spirit of Monobank, built as a **single Spring Boot application** with clear internal domains. Clients open accounts in UAH, USD and EUR, get cards, top up, send money to each other by IBAN or card number, pay utilities and mobile, exchange currency, save in interest-bearing jars, earn cashback, and take a credit line with a 62-day interest-free period. Bank employees review credit applications, set exchange rates and answer support tickets, and every one of their actions is audited.
+A digital bank in the spirit of Monobank, built as a **single Spring Boot application** with clear internal domains and a **React web client** that it serves itself. Clients open accounts in UAH, USD and EUR, get cards, top up, send money to each other by IBAN or card number, pay utilities and mobile, exchange currency, save in interest-bearing jars, earn cashback, and take a credit line with a 62-day interest-free period. Bank employees review credit applications, set exchange rates and answer support tickets, and every one of their actions is audited.
 
 What makes it more than CRUD is **what happens when things go wrong**: two requests at the same instant, a client pressing "Pay" twice, a provider that never answers, a message broker that is down, 30 clients emptying the same account at once. Each of these has a mechanism, a test that proves it, and a page below explaining it.
 
@@ -35,19 +37,20 @@ What makes it more than CRUD is **what happens when things go wrong**: two reque
 | 👤 | **Identity** | Register, log in, refresh and log out; roles CLIENT, SUPPORT, ADMIN |
 | 💰 | **Accounts & ledger** | Accounts in 3 currencies, statements with the balance after every operation |
 | 🔁 | **Payments** | Top-ups, transfers by IBAN, card-to-card transfers, all idempotent |
-| 🧾 | **Bills** | Utilities, internet and mobile through external providers, asynchronous and safe against timeouts |
-| 💳 | **Cards** | Payroll, student, virtual and credit cards; PIN with a lock after 3 wrong attempts |
+| 🧾 | **Bills** | Utilities, internet and mobile through external providers, asynchronous and safe against timeouts. Several services in one payment; the next one starts from the address and the personal account of the last |
+| 💳 | **Cards** | Universal, virtual, payroll, student and sole proprietor's cards; PIN with a lock after 3 wrong attempts; a click on the card copies its number |
 | 💱 | **Exchange** | Daily NBU rates, the bank's buy/sell rates, quotes that hold a price for 30 s |
 | 📄 | **Receipts** | PDF receipts (downloaded or emailed) with a numbered stamp |
 | 🫙 | **Savings** | Jars with daily interest accrual and a monthly payout. In the web client the jar is animated: its lid opens and notes and coins fly in on a deposit and out on a withdrawal, their number depending on the amount |
 | 🎁 | **Cashback** | By bill category, with a monthly cap, paid monthly |
 | 🏛️ | **Credit** | Automatic scoring with manual review of the grey zone; credit line, statements, minimum payment, interest and late fees |
 | 🔔 | **Notifications** | In-app notifications for every event, email for the important ones |
-| 🎧 | **Support** | Tickets as a chat: replies with a quote, "sent" and "seen" marks, a staff queue, "is it resolved?" with a yes/no answer, an archive; employees see a client's accounts only for their own ticket |
+| 🎧 | **Support** | Tickets as a chat: replies with a quote, "sent" and "seen" marks, a staff queue, "is it resolved?" with a yes/no answer, an archive; employees see a client's accounts only for their own ticket ([how it works](docs/support.md)) |
 | 🕵️ | **Audit** | Append-only log of every staff action, searchable by admins |
+| 🖥️ | **Web client** | Every section above on a phone and a computer, six colour themes, balances that count to the new amount after a payment |
 | 🌐 | **Languages** | Ukrainian and English: the web client switches at once, the API answers errors in the language of `Accept-Language` |
 
-**74 REST endpoints** (plus 2 of the built-in fake providers for the demo), documented with OpenAPI: <http://localhost:8080/swagger-ui.html>.
+**83 REST endpoints** (plus 2 of the built-in fake providers for the demo), documented with OpenAPI: <http://localhost:8080/swagger-ui.html>.
 
 Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem with a stable `code` for programs and a
 `detail` for people, in the client's language (English when the header is missing or names another language):
@@ -101,6 +104,7 @@ io.github.vitaliyprogrammer.banking
 │   └── service/impl/fee/      one fee policy per payment type
 ├── card/             cards, encrypted numbers, PINs
 ├── exchange/         NBU rates, the bank's rates, quotes
+├── business/ · tax/  sole proprietors and their single tax
 ├── receipt/ · savings/ · cashback/
 ├── credit/           applications and scoring, the credit line, statements
 ├── notification/     the event consumer, in-app and email notifications
@@ -131,9 +135,9 @@ Every domain uses only domains on a **lower** level, never one on its own level 
 | Level | Domains | Uses |
 |---|---|---|
 | 6 | 🔔 `notification` | the events of everyone below; nobody depends on it |
-| 5 | 🏛️ `credit` · 🫙 `savings` · 🎁 `cashback` · 📄 `receipt` | payments, and what payments use |
+| 5 | 🏛️ `credit` · 🫙 `savings` · 🎁 `cashback` · 📄 `receipt` · 🏢 `tax` | payments, and what payments use |
 | 4 | 🔁 `payment` | the ledger, cards, exchange quotes, the outbox |
-| 3 | 💱 `exchange` · 🎧 `support` | the ledger, identity, the audit log |
+| 3 | 💱 `exchange` · 🎧 `support` · 💼 `business` | the ledger, cards, identity, the audit log |
 | 2 | 💳 `card` · 🕵️ `audit` | the ledger / identity |
 | 1 | 💰 `account` · 👤 `identity` · 📤 `outbox` | only `common` |
 | 0 | 🧰 `common` | no domain at all |
@@ -149,7 +153,7 @@ docker compose --profile app up -d --build
 
 | What | Where |
 |---|---|
-| 🖥️ Demo client: the whole bank in the browser | <http://localhost:8080> |
+| 🖥️ The web client | <http://localhost:8080> |
 | 📚 API (Swagger UI) | <http://localhost:8080/swagger-ui.html> |
 | 📊 Grafana dashboard | <http://localhost:3000> (no login) |
 | 📈 Prometheus | <http://localhost:9090> |
@@ -180,6 +184,8 @@ The first admin is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (f
 | 💼 | [**Sole proprietors**](docs/business.md) | ФОП accounts, single tax groups, the tax jar filled in the same transaction as the income |
 | 📨 | [**Events & notifications**](docs/events.md) | Transactional outbox, RabbitMQ with publisher confirms, idempotent consumer, dead-letter queue |
 | 🛡️ | [**Security**](docs/security.md) | JWT with refresh-token rotation, roles, four-eyes rule, least privilege, audit log, card data protection |
+| 🎧 | [**Support chat**](docs/support.md) | The life of a ticket, quotes, "seen" marks, closing by itself, why polling and not WebSocket |
+| 🖥️ | [**Web client**](frontend/README.md) | How the React application is built, where its data and rules live |
 | 🧪 | [**Testing**](docs/testing.md) | Testcontainers, one shared context, ArchUnit rules, what each test proves |
 | 📈 | [**Operations**](docs/operations.md) | Docker image, configuration, metrics, the Grafana dashboard |
 | 🔥 | [**Load tests**](load-tests/README.md) | k6 scenarios, results, and the bottleneck they found |
@@ -189,11 +195,12 @@ The first admin is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (f
 | Layer | Technology |
 |---|---|
 | Language & framework | Java 25 (virtual threads), Spring Boot 4.1, Spring Security (OAuth2 resource server), Spring Data JPA, Hibernate 7 |
+| Web client | React 19, TypeScript, Vite, React Router, TanStack Query, React Hook Form + Zod, i18next |
 | Data | PostgreSQL 17, Flyway (40 migrations), Redis 8 |
 | Messaging | RabbitMQ 4.1, Spring AMQP |
 | Documents & mail | PDFBox, Jakarta Mail (Mailpit locally) |
 | Observability | Micrometer, Prometheus, Grafana |
-| Testing | JUnit 5, AssertJ, Testcontainers, WireMock, ArchUnit, k6 |
+| Testing | JUnit 5, AssertJ, Testcontainers, WireMock, ArchUnit, k6; Vitest and Testing Library for the web client |
 | Build & delivery | Maven, multi-stage Docker image, Docker Compose, GitHub Actions |
 
 ## 🐳 Try it on your computer
@@ -247,6 +254,8 @@ Two windows next to each other, two minutes:
 
 New messages and marks appear by themselves within about ten seconds.
 
+> 🔐 **Why is a password written here?** It opens only this demo, on your own computer, with an empty database of its own. A real installation has no default administrator: the password comes from `ADMIN_PASSWORD` and never gets into Git.
+
 **The rules behind it**
 
 | Rule | How it is kept |
@@ -257,11 +266,13 @@ New messages and marks appear by themselves within about ten seconds.
 | ⏳ **No answer for 3 days** | The ticket closes by itself, and the client is notified |
 | 🕵️ **A look at the client's accounts** | Only for one's own ticket, and written to the audit log |
 
+The decisions behind them, the endpoints and the tests: [**Support chat**](docs/support.md).
+
 **Or a first tour in Swagger:** `POST /authentication/register` → `POST /authentication/login` → press **Authorize** and paste the `accessToken` → `POST /accounts` (`{"currency": "UAH"}`) → `POST /payments/top-up` → `GET /accounts/{id}/transactions`. To send money out, first open the link from the confirmation email: it is waiting at <http://localhost:8025>.
 
 ## 🧭 How it was built
 
-Every feature went through its own branch and pull request with a green CI: **more than 25 pull requests**, Conventional Commits, small commits that each compile. Design decisions are explained in the code where they are made, and in the documents above.
+Every feature went through its own branch and pull request with a green CI: **more than 130 pull requests**, Conventional Commits, small commits that each compile. Design decisions are explained in the code where they are made, and in the documents above.
 
 <div align="center">
 

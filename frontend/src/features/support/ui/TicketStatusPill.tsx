@@ -6,7 +6,7 @@ import type { TicketStatus } from '../api/supportApi';
 const COLORS: Record<TicketStatus, ComponentProps<typeof Pill>['colors']> = {
   OPEN: { background: 'var(--pill-utilities)', color: 'var(--pill-utilities-text)' },
   IN_PROGRESS: { background: 'var(--pill-mobile)', color: 'var(--pill-mobile-text)' },
-  RESOLVED: { background: 'var(--pill-savings)', color: 'var(--pill-savings-text)' },
+  RESOLVED: { background: 'var(--outcome-success)', color: 'var(--outcome-success-icon)' },
 };
 
 export function TicketStatusPill({ status }: { status: TicketStatus }) {

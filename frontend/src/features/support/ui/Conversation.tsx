@@ -55,13 +55,14 @@ export function Conversation({ ticketId, onNew, onPin }: ConversationProps) {
       {status === 'OPEN' && <ConversationNote>{t('support.conversation.waiting')}</ConversationNote>}
       {status === 'RESOLVED' ? (
         <ConversationNote
+          success={t('support.conversation.resolved')}
           action={
             <Button variant="soft" onClick={onNew}>
               {t('support.list.new')}
             </Button>
           }
         >
-          {t('support.conversation.resolved')}
+          {t('support.conversation.moreQuestions')}
         </ConversationNote>
       ) : (
         <ReplyForm

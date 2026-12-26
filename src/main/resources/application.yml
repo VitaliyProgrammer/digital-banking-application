@@ -185,6 +185,12 @@ banking:
     daily-cron: "0 0 9 * * *"
     reminder-days-before: 5
 
+  support:
+    jobs-enabled: ${SUPPORT_JOBS_ENABLED:true}
+    # Every hour: close the tickets whose client did not answer "is it resolved?" in time.
+    closing-cron: "0 20 * * * *"
+    answer-time: 3d
+
   credit-line:
     jobs-enabled: ${CREDIT_LINE_JOBS_ENABLED:true}
     # 1st of the month, 02:00 Kyiv time: settle the statements that fell due, close last month.

@@ -14,12 +14,21 @@ interface ConversationPanelProps {
   viewer: Viewer;
   /** Chooses a message to answer. Undefined when nothing can be written. */
   onQuote?: ((message: TicketMessage) => void) | undefined;
+  /** Answers offered inside the newest message. */
+  actions?: ReactNode;
   /** What can be done with the ticket, under its messages. */
   children?: ReactNode;
 }
 
 /** A ticket as a chat, the same for the client and for the employee. */
-export function ConversationPanel({ details, failed, viewer, onQuote, children }: ConversationPanelProps) {
+export function ConversationPanel({
+  details,
+  failed,
+  viewer,
+  onQuote,
+  actions,
+  children,
+}: ConversationPanelProps) {
   const { t } = useTranslation();
 
   if (!details) {
@@ -45,6 +54,7 @@ export function ConversationPanel({ details, failed, viewer, onQuote, children }
         messages={details.messages}
         viewer={viewer}
         onQuote={onQuote}
+        actions={actions}
       />
       {children}
     </Panel>

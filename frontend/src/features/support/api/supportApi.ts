@@ -9,6 +9,8 @@ export interface Ticket {
   status: TicketStatus;
   /** The employee who took it; null while in the queue. */
   assigneeId: string | null;
+  /** Set while the client is asked "is it resolved?": without an answer the ticket closes at this time. */
+  closesAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,6 +52,10 @@ export const supportApi = {
 
   reply: (ticketId: string, reply: Reply) =>
     request<TicketDetails>(`/support/tickets/${ticketId}/messages`, { method: 'POST', body: reply }),
+
+  /** "Yes, it is resolved." To say no is to write a message. */
+  confirmResolved: (ticketId: string) =>
+    request<TicketDetails>(`/support/tickets/${ticketId}/resolve`, { method: 'POST' }),
 
   /** The support's messages up to this one are seen. */
   markRead: (ticketId: string, messageId: string) =>

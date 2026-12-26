@@ -14,7 +14,7 @@ export interface TicketClient {
 
 /** The other side of the conversation: for the bank's employees only. */
 export const staffSupportApi = {
-  /** Oldest first: who has waited the longest is answered first. */
+  /** Oldest first: who has waited the longest is answered first. The resolved ones are newest first. */
   list: (status: TicketStatus) =>
     request<Page<Ticket>>(`/admin/support/tickets?status=${status}&size=${TICKETS_SHOWN}`),
 
@@ -35,6 +35,13 @@ export const staffSupportApi = {
     request<TicketDetails>(`/admin/support/tickets/${ticketId}/read`, {
       method: 'POST',
       body: { messageId },
+    }),
+
+  /** The question is a message; the client answers it with a button. */
+  askIfResolved: (ticketId: string, question: Reply) =>
+    request<TicketDetails>(`/admin/support/tickets/${ticketId}/ask-resolved`, {
+      method: 'POST',
+      body: question,
     }),
 
   resolve: (ticketId: string) =>

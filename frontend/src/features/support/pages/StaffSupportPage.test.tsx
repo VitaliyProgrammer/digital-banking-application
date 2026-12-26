@@ -13,6 +13,7 @@ const TICKET: TicketDetails = {
     subject: 'Не працює картка',
     status: 'OPEN',
     assigneeId: null,
+    closesAt: null,
     createdAt: '2026-11-17T10:00:00Z',
     updatedAt: '2026-11-17T10:00:00Z',
   },
@@ -64,7 +65,7 @@ function mockDesk(start: TicketDetails, { tooLate = false } = {}) {
       }
       details = takenBy(EMPLOYEE.id);
     }
-    if (url.endsWith('/messages')) {
+    if (url.endsWith('/messages') || url.endsWith('/ask-resolved')) {
       const text = (body as { message: string }).message;
       details = {
         ...details,
@@ -80,6 +81,9 @@ function mockDesk(start: TicketDetails, { tooLate = false } = {}) {
           },
         ],
       };
+    }
+    if (url.endsWith('/ask-resolved')) {
+      details = { ...details, ticket: { ...details.ticket, closesAt: '2026-11-20T10:00:00Z' } };
     }
     if (url.endsWith('/resolve')) {
       details = { ...details, ticket: { ...details.ticket, status: 'RESOLVED' } };
@@ -110,10 +114,23 @@ describe('StaffSupportPage', () => {
     await userEvent.type(await screen.findByLabelText('Ваше повідомлення'), 'Перевіряємо{Enter}');
     expect(await within(screen.getByRole('log')).findByText('Перевіряємо')).toBeInTheDocument();
 
+    expect(screen.getByRole('radio', { name: 'В роботі' })).toBeChecked();
     expect(desk.reads).toEqual(['m1']);
     await userEvent.click(screen.getByRole('button', { name: 'Позначити вирішеним' }));
     expect(await screen.findByText('Зараз ніхто не веде звернень.')).toBeInTheDocument();
     expect(desk.calls).toEqual(['POST /t1/take', 'POST /t1/messages', 'POST /t1/resolve']);
+  });
+
+  it('asks the client whether it is resolved', async () => {
+    const desk = mockDesk(takenBy(EMPLOYEE.id));
+    renderApp('/staff/support?list=IN_PROGRESS', { loggedIn: true });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Запитати, чи вирішено' }));
+
+    expect(await screen.findByText('Чи вирішено ваше питання?')).toBeInTheDocument();
+    expect(screen.getByText(/^Чекаємо на відповідь клієнта/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Запитати, чи вирішено' })).not.toBeInTheDocument();
+    expect(desk.calls).toEqual(['POST /t1/ask-resolved']);
   });
 
   it('says so when another employee was faster', async () => {

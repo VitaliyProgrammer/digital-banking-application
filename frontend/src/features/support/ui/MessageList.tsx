@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/shared/i18n/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -17,11 +17,13 @@ interface MessageListProps {
   messages: TicketMessage[];
   /** Only their own messages show whether they were seen. */
   viewer: Viewer;
+  /** Shown inside the newest message. */
+  actions?: ReactNode;
   onQuote?: ((message: TicketMessage) => void) | undefined;
 }
 
 /** A conversation by Kyiv days, scrolled to its newest message. */
-export function MessageList({ ticketId, messages, viewer, onQuote }: MessageListProps) {
+export function MessageList({ ticketId, messages, viewer, actions, onQuote }: MessageListProps) {
   const { t } = useTranslation();
   const language = currentLanguage();
   const dayTitle = useDayTitle();
@@ -79,6 +81,7 @@ export function MessageList({ ticketId, messages, viewer, onQuote }: MessageList
                       </button>
                     )}
                     <p className={styles.body}>{message.body}</p>
+                    {message === messages.at(-1) && actions}
                     <span className={styles.meta}>
                       <time dateTime={message.createdAt}>
                         {formatTime(new Date(message.createdAt), language)}

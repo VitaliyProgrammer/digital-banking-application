@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth/model/AuthContext';
+import { currentLanguage } from '@/shared/i18n/i18n';
 import { useRequestErrorText } from '@/shared/lib/forms';
+import { formatShortDateTime } from '@/shared/lib/kyivTime';
 import { Button } from '@/shared/ui/Button/Button';
 import { FormAlert } from '@/shared/ui/FormAlert/FormAlert';
 import type { TicketMessage } from '../api/supportApi';
 import {
+  useAskIfResolved,
   useResolveTicket,
   useStaffReadTicket,
   useStaffReply,
@@ -16,16 +19,19 @@ import { useMarkRead } from '../model/useMarkRead';
 import { ConversationNote } from './ConversationNote';
 import { ConversationPanel } from './ConversationPanel';
 import { ReplyForm } from './ReplyForm';
+import styles from './StaffConversation.module.css';
 import { TicketClientPanel } from './TicketClientPanel';
 
 interface StaffConversationProps {
   ticketId: string;
+  /** Called before the ticket leaves its list, so that it stays open. */
+  onPin: () => void;
   onTaken: () => void;
   onResolved: () => void;
 }
 
 /** The bank's side of a ticket: take it, answer it, resolve it. Only the employee who took it may do the last two. */
-export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConversationProps) {
+export function StaffConversation({ ticketId, onPin, onTaken, onResolved }: StaffConversationProps) {
   const { t } = useTranslation();
   const requestErrorText = useRequestErrorText();
   const me = useCurrentUser();
@@ -35,7 +41,8 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
   const resolve = useResolveTicket(ticketId);
   const { mutate: markRead } = useStaffReadTicket(ticketId);
   const [quoted, setQuoted] = useState<TicketMessage | null>(null);
-  const failure = take.error ?? resolve.error;
+  const ask = useAskIfResolved(ticketId);
+  const failure = take.error ?? ask.error ?? resolve.error;
 
   const ticket = details?.ticket;
   const mine = ticket?.status === 'IN_PROGRESS' && ticket.assigneeId === me.id;
@@ -54,7 +61,13 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
         {ticket?.status === 'OPEN' && (
           <ConversationNote
             action={
-              <Button loading={take.isPending} onClick={() => take.mutate(undefined, { onSuccess: onTaken })}>
+              <Button
+                loading={take.isPending}
+                onClick={() => {
+                  onPin();
+                  take.mutate(undefined, { onSuccess: onTaken });
+                }}
+              >
                 {t('staffSupport.take')}
               </Button>
             }
@@ -78,16 +91,31 @@ export function StaffConversation({ ticketId, onTaken, onResolved }: StaffConver
             />
             <ConversationNote
               action={
-                <Button
-                  variant="soft"
-                  loading={resolve.isPending}
-                  onClick={() => resolve.mutate(undefined, { onSuccess: onResolved })}
-                >
-                  {t('staffSupport.resolve')}
-                </Button>
+                <div className={styles.actions}>
+                  {!ticket.closesAt && (
+                    <Button
+                      variant="soft"
+                      loading={ask.isPending}
+                      onClick={() => ask.mutate(t('support.resolution.question'))}
+                    >
+                      {t('staffSupport.ask')}
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    loading={resolve.isPending}
+                    onClick={() => resolve.mutate(undefined, { onSuccess: onResolved })}
+                  >
+                    {t('staffSupport.resolve')}
+                  </Button>
+                </div>
               }
             >
-              {t('staffSupport.resolveNote')}
+              {ticket.closesAt
+                ? t('staffSupport.waiting', {
+                    time: formatShortDateTime(new Date(ticket.closesAt), currentLanguage()),
+                  })
+                : t('staffSupport.resolveNote')}
             </ConversationNote>
           </>
         )}

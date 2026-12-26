@@ -1,0 +1,15 @@
+.answer {
+  margin-top: 12px;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-text-soft);
+}

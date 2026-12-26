@@ -15,7 +15,9 @@ public record TicketResponseDto(
         UUID assigneeId,
         Instant createdAt,
         Instant updatedAt,
-        Instant resolvedAt
+        Instant resolvedAt,
+        /* Set while the client is asked "is it resolved?": the ticket closes then without an answer. */
+        Instant closesAt
 ) {
 
     public static TicketResponseDto from(SupportTicket ticket) {
@@ -27,6 +29,7 @@ public record TicketResponseDto(
                 ticket.getAssigneeId(),
                 ticket.getCreatedAt(),
                 ticket.getUpdatedAt(),
-                ticket.getResolvedAt());
+                ticket.getResolvedAt(),
+                ticket.getClosesAt());
     }
 }

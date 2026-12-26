@@ -8,6 +8,7 @@ import io.github.vitaliyprogrammer.banking.common.dto.PageResponseDto;
 import io.github.vitaliyprogrammer.banking.identity.service.UserService;
 import io.github.vitaliyprogrammer.banking.outbox.event.OutboxEventType;
 import io.github.vitaliyprogrammer.banking.outbox.service.OutboxService;
+import io.github.vitaliyprogrammer.banking.support.configuration.SupportProperties;
 import io.github.vitaliyprogrammer.banking.support.dto.request.OpenTicketRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReadRequestDto;
 import io.github.vitaliyprogrammer.banking.support.dto.request.TicketReplyRequestDto;
@@ -31,6 +32,7 @@ import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +55,8 @@ public class SupportTicketServiceImpl implements SupportTicketService {
     private final AuditService auditService;
 
     private final SupportMetrics supportMetrics;
+
+    private final SupportProperties supportProperties;
 
     private final Clock clock;
 
@@ -109,13 +113,29 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         return details(ticket);
     }
 
+    /** No notification: the client has just closed it themselves. */
+    @Override
+    @Transactional
+    public TicketDetailsResponseDto confirmResolved(UUID clientId, UUID ticketId) {
+
+        SupportTicket ticket = lockOwn(clientId, ticketId);
+        ticket.confirmResolved(clock.instant());
+        supportMetrics.ticketResolved();
+
+        log.info("Ticket {} confirmed as resolved by its client", ticketId);
+        return details(ticket);
+    }
+
     @Override
     @Transactional(readOnly = true)
     public PageResponseDto<TicketResponseDto> getTickets(TicketStatus status, int page, int size) {
 
-        return PageResponseDto.from(
-                supportTicketRepository.findAllByStatusOrderByCreatedAt(status, PageRequest.of(page, size)),
-                TicketResponseDto::from);
+        PageRequest pageRequest = PageRequest.of(page, size);
+        Page<SupportTicket> tickets = status == TicketStatus.RESOLVED
+                ? supportTicketRepository.findAllByStatusOrderByResolvedAtDesc(status, pageRequest)
+                : supportTicketRepository.findAllByStatusOrderByCreatedAt(status, pageRequest);
+
+        return PageResponseDto.from(tickets, TicketResponseDto::from);
     }
 
     @Override
@@ -145,11 +165,19 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         SupportTicket ticket = lock(ticketId);
         Instant now = clock.instant();
         ticket.recordStaffReply(staffId, now);
-        TicketMessage answer = saveReply(ticketId, staffId, true, request, now);
-        audit(staffId, AuditAction.TICKET_ANSWERED, ticket, Map.of("messageId", answer.getId()));
 
-        outboxService.record(OutboxEventType.SUPPORT_TICKET_REPLIED, ticketId, SupportTicketMessage.from(ticket));
-        return details(ticket);
+        return sendToClient(staffId, ticket, request, now);
+    }
+
+    @Override
+    @Transactional
+    public TicketDetailsResponseDto askIfResolved(UUID staffId, UUID ticketId, TicketReplyRequestDto question) {
+
+        SupportTicket ticket = lock(ticketId);
+        Instant now = clock.instant();
+        ticket.askIfResolved(staffId, now, now.plus(supportProperties.answerTime()));
+
+        return sendToClient(staffId, ticket, question, now);
     }
 
     @Override
@@ -193,6 +221,30 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         return new SupportClientViewDto(
                 userService.getById(ticket.getClientId()),
                 accountService.getAccounts(ticket.getClientId()));
+    }
+
+    @Override
+    @Transactional
+    public void closeUnanswered(Instant now) {
+
+        List<SupportTicket> tickets = supportTicketRepository.findAllUnansweredForUpdate(now);
+        for (SupportTicket ticket : tickets) {
+            ticket.closeUnanswered(now);
+            supportMetrics.ticketResolved();
+            outboxService.record(OutboxEventType.SUPPORT_TICKET_RESOLVED, ticket.getId(),
+                    SupportTicketMessage.from(ticket));
+            log.info("Ticket {} closed: its client did not answer in time", ticket.getId());
+        }
+    }
+
+    private TicketDetailsResponseDto sendToClient(UUID staffId, SupportTicket ticket, TicketReplyRequestDto request,
+                                                  Instant now) {
+
+        TicketMessage answer = saveReply(ticket.getId(), staffId, true, request, now);
+        audit(staffId, AuditAction.TICKET_ANSWERED, ticket, Map.of("messageId", answer.getId()));
+
+        outboxService.record(OutboxEventType.SUPPORT_TICKET_REPLIED, ticket.getId(), SupportTicketMessage.from(ticket));
+        return details(ticket);
     }
 
     private TicketMessage saveReply(UUID ticketId, UUID authorId, boolean fromStaff, TicketReplyRequestDto request,

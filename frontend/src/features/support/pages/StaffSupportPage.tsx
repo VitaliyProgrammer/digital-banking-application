@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router';
-import { STAFF_LISTS, type StaffList } from '../model/staffLists';
+import type { TicketStatus } from '../api/supportApi';
+import { STAFF_LISTS } from '../model/staffLists';
 import { useStaffTickets } from '../model/staffQueries';
 import { StaffConversation } from '../ui/StaffConversation';
 import { StaffTicketList } from '../ui/StaffTicketList';
@@ -14,7 +15,7 @@ export function StaffSupportPage() {
   const list = STAFF_LISTS.find((value) => value === searchParams.get(LIST_PARAM)) ?? 'OPEN';
   const tickets = useStaffTickets(list);
 
-  const show = (nextList: StaffList, ticketId?: string) =>
+  const show = (nextList: TicketStatus, ticketId?: string) =>
     setSearchParams({ [LIST_PARAM]: nextList, ...(ticketId && { [TICKET_PARAM]: ticketId }) });
 
   // The asked ticket stays open even when it has left the list: another employee may have just taken it.
@@ -40,6 +41,7 @@ export function StaffSupportPage() {
         <StaffConversation
           key={selectedId}
           ticketId={selectedId}
+          onPin={() => show(list, selectedId)}
           onTaken={() => show('IN_PROGRESS', selectedId)}
           onResolved={() => show('IN_PROGRESS')}
         />

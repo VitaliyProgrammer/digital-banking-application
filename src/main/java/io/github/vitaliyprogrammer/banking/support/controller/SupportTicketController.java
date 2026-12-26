@@ -77,4 +77,13 @@ public class SupportTicketController {
 
         return supportTicketService.readAsClient(userId, ticketId, request);
     }
+
+    @PostMapping("/{ticketId}/resolve")
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Confirm that it is resolved",
+            description = "Closes the ticket. 409 unless support has asked; to say no, just write a message")
+    public TicketDetailsResponseDto confirmResolved(@CurrentUserId UUID userId, @PathVariable UUID ticketId) {
+
+        return supportTicketService.confirmResolved(userId, ticketId);
+    }
 }

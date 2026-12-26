@@ -24,6 +24,8 @@ import io.github.vitaliyprogrammer.banking.support.exception.OwnTicketException;
 import io.github.vitaliyprogrammer.banking.support.exception.TicketMessageNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.exception.TicketNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.service.SupportTicketService;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +39,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * a staff answer becomes an event for the client's notification; clients see only their own tickets.
  */
 class SupportTicketIntegrationTests extends IntegrationTest {
+
+    private static final TicketReplyRequestDto QUESTION =
+            new TicketReplyRequestDto("Чи вирішено ваше питання?", null);
 
     @Autowired
     private SupportTicketService supportTicketService;
@@ -190,6 +195,47 @@ class SupportTicketIntegrationTests extends IntegrationTest {
         assertThatThrownBy(() -> supportTicketService.readAsClient(createUser(), ticketId,
                 new TicketReadRequestDto(answer)))
                 .isInstanceOf(TicketNotFoundException.class);
+    }
+
+    @Test
+    void theClientClosesTheTicketOnlyWhenAskedAndAnyOtherAnswerKeepsItOpen() {
+        UUID support = createStaff("SUPPORT");
+        supportTicketService.take(support, ticketId);
+        assertThatThrownBy(() -> supportTicketService.confirmResolved(clientId, ticketId))
+                .isInstanceOf(InvalidTicketStateException.class);
+
+        supportTicketService.askIfResolved(support, ticketId, QUESTION);
+        TicketResponseDto refused = supportTicketService.replyAsClient(clientId, ticketId,
+                new TicketReplyRequestDto("Ні", null)).ticket();
+        assertThat(refused.status()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(refused.closesAt()).isNull();
+        assertThatThrownBy(() -> supportTicketService.confirmResolved(clientId, ticketId))
+                .isInstanceOf(InvalidTicketStateException.class);
+
+        supportTicketService.askIfResolved(support, ticketId, QUESTION);
+        assertThatThrownBy(() -> supportTicketService.confirmResolved(createUser(), ticketId))
+                .isInstanceOf(TicketNotFoundException.class);
+        assertThat(supportTicketService.confirmResolved(clientId, ticketId).ticket().status())
+                .isEqualTo(TicketStatus.RESOLVED);
+        assertThat(supportTicketService.getTickets(TicketStatus.RESOLVED, 0, 1).content())
+                .extracting(TicketResponseDto::id).containsExactly(ticketId);
+    }
+
+    @Test
+    void aTicketClosesByItselfOnlyWhenTheClientDidNotAnswerInTime() {
+        UUID support = createStaff("SUPPORT");
+        supportTicketService.take(support, ticketId);
+        Instant closesAt = supportTicketService.askIfResolved(support, ticketId, QUESTION).ticket().closesAt();
+        assertThat(closesAt).isAfter(Instant.now().plus(Duration.ofDays(2)));
+
+        supportTicketService.closeUnanswered(closesAt.minusSeconds(1));
+        assertThat(supportTicketService.getTicket(ticketId).ticket().status()).isEqualTo(TicketStatus.IN_PROGRESS);
+
+        supportTicketService.closeUnanswered(closesAt.plusSeconds(1));
+        assertThat(supportTicketService.getTicket(ticketId).ticket().status()).isEqualTo(TicketStatus.RESOLVED);
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT event_type FROM outbox_events WHERE aggregate_id = ? ORDER BY created_at", String.class, ticketId))
+                .containsExactly("support.ticket.replied", "support.ticket.resolved");
     }
 
     @Test

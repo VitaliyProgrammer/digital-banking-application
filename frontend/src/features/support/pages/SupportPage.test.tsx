@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { json, mockFetch, problem } from '@/test/fetchMock';
 import { homeAnswer } from '@/test/homeFixtures';
@@ -20,6 +20,7 @@ const details = (id: string, subject: string, status: TicketStatus, messages: Ti
     subject,
     status,
     assigneeId: null,
+    closesAt: null,
     createdAt: '2026-11-17T10:00:00Z',
     updatedAt: '2026-11-17T10:00:00Z',
   },
@@ -51,6 +52,14 @@ function mockSupport(start: TicketDetails[], { refuseReplies = false } = {}) {
     if (url === '/support/tickets') return json(tickets.map(({ ticket }): Ticket => ticket));
 
     const found = tickets.find(({ ticket }) => url.startsWith(`/support/tickets/${ticket.id}`));
+    if (found && url.endsWith('/resolve')) {
+      const closed: TicketDetails = {
+        ...found,
+        ticket: { ...found.ticket, status: 'RESOLVED', closesAt: null },
+      };
+      tickets = tickets.map((item) => (item === found ? closed : item));
+      return json(closed);
+    }
     if (found && url.endsWith('/read')) {
       reads.push((body as { messageId: string }).messageId);
       const read = { ...found, messages: found.messages.map((item) => ({ ...item, read: true })) };
@@ -61,7 +70,7 @@ function mockSupport(start: TicketDetails[], { refuseReplies = false } = {}) {
       sent.push({ url, body });
       if (refuseReplies) return problem(409, 'ticket-resolved', 'Звернення вже закрито');
       const answered = {
-        ...found,
+        ticket: { ...found.ticket, closesAt: null },
         messages: [
           ...found.messages,
           { ...message('m8', (body as Reply).message), replyToId: (body as Reply).replyToId },
@@ -155,6 +164,35 @@ describe('SupportPage', () => {
     visibility.mockRestore();
   });
 
+  describe('asked whether it is resolved', () => {
+    const ASKED: TicketDetails = {
+      ticket: { ...CARD.ticket, closesAt: '2026-11-20T10:00:00Z' },
+      messages: [...CARD.messages, message('m5', 'Чи вирішено ваше питання?', true)],
+    };
+
+    it('closes the ticket on "yes" and shows it in the archive', async () => {
+      mockSupport([ASKED]);
+      renderApp('/support', { loggedIn: true });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Так, вирішено' }));
+
+      await waitFor(() => expect(screen.getByRole('radio', { name: 'Архів' })).toBeChecked());
+      expect(screen.getByText('Чи вирішено ваше питання?')).toBeInTheDocument();
+      expect(screen.queryByLabelText('Ваше повідомлення')).not.toBeInTheDocument();
+    });
+
+    it('says "no" with a message, and the talk goes on', async () => {
+      const support = mockSupport([ASKED]);
+      renderApp('/support', { loggedIn: true });
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Ні' }));
+
+      expect(await screen.findByText('Ні, питання ще не вирішено.')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Ні' })).not.toBeInTheDocument();
+      expect(support.sent).toHaveLength(1);
+    });
+  });
+
   it('keeps the text when the bank did not take it', async () => {
     mockSupport([CARD], { refuseReplies: true });
     renderApp('/support', { loggedIn: true });
@@ -169,6 +207,7 @@ describe('SupportPage', () => {
     mockSupport([CARD, RATE]);
     renderApp('/support', { loggedIn: true });
 
+    await userEvent.click(await screen.findByRole('radio', { name: 'Архів' }));
     await userEvent.click(await screen.findByRole('button', { name: /Курс долара/ }));
 
     expect(await screen.findByText('Який курс?')).toBeInTheDocument();

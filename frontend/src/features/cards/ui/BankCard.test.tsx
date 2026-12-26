@@ -36,16 +36,14 @@ describe('BankCard', () => {
     expect(screen.queryByText('4999 9931 7745 2048')).not.toBeInTheDocument();
   });
 
-  it('copies the number from the back without asking the bank again', async () => {
-    const bank = mockFetch(({ url }) => (url === '/cards/card-1/details' ? json(DETAILS) : undefined));
-    const { user, writeText } = renderCard();
+  it('only shows the number on the back: it is copied from the front', async () => {
+    mockFetch(({ url }) => (url === '/cards/card-1/details' ? json(DETAILS) : undefined));
+    const { user } = renderCard();
 
     await user.click(screen.getByRole('button', { name: 'Показати реквізити картки' }));
-    await screen.findByText('4999 9931 7745 2048');
-    await user.click(copyButton());
 
-    expect(writeText).toHaveBeenCalledExactlyOnceWith('4999993177452048');
-    expect(bank).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('4999 9931 7745 2048')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Скопіювати номер' })).not.toBeInTheDocument();
   });
 
   it('says so when the number could not be copied', async () => {

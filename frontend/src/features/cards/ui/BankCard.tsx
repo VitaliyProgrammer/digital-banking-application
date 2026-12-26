@@ -24,7 +24,8 @@ function groupedNumber(number: string): string {
 
 /**
  * The client's card, as approved in the mockup. A click turns it over: only then are the full number and CVV
- * asked from the bank, and a minute later the card turns back and forgets them. A click on the number copies it instead.
+ * asked from the bank, and a minute later the card turns back and forgets them. A click on the number copies it instead,
+ * only on the front: one place for one action.
  */
 export function BankCard({ card, currency, holderName }: BankCardProps) {
   const { t } = useTranslation();
@@ -62,7 +63,6 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
               canCopy ? (
                 <CardNumberButton
                   className={styles.printed}
-                  hintAt="right"
                   getNumber={async () => (await cardsApi.details(card.id)).number}
                 >
                   {masked}
@@ -91,13 +91,7 @@ export function BankCard({ card, currency, holderName }: BankCardProps) {
                 <span className={styles.signature} />
                 <span className={styles.cvv}>CVV {details.data.cvv}</span>
               </span>
-              <CardNumberButton
-                className={styles.fullNumber}
-                hintAt="left"
-                getNumber={() => Promise.resolve(details.data.number)}
-              >
-                {groupedNumber(details.data.number)}
-              </CardNumberButton>
+              <span className={styles.fullNumber}>{groupedNumber(details.data.number)}</span>
               <span className={styles.detailsFooter}>
                 <span className={styles.muted}>{t('cards.hideSoon')}</span>
                 <span>

@@ -18,6 +18,7 @@ import io.github.vitaliyprogrammer.banking.support.entity.SupportTicket;
 import io.github.vitaliyprogrammer.banking.support.entity.TicketMessage;
 import io.github.vitaliyprogrammer.banking.support.entity.status.TicketStatus;
 import io.github.vitaliyprogrammer.banking.support.event.SupportTicketMessage;
+import io.github.vitaliyprogrammer.banking.support.exception.QuotedMessageNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.exception.TicketNotFoundException;
 import io.github.vitaliyprogrammer.banking.support.repository.SupportTicketRepository;
 import io.github.vitaliyprogrammer.banking.support.repository.TicketMessageRepository;
@@ -61,7 +62,8 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         Instant now = clock.instant();
         SupportTicket ticket = supportTicketRepository.save(
                 SupportTicket.open(clientId, request.subject().strip(), now));
-        ticketMessageRepository.save(TicketMessage.of(ticket.getId(), clientId, false, request.message().strip(), now));
+        ticketMessageRepository.save(
+                TicketMessage.of(ticket.getId(), clientId, false, request.message().strip(), null, now));
         supportMetrics.ticketOpened();
 
         return details(ticket);
@@ -95,7 +97,7 @@ public class SupportTicketServiceImpl implements SupportTicketService {
 
         Instant now = clock.instant();
         ticket.recordClientReply(now);
-        ticketMessageRepository.save(TicketMessage.of(ticketId, clientId, false, request.message().strip(), now));
+        saveReply(ticketId, clientId, false, request, now);
 
         return details(ticket);
     }
@@ -136,8 +138,7 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         SupportTicket ticket = lock(ticketId);
         Instant now = clock.instant();
         ticket.recordStaffReply(staffId, now);
-        TicketMessage answer = ticketMessageRepository.save(
-                TicketMessage.of(ticketId, staffId, true, request.message().strip(), now));
+        TicketMessage answer = saveReply(ticketId, staffId, true, request, now);
         audit(staffId, AuditAction.TICKET_ANSWERED, ticket, Map.of("messageId", answer.getId()));
 
         outboxService.record(OutboxEventType.SUPPORT_TICKET_REPLIED, ticketId, SupportTicketMessage.from(ticket));
@@ -175,6 +176,18 @@ public class SupportTicketServiceImpl implements SupportTicketService {
         return new SupportClientViewDto(
                 userService.getById(ticket.getClientId()),
                 accountService.getAccounts(ticket.getClientId()));
+    }
+
+    private TicketMessage saveReply(UUID ticketId, UUID authorId, boolean fromStaff, TicketReplyRequestDto request,
+                                    Instant now) {
+
+        UUID replyToId = request.replyToId();
+        if (replyToId != null && !ticketMessageRepository.existsByIdAndTicketId(replyToId, ticketId)) {
+            throw new QuotedMessageNotFoundException();
+        }
+
+        return ticketMessageRepository.save(
+                TicketMessage.of(ticketId, authorId, fromStaff, request.message().strip(), replyToId, now));
     }
 
     private void audit(UUID staffId, AuditAction action, SupportTicket ticket, Map<String, ?> details) {

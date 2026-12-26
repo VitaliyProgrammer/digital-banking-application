@@ -2,7 +2,7 @@ import type { Account } from '@/features/accounts/api/accountsApi';
 import type { User } from '@/features/auth/api/authApi';
 import { request } from '@/shared/api/http';
 import type { Page } from '@/shared/api/page';
-import type { Ticket, TicketDetails, TicketStatus } from './supportApi';
+import type { Reply, Ticket, TicketDetails, TicketStatus } from './supportApi';
 
 const TICKETS_SHOWN = 100;
 
@@ -24,10 +24,10 @@ export const staffSupportApi = {
   take: (ticketId: string) =>
     request<TicketDetails>(`/admin/support/tickets/${ticketId}/take`, { method: 'POST' }),
 
-  reply: (ticketId: string, message: string) =>
+  reply: (ticketId: string, reply: Reply) =>
     request<TicketDetails>(`/admin/support/tickets/${ticketId}/messages`, {
       method: 'POST',
-      body: { message },
+      body: reply,
     }),
 
   resolve: (ticketId: string) =>

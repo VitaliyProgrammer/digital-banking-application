@@ -9,11 +9,12 @@ public record TicketMessageResponseDto(
         UUID id,
         boolean fromStaff,
         String body,
+        UUID replyToId,
         Instant createdAt
 ) {
 
     public static TicketMessageResponseDto from(TicketMessage message) {
         return new TicketMessageResponseDto(message.getId(), message.isFromStaff(), message.getBody(),
-                message.getCreatedAt());
+                message.getReplyToId(), message.getCreatedAt());
     }
 }

@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button/Button';
+import type { TicketMessage } from '../api/supportApi';
 import { useReply, useTicket } from '../model/queries';
 import { ConversationPanel } from './ConversationPanel';
 import { ConversationNote } from './ConversationNote';
@@ -15,10 +17,16 @@ export function Conversation({ ticketId, onNew }: ConversationProps) {
   const { t } = useTranslation();
   const { data: details, isError } = useTicket(ticketId);
   const reply = useReply(ticketId);
+  const [quoted, setQuoted] = useState<TicketMessage | null>(null);
   const status = details?.ticket.status;
 
   return (
-    <ConversationPanel details={details} failed={isError} viewer="client">
+    <ConversationPanel
+      details={details}
+      failed={isError}
+      viewer="client"
+      onQuote={status === 'RESOLVED' ? undefined : setQuoted}
+    >
       {status === 'OPEN' && <ConversationNote>{t('support.conversation.waiting')}</ConversationNote>}
       {status === 'RESOLVED' ? (
         <ConversationNote
@@ -31,7 +39,13 @@ export function Conversation({ ticketId, onNew }: ConversationProps) {
           {t('support.conversation.resolved')}
         </ConversationNote>
       ) : (
-        <ReplyForm reply={reply} note={t('support.safety')} />
+        <ReplyForm
+          reply={reply}
+          viewer="client"
+          quoted={quoted}
+          onQuoteEnd={() => setQuoted(null)}
+          note={t('support.safety')}
+        />
       )}
     </ConversationPanel>
   );

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { staffSupportApi } from '../api/staffSupportApi';
-import type { TicketDetails, TicketStatus } from '../api/supportApi';
+import type { Reply, TicketDetails, TicketStatus } from '../api/supportApi';
 import { conversationRefresh } from './queries';
 
 const QUEUE_REFRESH_MS = 15_000;
@@ -48,7 +48,7 @@ export const useTakeTicket = (ticketId: string) =>
   useTicketAction<undefined>(ticketId, () => staffSupportApi.take(ticketId));
 
 export const useStaffReply = (ticketId: string) =>
-  useTicketAction<string>(ticketId, (message) => staffSupportApi.reply(ticketId, message));
+  useTicketAction<Reply>(ticketId, (reply) => staffSupportApi.reply(ticketId, reply));
 
 export const useResolveTicket = (ticketId: string) =>
   useTicketAction<undefined>(ticketId, () => staffSupportApi.resolve(ticketId));

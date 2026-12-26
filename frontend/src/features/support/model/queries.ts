@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { supportApi, type TicketDetails } from '../api/supportApi';
+import { supportApi, type Reply, type TicketDetails } from '../api/supportApi';
 
 /** An answer appears by itself while the page is open. */
 const CONVERSATION_REFRESH_MS = 10_000;
@@ -48,7 +48,7 @@ export function useOpenTicket() {
 export function useReply(ticketId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) => supportApi.reply(ticketId, message),
+    mutationFn: (reply: Reply) => supportApi.reply(ticketId, reply),
     onSuccess: (details) => saveConversation(queryClient, details),
     // The ticket may have been resolved a moment ago: show it as it is now.
     onError: () => queryClient.invalidateQueries({ queryKey: supportKeys.ticket(ticketId) }),

@@ -571,6 +571,9 @@ export const en: Messages = {
       label: 'Your message',
       placeholder: 'Write a message',
       send: 'Send',
+      quote: 'Reply',
+      quoteText: 'Reply to “{{text}}”',
+      cancelQuote: 'Do not reply to this message',
     },
   },
   exchange: {

@@ -45,3 +45,26 @@
     flex: none;
   }
 }
+
+.quoted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cancel {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.cancel:hover {
+  background: var(--color-segment);
+}

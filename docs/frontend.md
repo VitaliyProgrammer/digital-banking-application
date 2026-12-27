@@ -10,6 +10,26 @@
 
 ---
 
+## 🚀 Run it
+
+> Requirements: **Node.js 24** and the bank running on port 8080 ([how to start it](../README.md#-quick-start)).
+
+```bash
+cd frontend
+npm install     # once: downloads the libraries
+npm run dev     # the client with hot reload: http://localhost:5173/app/
+```
+
+Vite forwards every API call to the bank on `http://localhost:8080`, so nothing has to be configured.
+
+| Command | What it does |
+|---|---|
+| `npm run build` | type check and a production build into the bank itself, which then serves it at <http://localhost:8080/app/> |
+| `npm test` | all tests; need neither Docker nor a running bank |
+| `npm run lint` · `npm run typecheck` · `npm run format:check` | the other checks of CI |
+
+Only want to look at it? [The demo in Docker](../README.md#-try-it-on-your-computer) needs no Node.js at all.
+
 ## 🧭 The way of a request
 
 ```mermaid

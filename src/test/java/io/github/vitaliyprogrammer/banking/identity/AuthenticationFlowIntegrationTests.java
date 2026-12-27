@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * Proof tests for phase 0.2: the full auth flow works end to end on a real database,
@@ -81,15 +82,38 @@ class AuthenticationFlowIntegrationTests extends IntegrationTest {
         login(email, PASSWORD).andExpect(status().isTooManyRequests());
     }
 
+    /** A taken email is refused, but the try counts: otherwise anyone could check a whole list of addresses. */
+    @Test
+    void oneIpAddressCannotRegisterWithoutEndAndTheOthersAreNotAffected() throws Exception {
+        String taken = register();
+
+        for (int i = 0; i < 10; i++) {
+            registerFrom("203.0.113.17", taken).andExpect(status().isConflict());
+        }
+
+        registerFrom("203.0.113.17", "new-" + taken).andExpect(status().isTooManyRequests());
+        registerFrom("203.0.113.18", "new-" + taken).andExpect(status().isCreated());
+    }
+
     private String register() throws Exception {
         String email = "client-" + UUID.randomUUID() + "@example.com";
-        mockMvc.perform(post("/authentication/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"email": "%s", "password": "%s", "firstName": "Taras", "lastName": "Shevchenko"}
-                                """.formatted(email, PASSWORD)))
-                .andExpect(status().isCreated());
+        mockMvc.perform(registration(email)).andExpect(status().isCreated());
         return email;
+    }
+
+    private ResultActions registerFrom(String ip, String email) throws Exception {
+        return mockMvc.perform(registration(email).with(request -> {
+            request.setRemoteAddr(ip);
+            return request;
+        }));
+    }
+
+    private static MockHttpServletRequestBuilder registration(String email) {
+        return post("/authentication/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email": "%s", "password": "%s", "firstName": "Taras", "lastName": "Shevchenko"}
+                        """.formatted(email, PASSWORD));
     }
 
     private ResultActions login(String email, String password) throws Exception {

@@ -18,13 +18,19 @@ export function uuid() {
   });
 }
 
+/** An address of its own for every client, as from a proxy: the bank limits registrations from one IP address. */
+function clientAddress() {
+  const part = () => Math.floor(Math.random() * 256);
+  return `198.18.${part()}.${part()}`;
+}
+
 /** Registers a new client, confirms the email, logs in, opens a UAH account and tops it up. Returns what later requests need. */
 export function newFundedClient(amount) {
   const email = `load-${uuid()}@bank.test`;
 
   const registered = http.post(`${BASE_URL}/authentication/register`, JSON.stringify({
     email, password: PASSWORD, firstName: 'Load', lastName: 'Test',
-  }), { headers: JSON_HEADERS, tags: { name: 'register' } });
+  }), { headers: { ...JSON_HEADERS, 'X-Forwarded-For': clientAddress() }, tags: { name: 'register' } });
   must(registered, 201, 'register');
   confirmEmail(email);
 

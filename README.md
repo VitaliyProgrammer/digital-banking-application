@@ -4,6 +4,8 @@
 
 **A digital bank with its own web client — where every kopiyka is accounted for, under any load.**
 
+⚠️ **An emulator, not a real bank:** a portfolio project, as close to a real internet bank as possible. The money, cards and accounts are not real; please do not enter real card numbers or a password you use elsewhere.
+
 [![CI](https://github.com/VitaliyProgrammer/digital-banking-application/actions/workflows/ci.yml/badge.svg)](https://github.com/VitaliyProgrammer/digital-banking-application/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
@@ -14,7 +16,7 @@
 ![Redis](https://img.shields.io/badge/Redis-8-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
-![Tests](https://img.shields.io/badge/tests-559%20passing-success)
+![Tests](https://img.shields.io/badge/tests-560%20passing-success)
 ![Testcontainers](https://img.shields.io/badge/integration%20tests-Testcontainers-291A3D)
 ![ArchUnit](https://img.shields.io/badge/architecture%20rules-29%20ArchUnit-blueviolet)
 ![k6](https://img.shields.io/badge/load%20tested-k6-7D64FF?logo=k6&logoColor=white)
@@ -27,8 +29,6 @@
 ## 📖 What it is
 
 A digital bank in the spirit of Monobank, built as a **single Spring Boot application** with clear internal domains and a **React web client** that it serves itself. Clients open accounts in UAH, USD and EUR, get cards, top up, send money to each other by IBAN or card number, pay utilities and mobile, exchange currency, save in interest-bearing jars, earn cashback, and take a credit line with a 62-day interest-free period. Bank employees review credit applications, set exchange rates and answer support tickets, and every one of their actions is audited.
-
-> ⚠️ **This is an emulator, not a real bank.** It is a portfolio project built to work as close to a real internet bank as possible. The money, cards and accounts are not real, the companies that take bill payments are simulated, and no bank or payment system stands behind it. Please do not enter real card numbers or a password you use elsewhere.
 
 What makes it more than CRUD is **what happens when things go wrong**: two requests at the same instant, a client pressing "Pay" twice, a provider that never answers, a message broker that is down, 30 clients emptying the same account at once. Each of these has a mechanism, a test that proves it, and a page below explaining it.
 

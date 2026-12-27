@@ -221,6 +221,10 @@ banking:
     max-email-attempts: 6
     max-email-backoff: 10m
 
+  registration:
+    max-requests-per-ip: 10
+    request-window: 1h
+
   password-reset:
     token-ttl: 30m
     # The page the emailed link opens; in production, the bank's real web address.

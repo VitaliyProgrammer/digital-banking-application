@@ -37,7 +37,7 @@ import org.springframework.test.context.TestPropertySource;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, SeparateClientsConfiguration.class})
 @TestPropertySource(properties = {
         // Never the developer's own .env: it may hold a real mailbox, and tests must not write to real people.
         "ENV_FILE=no-such-file",

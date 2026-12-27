@@ -6,7 +6,7 @@
 
 > **In one sentence:** the bank decides and the browser shows; the client can safely repeat a payment after a lost connection, sees only their own data, and is told what happened.
 
-← [Back to README](../README.md) · to run it: [`frontend/README.md`](../frontend/README.md)
+← [Back to README](../README.md)
 
 ---
 
@@ -90,7 +90,7 @@ sequenceDiagram
     H->>B: one refresh, all three wait for it
     B-->>H: a new pair of tokens
     H->>B: the three requests again
-    B-->>A: the data; the client noticed nothing
+    B-->>A: the data, and the client noticed nothing
 ```
 
 | Decision | Why |

@@ -187,10 +187,10 @@ The first admin is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (f
 | 📨 | [**Events & notifications**](docs/events.md) | Transactional outbox, RabbitMQ with publisher confirms, idempotent consumer, dead-letter queue |
 | 🛡️ | [**Security**](docs/security.md) | JWT with refresh-token rotation, roles, four-eyes rule, least privilege, audit log, card data protection |
 | 🎧 | [**Support chat**](docs/support.md) | The life of a ticket, quotes, "seen" marks, closing by itself, why polling and not WebSocket |
-| 🖥️ | [**Web client**](frontend/README.md) | How the React application is built, where its data and rules live |
 | 🧪 | [**Testing**](docs/testing.md) | Testcontainers, one shared context, ArchUnit rules, what each test proves |
 | 📈 | [**Operations**](docs/operations.md) | Docker image, configuration, metrics, the Grafana dashboard |
 | 🔥 | [**Load tests**](load-tests/README.md) | k6 scenarios, results, and the bottleneck they found |
+| 🖥️ | [**Front end**](docs/frontend.md) | React and TypeScript: a safe retry of a payment, one token refresh for many requests, themes, what the tests prove, known limits |
 
 ## 🧰 Tech stack
 
@@ -227,7 +227,7 @@ curl.exe -O https://raw.githubusercontent.com/VitaliyProgrammer/digital-banking-
 docker compose -f docker-compose.demo.yml up -d
 ```
 
-About a minute later:
+In one to three minutes, depending on the computer (the first time Docker also downloads the images):
 
 | | |
 |---|---|

@@ -44,7 +44,7 @@ class PasswordResetMailerTests {
     void setUp() {
         BankMail bankMail = new BankMail(mailSender, new BankMailProperties("no-reply@digital-bank.local", List.of()));
         mailer = new PasswordResetMailer(new AccountMailSender(bankMail), new PasswordResetProperties(Duration.ofMinutes(30),
-                "http://localhost:8080/app/reset-password", 3, Duration.ofHours(1)));
+                "http://localhost:8080/app/reset-password", 3, 20, Duration.ofHours(1)));
         when(mailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
     }
 

@@ -94,6 +94,17 @@ class PasswordResetIntegrationTests extends IntegrationTest {
         assertThat(mailServer.countTo(email, LINK_SUBJECT)).isEqualTo(3);
     }
 
+    /** Another email every time, so only the limit per IP address can stop it. */
+    @Test
+    void oneIpAddressCannotAskForManyClientsAndTheOthersAreNotAffected() throws Exception {
+        for (int i = 0; i < 20; i++) {
+            requestResetFrom("203.0.113.7").andExpect(status().isAccepted());
+        }
+
+        requestResetFrom("203.0.113.7").andExpect(status().isTooManyRequests());
+        requestResetFrom("203.0.113.8").andExpect(status().isAccepted());
+    }
+
     private String register() throws Exception {
         String email = "reset-" + UUID.randomUUID() + "@bank.local";
         mockMvc.perform(post("/authentication/register").contentType(MediaType.APPLICATION_JSON)
@@ -111,6 +122,15 @@ class PasswordResetIntegrationTests extends IntegrationTest {
     private ResultActions requestReset(String email) throws Exception {
         return mockMvc.perform(post("/authentication/password-reset").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\"}"));
+    }
+
+    private ResultActions requestResetFrom(String ip) throws Exception {
+        return mockMvc.perform(post("/authentication/password-reset").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"nobody-" + UUID.randomUUID() + "@bank.local\"}")
+                .with(request -> {
+                    request.setRemoteAddr(ip);
+                    return request;
+                }));
     }
 
     private ResultActions confirm(String token, String newPassword) throws Exception {

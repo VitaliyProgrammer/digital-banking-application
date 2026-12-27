@@ -13,6 +13,7 @@ import io.github.vitaliyprogrammer.banking.identity.service.EmailConfirmationSer
 import io.github.vitaliyprogrammer.banking.identity.service.PasswordResetService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -76,10 +77,11 @@ public class AuthenticationController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Forgot password",
             description = "Emails a one-time link (30 minutes) if the address has an account. The answer is the same "
-                    + "either way, so it never reveals who has an account")
-    public void requestPasswordReset(@Valid @RequestBody PasswordResetRequestDto request) {
+                    + "either way, so it never reveals who has an account. 429 after too many requests from one IP address")
+    public void requestPasswordReset(@Valid @RequestBody PasswordResetRequestDto request,
+                                     HttpServletRequest httpRequest) {
 
-        passwordResetService.requestReset(request.email());
+        passwordResetService.requestReset(request.email(), httpRequest.getRemoteAddr());
     }
 
     @PostMapping("/password-reset/confirm")

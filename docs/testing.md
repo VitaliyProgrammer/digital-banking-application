@@ -1,6 +1,6 @@
 # 🧪 Testing
 
-![tests](https://img.shields.io/badge/tests-556%20passing-success)
+![tests](https://img.shields.io/badge/tests-559%20passing-success)
 ![real infrastructure](https://img.shields.io/badge/integration-real%20PostgreSQL%20·%20Redis%20·%20RabbitMQ%20·%20SMTP-291A3D)
 ![ArchUnit](https://img.shields.io/badge/architecture-29%20rules-blueviolet)
 ![k6](https://img.shields.io/badge/load-k6-7D64FF?logo=k6&logoColor=white)
@@ -15,7 +15,7 @@
 
 | Level | Count | Speed | What it covers |
 |---|---|---|---|
-| 🧮 Unit | 25 classes | milliseconds | rules of money, cards and payments; scoring, credit terms, grace period, backoff, notification texts |
+| 🧮 Unit | 26 classes | milliseconds | rules of money, cards and payments; scoring, credit terms, grace period, backoff, notification texts |
 | 🏛️ Architecture | 29 rules | seconds | layers and table ownership ([ArchUnit](../src/test/java/io/github/vitaliyprogrammer/banking/ArchitectureTests.java)) |
 | 🐘 Integration | 28 classes | ~3 minutes in all | services and HTTP on real PostgreSQL, Redis, RabbitMQ, an SMTP server and HTTP fakes |
 | 🖥️ Web client | 235 tests in 44 files | ~20 seconds on CI | screens as a client uses them, against a fake bank ([Vitest + Testing Library](../frontend/src)) |
@@ -97,6 +97,8 @@ A bug that leaks one kopiyka anywhere fails the next test that runs.
 | A bill is filled in from a refused payment | `theNextPaymentStartsFromTheHomeOfTheLastOneThatWasNotRefused` |
 | Two employees take one ticket | `ofSeveralEmployeesTakingTheSameTicketAtOnceExactlyOneWins` |
 | A stolen refresh token is replayed | [`AuthenticationFlowIntegrationTests`](../src/test/java/io/github/vitaliyprogrammer/banking/identity/AuthenticationFlowIntegrationTests.java) |
+| One computer asks to reset the passwords of many clients | `oneIpAddressCannotAskForManyClientsAndTheOthersAreNotAffected` |
+| Behind a proxy all clients look like one, or an address is made up | [`ClientAddressTests`](../src/test/java/io/github/vitaliyprogrammer/banking/identity/ClientAddressTests.java) |
 | The audit log is rewritten | `theAuditLogCannotBeRewrittenEvenWithPlainSql` |
 
 Races are tested for real: tasks wait at a start gate (`CountDownLatch`) and are released at the same instant on virtual threads, so they really compete for the same rows.

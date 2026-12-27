@@ -167,6 +167,9 @@ docker compose --profile app up -d --build
 # from docker-compose.yml by itself (Spring Boot Docker Compose support); stop it with: docker compose stop
 ./mvnw spring-boot:run
 
+# 🖥️ The web client with hot reload, in a second terminal: http://localhost:5173/app/ (needs Node.js 24)
+cd frontend && npm install && npm run dev
+
 # 🧪 Tests: unit + integration on real PostgreSQL, Redis and RabbitMQ (Testcontainers)
 ./mvnw verify
 

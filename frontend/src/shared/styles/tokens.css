@@ -168,6 +168,7 @@
   --logo-name: #15803d;
   --logo-shadow: 0 3px 5px rgba(21, 128, 61, 0.16);
   --logo-text-shadow: 0 1px 2px rgba(15, 42, 68, 0.22);
+  --logo-subtitle-stroke: 0.25px;
 
   /* Typography */
   --font-sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
@@ -321,6 +322,8 @@
   --logo-name: #4ade80;
   --logo-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
   --logo-text-shadow: none;
+  /* White letters on black look bolder than they are. */
+  --logo-subtitle-stroke: 0;
 
   --shadow-panel: 0 20px 40px -28px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--color-border-panel);
   --shadow-control: 0 6px 14px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--color-border-control);

@@ -63,6 +63,8 @@ sequenceDiagram
 | 🔹 The link is used under a row lock | two clicks at once cannot both change the password |
 | 🔹 A reset ends **every** session and sends "your password was changed" | whoever was in the account is out, and the owner knows |
 | 🔹 At most 3 emails per address an hour (Redis) | nobody can flood someone else's inbox |
+| 🔹 At most 20 requests from one IP address an hour, then `429` | one computer cannot go through a list of clients. The limit is higher because an office or a mobile network shares one address; the answer reveals nothing, since every request counts alike |
+| 🔹 Behind a proxy the client's IP comes from `X-Forwarded-For`, believed only from a private network (`server.forward-headers-strategy`) | otherwise all clients would share the proxy's address and one limit, or anyone could write a made-up address |
 | 🔹 The token never goes through RabbitMQ | a secret does not belong in a message broker |
 
 **In the browser** (the web client):

@@ -226,6 +226,7 @@ banking:
     # The page the emailed link opens; in production, the bank's real web address.
     link-base: ${PASSWORD_RESET_LINK_BASE:http://localhost:8080/app/reset-password}
     max-requests: 3
+    max-requests-per-ip: 20
     request-window: 1h
 
   email-confirmation:
@@ -244,6 +245,11 @@ banking:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+
+server:
+  # Behind a hosting's proxy the client's address comes in X-Forwarded-For. Tomcat believes the header only when the
+  # connection itself comes from a private network, where the proxy is.
+  forward-headers-strategy: native
 
 management:
   # Health and metrics on their own port, which is never published to the outside: only Docker's healthcheck

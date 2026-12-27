@@ -14,7 +14,7 @@
 ![Redis](https://img.shields.io/badge/Redis-8-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
-![Tests](https://img.shields.io/badge/tests-556%20passing-success)
+![Tests](https://img.shields.io/badge/tests-559%20passing-success)
 ![Testcontainers](https://img.shields.io/badge/integration%20tests-Testcontainers-291A3D)
 ![ArchUnit](https://img.shields.io/badge/architecture%20rules-29%20ArchUnit-blueviolet)
 ![k6](https://img.shields.io/badge/load%20tested-k6-7D64FF?logo=k6&logoColor=white)
@@ -27,6 +27,8 @@
 ## 📖 What it is
 
 A digital bank in the spirit of Monobank, built as a **single Spring Boot application** with clear internal domains and a **React web client** that it serves itself. Clients open accounts in UAH, USD and EUR, get cards, top up, send money to each other by IBAN or card number, pay utilities and mobile, exchange currency, save in interest-bearing jars, earn cashback, and take a credit line with a 62-day interest-free period. Bank employees review credit applications, set exchange rates and answer support tickets, and every one of their actions is audited.
+
+> ⚠️ **This is an emulator, not a real bank.** It is a portfolio project built to work as close to a real internet bank as possible. The money, cards and accounts are not real, the companies that take bill payments are simulated, and no bank or payment system stands behind it. Please do not enter real card numbers or a password you use elsewhere.
 
 What makes it more than CRUD is **what happens when things go wrong**: two requests at the same instant, a client pressing "Pay" twice, a provider that never answers, a message broker that is down, 30 clients emptying the same account at once. Each of these has a mechanism, a test that proves it, and a page below explaining it.
 
@@ -231,11 +233,15 @@ About a minute later:
 |---|---|
 | 🖥️ The web client | <http://localhost:8080> |
 | 📚 API, try every endpoint in the browser | <http://localhost:8080/swagger-ui.html> |
-| 📧 Emails the bank sends (receipts, notifications) | <http://localhost:8025> |
+| 📧 Every email the bank sends (confirmation, password reset, receipts, notifications); nothing leaves your computer | <http://localhost:8025> |
 | 🧑‍💼 Demo admin (support desk in the web client; credit queue, rates and audit in the API) | `admin@bank.local` / `demo-admin-password` |
 | 🛑 Stop | `docker compose -f docker-compose.demo.yml down` |
 
 **The web client** ([`frontend/`](frontend)) is React + TypeScript, served by the bank itself under `/app`, in Ukrainian and English. Every section a client needs is there: accounts, cards, transfers, payments, receipts, exchange, savings, cashback, the credit line, a sole proprietor's taxes and support. For employees there is the support desk.
+
+### 🔑 Forgot the password?
+
+Register a client, log out and press **Forgot password?** The email with the link is waiting at <http://localhost:8025>: open it and set a new password. Then open the same link again: the bank refuses, because it works only once. The rules behind it: [**Security**](docs/security.md).
 
 ### 🎧 The support chat, from both sides
 

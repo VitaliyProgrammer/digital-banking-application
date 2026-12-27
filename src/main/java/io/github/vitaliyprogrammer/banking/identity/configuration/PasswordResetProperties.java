@@ -23,6 +23,10 @@ public record PasswordResetProperties(
         @Min(1)
         int maxRequests,
 
+        /* From one IP address in the window, for any emails. Higher: an office or a mobile network shares one. */
+        @Min(1)
+        int maxRequestsPerIp,
+
         @NotNull
         Duration requestWindow
 ) {

@@ -8,6 +8,7 @@ import io.github.vitaliyprogrammer.banking.identity.entity.User;
 import io.github.vitaliyprogrammer.banking.identity.event.PasswordChangedEvent;
 import io.github.vitaliyprogrammer.banking.identity.event.PasswordResetRequestedEvent;
 import io.github.vitaliyprogrammer.banking.identity.exception.InvalidPasswordResetTokenException;
+import io.github.vitaliyprogrammer.banking.identity.exception.TooManyPasswordResetRequestsException;
 import io.github.vitaliyprogrammer.banking.identity.repository.PasswordResetTokenRepository;
 import io.github.vitaliyprogrammer.banking.identity.repository.UserRepository;
 import io.github.vitaliyprogrammer.banking.identity.service.PasswordResetService;
@@ -38,6 +39,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
     private static final String REQUESTS_KEY_PREFIX = "password-reset:requests:";
 
+    private static final String IP_REQUESTS_KEY_PREFIX = "password-reset:ip-requests:";
+
     private final UserRepository userRepository;
 
     private final PasswordResetTokenRepository passwordResetTokenRepository;
@@ -56,11 +59,18 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
     /**
      * Every "no" is silent: an unknown address, a blocked client, too many requests. Saying which would turn
-     * this form into a way to check who banks here.
+     * this form into a way to check who banks here. Only the limit per IP address is said aloud: it counts every
+     * request alike, so it reveals nothing, and an honest client learns why no email comes.
      */
     @Override
     @Transactional
-    public void requestReset(String email) {
+    public void requestReset(String email, String clientIp) {
+
+        // First: a refused request must not use up the limit of the address it names.
+        if (attemptCounter.increment(IP_REQUESTS_KEY_PREFIX + clientIp, properties.requestWindow())
+                > properties.maxRequestsPerIp()) {
+            throw new TooManyPasswordResetRequestsException();
+        }
 
         String normalized = email.strip().toLowerCase(Locale.ROOT);
 

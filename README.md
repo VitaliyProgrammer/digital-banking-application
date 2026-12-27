@@ -167,8 +167,7 @@ docker compose --profile app up -d --build
 # from docker-compose.yml by itself (Spring Boot Docker Compose support); stop it with: docker compose stop
 ./mvnw spring-boot:run
 
-# 🖥️ The web client with hot reload, in a second terminal: http://localhost:5173/app/ (needs Node.js 24)
-cd frontend && npm install && npm run dev
+# 🖥️ The web client with hot reload: see "Front end" below
 
 # 🧪 Tests: unit + integration on real PostgreSQL, Redis and RabbitMQ (Testcontainers)
 ./mvnw verify
@@ -193,7 +192,7 @@ The first admin is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (f
 | 🧪 | [**Testing**](docs/testing.md) | Testcontainers, one shared context, ArchUnit rules, what each test proves |
 | 📈 | [**Operations**](docs/operations.md) | Docker image, configuration, metrics, the Grafana dashboard |
 | 🔥 | [**Load tests**](load-tests/README.md) | k6 scenarios, results, and the bottleneck they found |
-| 🖥️ | [**Front end**](docs/frontend.md) | React and TypeScript: a safe retry of a payment, one token refresh for many requests, themes, what the tests prove, known limits |
+| 🖥️ | [**Front end**](docs/frontend.md) | React and TypeScript ([in short](#%EF%B8%8F-front-end)): a safe retry of a payment, one token refresh for many requests, themes, what the tests prove, known limits |
 
 ## 🧰 Tech stack
 
@@ -278,6 +277,35 @@ New messages and marks appear by themselves within about ten seconds.
 The decisions behind them, the endpoints and the tests: [**Support chat**](docs/support.md).
 
 **Or a first tour in Swagger:** `POST /authentication/register` → `POST /authentication/login` → press **Authorize** and paste the `accessToken` → `POST /accounts` (`{"currency": "UAH"}`) → `POST /payments/top-up` → `GET /accounts/{id}/transactions`. To send money out, first open the link from the confirmation email: it is waiting at <http://localhost:8025>.
+
+## 🖥️ Front end
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-235%20passing-success)
+
+The web client lives in [`frontend/`](frontend) and is served by the bank itself, so there is one image to deploy and no CORS. To change it, start the bank and then, in a second terminal (needs **Node.js 24**):
+
+```bash
+cd frontend
+npm install     # once: downloads the libraries
+npm run dev     # hot reload: http://localhost:5173/app/
+
+npm test        # all tests; need neither Docker nor a running bank
+npm run build   # a production build into the bank: http://localhost:8080/app/
+```
+
+| Decision | Why |
+|---|---|
+| 💸 **A retried payment carries the same `Idempotency-Key`** | the connection dropped and the client pressed "Pay" again: the bank pays once |
+| 📚 **After a payment the balance is asked again**, never calculated in the browser | the ledger is the only truth about money |
+| 🔐 **Several expired requests wait for one token refresh** | refresh tokens rotate: a second refresh would look like theft and end the session |
+| 🧠 **TanStack Query, no global store** | almost all state belongs to the bank; the rest is a form or an open panel |
+| 🎨 **Design tokens** | six themes are six sets of values, not six stylesheets |
+| 🌐 **Typed translations** | a text missing in English fails the build |
+
+Diagrams, the session, the tests and the known limits: [**Front end in detail**](docs/frontend.md).
 
 ## 🧭 How it was built
 

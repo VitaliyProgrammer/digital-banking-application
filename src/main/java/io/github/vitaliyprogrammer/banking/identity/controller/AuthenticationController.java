@@ -39,10 +39,10 @@ public class AuthenticationController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Register a new client",
             description = "Creates an active client account and emails a link that confirms the address. "
-                    + "Staff roles cannot be self-assigned")
-    public UserResponseDto register(@Valid @RequestBody RegisterRequestDto request) {
+                    + "Staff roles cannot be self-assigned. 429 after too many requests from one IP address")
+    public UserResponseDto register(@Valid @RequestBody RegisterRequestDto request, HttpServletRequest httpRequest) {
 
-        return authenticationService.register(request);
+        return authenticationService.register(request, httpRequest.getRemoteAddr());
     }
 
     @PostMapping("/login")

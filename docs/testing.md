@@ -1,6 +1,6 @@
 # 🧪 Testing
 
-![tests](https://img.shields.io/badge/tests-559%20passing-success)
+![tests](https://img.shields.io/badge/tests-560%20passing-success)
 ![real infrastructure](https://img.shields.io/badge/integration-real%20PostgreSQL%20·%20Redis%20·%20RabbitMQ%20·%20SMTP-291A3D)
 ![ArchUnit](https://img.shields.io/badge/architecture-29%20rules-blueviolet)
 ![k6](https://img.shields.io/badge/load-k6-7D64FF?logo=k6&logoColor=white)
@@ -98,6 +98,7 @@ A bug that leaks one kopiyka anywhere fails the next test that runs.
 | Two employees take one ticket | `ofSeveralEmployeesTakingTheSameTicketAtOnceExactlyOneWins` |
 | A stolen refresh token is replayed | [`AuthenticationFlowIntegrationTests`](../src/test/java/io/github/vitaliyprogrammer/banking/identity/AuthenticationFlowIntegrationTests.java) |
 | One computer asks to reset the passwords of many clients | `oneIpAddressCannotAskForManyClientsAndTheOthersAreNotAffected` |
+| One computer registers clients without end | `oneIpAddressCannotRegisterWithoutEndAndTheOthersAreNotAffected` |
 | Behind a proxy all clients look like one, or an address is made up | [`ClientAddressTests`](../src/test/java/io/github/vitaliyprogrammer/banking/identity/ClientAddressTests.java) |
 | The audit log is rewritten | `theAuditLogCannotBeRewrittenEvenWithPlainSql` |
 

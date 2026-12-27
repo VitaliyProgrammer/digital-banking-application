@@ -8,7 +8,7 @@ import io.github.vitaliyprogrammer.banking.identity.entity.User;
 import io.github.vitaliyprogrammer.banking.identity.event.PasswordChangedEvent;
 import io.github.vitaliyprogrammer.banking.identity.event.PasswordResetRequestedEvent;
 import io.github.vitaliyprogrammer.banking.identity.exception.InvalidPasswordResetTokenException;
-import io.github.vitaliyprogrammer.banking.identity.exception.TooManyPasswordResetRequestsException;
+import io.github.vitaliyprogrammer.banking.identity.exception.TooManyRequestsFromIpException;
 import io.github.vitaliyprogrammer.banking.identity.repository.PasswordResetTokenRepository;
 import io.github.vitaliyprogrammer.banking.identity.repository.UserRepository;
 import io.github.vitaliyprogrammer.banking.identity.service.PasswordResetService;
@@ -69,7 +69,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         // First: a refused request must not use up the limit of the address it names.
         if (attemptCounter.increment(IP_REQUESTS_KEY_PREFIX + clientIp, properties.requestWindow())
                 > properties.maxRequestsPerIp()) {
-            throw new TooManyPasswordResetRequestsException();
+            throw new TooManyRequestsFromIpException();
         }
 
         String normalized = email.strip().toLowerCase(Locale.ROOT);

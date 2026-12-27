@@ -37,6 +37,7 @@ sequenceDiagram
 | 🔹 Identical answer for "unknown email" and "wrong password" | the login does not reveal who has an account |
 | 🔹 5 failed logins per 15 min, then 429 | an atomic Redis counter with a TTL; it holds even across several instances |
 | 🔹 Transfers and bills only after the email is confirmed | checked on the server for every such payment, not only hidden in the client; a password reset through an emailed link confirms the address too, so its real owner can always take the account back |
+| 🔹 At most 10 registrations from one IP address an hour, then 429 | every registration sends an email to an address nobody has checked yet; refused ones count too, so "this email is taken" cannot serve to go through a list |
 | 🔹 No default admin | the first admin comes from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; staff roles are never self-assigned |
 
 ### 🔁 Forgot password

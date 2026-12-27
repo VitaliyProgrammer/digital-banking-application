@@ -24,6 +24,9 @@ services:
       MAIL_STARTTLS_REQUIRED: ${MAIL_STARTTLS_REQUIRED:-false}
       MAIL_FROM: ${MAIL_FROM:-Taborovets Universal Bank <no-reply@digital-bank.local>}
       MAIL_SKIP_DOMAINS: ${MAIL_SKIP_DOMAINS:-}
+      # Where the links in the emails lead. On a server: the bank's real web address, in .env.
+      PASSWORD_RESET_LINK_BASE: ${PASSWORD_RESET_LINK_BASE:-http://localhost:${APP_PORT:-8080}/app/reset-password}
+      EMAIL_CONFIRMATION_LINK_BASE: ${EMAIL_CONFIRMATION_LINK_BASE:-http://localhost:${APP_PORT:-8080}/app/confirm-email}
       # Optional: the first admin, e.g. ADMIN_EMAIL=admin@bank.local ADMIN_PASSWORD=... in a local .env file.
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

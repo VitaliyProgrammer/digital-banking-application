@@ -1,6 +1,7 @@
 package io.github.vitaliyprogrammer.banking.identity.service.impl;
 
 import io.github.vitaliyprogrammer.banking.common.attempt.AttemptCounter;
+import io.github.vitaliyprogrammer.banking.identity.configuration.RegistrationProperties;
 import io.github.vitaliyprogrammer.banking.identity.dto.request.LoginRequestDto;
 import io.github.vitaliyprogrammer.banking.identity.dto.request.RefreshRequestDto;
 import io.github.vitaliyprogrammer.banking.identity.dto.request.RegisterRequestDto;
@@ -11,6 +12,7 @@ import io.github.vitaliyprogrammer.banking.identity.exception.EmailAlreadyTakenE
 import io.github.vitaliyprogrammer.banking.identity.exception.InvalidCredentialsException;
 import io.github.vitaliyprogrammer.banking.identity.exception.InvalidRefreshTokenException;
 import io.github.vitaliyprogrammer.banking.identity.exception.TooManyLoginAttemptsException;
+import io.github.vitaliyprogrammer.banking.identity.exception.TooManyRequestsFromIpException;
 import io.github.vitaliyprogrammer.banking.identity.exception.UserBlockedException;
 import io.github.vitaliyprogrammer.banking.identity.repository.UserRepository;
 import io.github.vitaliyprogrammer.banking.identity.service.AccessTokenService;
@@ -30,6 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
 
+    private static final String REGISTRATIONS_KEY_PREFIX = "registration:ip-requests:";
+
     private static final String LOGIN_ATTEMPTS_KEY_PREFIX = "login:attempts:";
 
     private static final int MAX_LOGIN_ATTEMPTS = 5;
@@ -48,6 +52,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final AttemptCounter attemptCounter;
 
+    private final RegistrationProperties registrationProperties;
+
     private final Clock clock;
 
     /** Checked when the email is unknown, so that case takes as long as a wrong password. */
@@ -59,6 +65,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                                      RefreshTokenService refreshTokenService,
                                      EmailConfirmationService emailConfirmationService,
                                      AttemptCounter attemptCounter,
+                                     RegistrationProperties registrationProperties,
                                      Clock clock) {
 
         this.userRepository = userRepository;
@@ -67,13 +74,20 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         this.refreshTokenService = refreshTokenService;
         this.emailConfirmationService = emailConfirmationService;
         this.attemptCounter = attemptCounter;
+        this.registrationProperties = registrationProperties;
         this.clock = clock;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
+    /** Refused requests count too: "this email is taken" must not serve to go through a list of addresses. */
     @Override
     @Transactional
-    public UserResponseDto register(RegisterRequestDto request) {
+    public UserResponseDto register(RegisterRequestDto request, String clientIp) {
+
+        if (attemptCounter.increment(REGISTRATIONS_KEY_PREFIX + clientIp, registrationProperties.requestWindow())
+                > registrationProperties.maxRequestsPerIp()) {
+            throw new TooManyRequestsFromIpException();
+        }
 
         String email = normalizeEmail(request.email());
 

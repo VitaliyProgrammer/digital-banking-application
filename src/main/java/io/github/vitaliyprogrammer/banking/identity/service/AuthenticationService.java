@@ -8,7 +8,8 @@ import io.github.vitaliyprogrammer.banking.identity.dto.response.UserResponseDto
 
 public interface AuthenticationService {
 
-    UserResponseDto register(RegisterRequestDto request);
+    /** @param clientIp where the request came from; too many from one place are refused */
+    UserResponseDto register(RegisterRequestDto request, String clientIp);
 
     TokenResponseDto login(LoginRequestDto request);
 
